@@ -387,6 +387,7 @@
     if (!actionsEl) return;
     syncViewportHeight();
     initCustomScrollbar();
+    initMobileChatStabilizer();
 
     const sigEl = document.querySelector('.ch1-sig-pinned');
     if (sigEl && !sigEl.querySelector('.sig-toggle-btn')) {
@@ -1147,13 +1148,62 @@
     }
   }
 
+  function pinVisibleChatLogsToBottom() {
+    document.querySelectorAll('.ch1-chat-log').forEach((log) => {
+      if (!log.offsetParent && log.clientHeight === 0) return;
+      requestAnimationFrame(() => {
+        log.scrollTop = log.scrollHeight;
+      });
+    });
+  }
+
+  function initMobileChatStabilizer() {
+    document.querySelectorAll('.ch1-chat-log').forEach((log) => {
+      if (log.__b11ChatObs) return;
+      const obs = new MutationObserver(() => {
+        requestAnimationFrame(() => {
+          log.scrollTop = log.scrollHeight;
+        });
+      });
+      obs.observe(log, { childList: true });
+      log.__b11ChatObs = obs;
+    });
+
+    document.querySelectorAll('.ch1-chat-form').forEach((form) => {
+      if (form.__b11ChatBound) return;
+      form.__b11ChatBound = true;
+      const input = form.querySelector('input, textarea');
+      if (input) {
+        input.addEventListener('focus', () => {
+          syncViewportHeight();
+          pinVisibleChatLogsToBottom();
+          setTimeout(() => {
+            syncViewportHeight();
+            pinVisibleChatLogsToBottom();
+          }, 120);
+          setTimeout(() => {
+            syncViewportHeight();
+            pinVisibleChatLogsToBottom();
+          }, 280);
+        });
+      }
+      form.addEventListener('submit', () => {
+        if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+        pinVisibleChatLogsToBottom();
+      });
+    });
+  }
+
   function syncViewportHeight() {
     try {
       const vv = window.visualViewport;
       const h = Math.round(vv ? vv.height : window.innerHeight);
       if (h > 100) {
         document.documentElement.style.setProperty('--app-h', `${h}px`);
+        document.documentElement.style.setProperty('--app-height', `${h}px`);
       }
+      const isKbd = Boolean(vv && (window.innerHeight - vv.height > 110));
+      document.documentElement.classList.toggle('b11-kbd-open', isKbd);
       if (document.body) {
         document.body.classList.toggle('b11-standalone', isStandaloneApp());
       }
@@ -1171,7 +1221,10 @@
       setTimeout(syncViewportHeight, 320);
     };
     syncViewportHeight();
-    document.addEventListener('DOMContentLoaded', syncViewportHeight);
+    document.addEventListener('DOMContentLoaded', () => {
+      syncViewportHeight();
+      initMobileChatStabilizer();
+    });
     window.addEventListener('load', syncDelayed);
     window.addEventListener('pageshow', syncDelayed);
     window.addEventListener('resize', syncViewportHeight);
@@ -1179,7 +1232,13 @@
     document.addEventListener('fullscreenchange', syncDelayed);
     document.addEventListener('webkitfullscreenchange', syncDelayed);
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('resize', () => {
+        syncViewportHeight();
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+          pinVisibleChatLogsToBottom();
+        }
+      });
       window.visualViewport.addEventListener('scroll', () => {
         if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
       });
