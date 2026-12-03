@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#4A3423" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -10,8 +10,8 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>Chapter 2. 마취 계획 — 베타 1.1</title>
-  <link rel="stylesheet" href="beta11.css?v=20261127r" />
-  <script src="beta11-settings.js?v=20261202a"></script>
+  <link rel="stylesheet" href="beta11.css?v=20261202b" />
+  <script src="beta11-settings.js?v=20261202b"></script>
   <script src="beta11-ch1-data.js"></script>
 </head>
 <body>
@@ -40,7 +40,7 @@
                 <span>1. 마취 전 검사 결과</span>
                 <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
                   <button type="button" class="b-btn mon-toggle-btn" id="ch2-preop-detail-btn">상세</button>
-                  <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-preop">접기</button>
+                  <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-preop" aria-label="접기" title="접기">▲</button>
                 </div>
               </div>
               <div class="mon-sec-body" id="ch2-preop-body"></div>
@@ -50,7 +50,7 @@
             <div class="mon-sec" id="ch2-sec-plan">
               <div class="mon-sec-title">
                 <span>2. 처치 계획</span>
-                <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-plan">접기</button>
+                <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-plan" aria-label="접기" title="접기">▲</button>
               </div>
               <div class="mon-sec-body" id="ch2-plan-body"></div>
             </div>
@@ -59,7 +59,7 @@
             <div class="mon-sec" id="ch2-sec-consent">
               <div class="mon-sec-title">
                 <span>3. 보호자 안내</span>
-                <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-consent">접기</button>
+                <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch2-sec-consent" aria-label="접기" title="접기">▲</button>
               </div>
               <div class="mon-sec-body">
                 <div class="sig-hx-list" id="ch2-consent-list"></div>
@@ -498,7 +498,7 @@
         if (!sec) return;
         sec.classList.toggle('is-collapsed', Boolean(collapsed));
         const btn = sec.querySelector('[data-mon-toggle]');
-        if (btn) btn.textContent = collapsed ? '열기' : '접기';
+        if (btn) { btn.textContent = collapsed ? '▼' : '▲'; btn.setAttribute('aria-label', collapsed ? '열기' : '접기'); btn.title = collapsed ? '열기' : '접기'; }
       }
       document.querySelectorAll('[data-mon-toggle]').forEach((btn) => {
         btn.addEventListener('click', (e) => {

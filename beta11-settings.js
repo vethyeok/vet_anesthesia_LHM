@@ -384,6 +384,26 @@
   function initChapterCommon(cfg) {
     const actionsEl = document.getElementById('chapter-top-actions');
     if (!actionsEl) return;
+    syncViewportHeight();
+
+    const sigEl = document.querySelector('.ch1-sig-pinned');
+    if (sigEl && !sigEl.querySelector('.sig-toggle-btn')) {
+      const sigBtn = document.createElement('button');
+      sigBtn.type = 'button';
+      sigBtn.className = 'b-btn mon-toggle-btn sig-toggle-btn';
+      sigBtn.textContent = '▲';
+      sigBtn.setAttribute('aria-label', '환자 정보 접기');
+      sigBtn.title = '접기';
+      sigBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const collapsed = sigEl.classList.toggle('is-collapsed');
+        sigBtn.textContent = collapsed ? '▼' : '▲';
+        sigBtn.setAttribute('aria-label', collapsed ? '환자 정보 열기' : '환자 정보 접기');
+        sigBtn.title = collapsed ? '열기' : '접기';
+        playTone(500, 0.04, 0.025);
+      });
+      sigEl.appendChild(sigBtn);
+    }
 
     const chNum = cfg.chapterNum || 1;
     const chTitle = cfg.chapterTitle || '';
@@ -1077,6 +1097,45 @@
     });
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function syncViewportHeight() {
+    try {
+      const vv = window.visualViewport;
+      const h = Math.round(vv ? vv.height : window.innerHeight);
+      if (h > 100) {
+        document.documentElement.style.setProperty('--app-h', `${h}px`);
+      }
+      if (document.body) {
+        document.body.classList.toggle('b11-standalone', isStandaloneApp());
+      }
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+    } catch (_) {}
+  }
+
+  if (!window.__beta11ViewportBound) {
+    window.__beta11ViewportBound = true;
+    const syncDelayed = () => {
+      syncViewportHeight();
+      setTimeout(syncViewportHeight, 120);
+      setTimeout(syncViewportHeight, 320);
+    };
+    syncViewportHeight();
+    document.addEventListener('DOMContentLoaded', syncViewportHeight);
+    window.addEventListener('load', syncDelayed);
+    window.addEventListener('pageshow', syncDelayed);
+    window.addEventListener('resize', syncViewportHeight);
+    window.addEventListener('orientationchange', syncDelayed);
+    document.addEventListener('fullscreenchange', syncDelayed);
+    document.addEventListener('webkitfullscreenchange', syncDelayed);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', () => {
+        if (window.scrollY !== 0 || window.scrollX !== 0) window.scrollTo(0, 0);
+      });
     }
   }
 
