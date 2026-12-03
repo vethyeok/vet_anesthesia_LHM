@@ -206,6 +206,7 @@
     document.documentElement.classList.remove(...cls);
     document.documentElement.classList.add(cls[n]);
     try { localStorage.setItem(KEY_FONT, String(n)); } catch {}
+    if (window.__beta11CustomScrollbarApi) window.__beta11CustomScrollbarApi.refresh();
     return n;
   }
 
@@ -385,6 +386,7 @@
     const actionsEl = document.getElementById('chapter-top-actions');
     if (!actionsEl) return;
     syncViewportHeight();
+    initCustomScrollbar();
 
     const sigEl = document.querySelector('.ch1-sig-pinned');
     if (sigEl && !sigEl.querySelector('.sig-toggle-btn')) {
@@ -1182,6 +1184,287 @@
     return { outcome: 'guide', platform };
   }
 
+  /* ================= Custom Translucent Overlay Scrollbar ================= */
+  function initCustomScrollbar() {
+    if (window.__beta11CustomScrollbarApi) {
+      window.__beta11CustomScrollbarApi.refresh();
+      return window.__beta11CustomScrollbarApi;
+    }
+
+    let track = document.getElementById('custom-scrollbar-track');
+    let thumb = document.getElementById('custom-scrollbar-thumb');
+    if (!track) {
+      track = document.createElement('div');
+      track.id = 'custom-scrollbar-track';
+      track.setAttribute('aria-hidden', 'true');
+      thumb = document.createElement('div');
+      thumb.id = 'custom-scrollbar-thumb';
+      track.appendChild(thumb);
+    }
+
+    function ensureMounted() {
+      if (!track.isConnected && document.body) {
+        document.body.appendChild(track);
+      }
+    }
+
+    let activeEl = null;
+    let hideTimer = null;
+    let rafId = null;
+    let dragging = false;
+    let dragStartY = 0;
+    let dragStartScrollTop = 0;
+    let currentTrackH = 0;
+    let currentThumbH = 28;
+    let ro = null;
+    let mo = null;
+
+    function isScrollableEl(el) {
+      if (!el || el.nodeType !== 1 || el === document.documentElement || el === document.body) return false;
+      if (!el.isConnected) return false;
+      const st = window.getComputedStyle(el);
+      const oy = st.overflowY;
+      if (oy !== 'auto' && oy !== 'scroll' && oy !== 'overlay') return false;
+      return el.scrollHeight > el.clientHeight + 2;
+    }
+
+    function findScrollableAncestor(node) {
+      let cur = node && node.nodeType === 1 ? node : (node ? node.parentElement : null);
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        if (isScrollableEl(cur)) return cur;
+        cur = cur.parentElement;
+      }
+      return null;
+    }
+
+    function findDefaultScrollable() {
+      const candidates = [
+        document.querySelector('.modal-backdrop:not(.hidden) [style*="overflow-y:auto"]'),
+        document.querySelector('.ch1-monitor-scroll'),
+        document.querySelector('.ch1-pane:not(.pane-hidden)'),
+        document.querySelector('.page-body')
+      ];
+      for (const el of candidates) {
+        if (isScrollableEl(el)) return el;
+      }
+      return null;
+    }
+
+    function hideTrack() {
+      track.classList.remove('is-idle', 'is-visible', 'is-hover', 'is-dragging');
+      track.style.height = '0px';
+    }
+
+    function wakeTrack() {
+      if (!activeEl || !isScrollableEl(activeEl)) {
+        hideTrack();
+        return;
+      }
+      track.classList.remove('is-idle');
+      track.classList.add('is-visible');
+      if (hideTimer) clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        if (dragging || track.classList.contains('is-hover')) return;
+        track.classList.remove('is-visible');
+        if (activeEl && isScrollableEl(activeEl)) {
+          track.classList.add('is-idle');
+        }
+      }, 1200);
+    }
+
+    function observeActive(el) {
+      if (ro) {
+        ro.disconnect();
+      } else if (typeof ResizeObserver === 'function') {
+        ro = new ResizeObserver(() => scheduleUpdate(false));
+      }
+      if (mo) {
+        mo.disconnect();
+      } else if (typeof MutationObserver === 'function') {
+        mo = new MutationObserver(() => scheduleUpdate(false));
+      }
+      if (!el) return;
+      if (ro) {
+        ro.observe(el);
+        if (el.firstElementChild) ro.observe(el.firstElementChild);
+      }
+      if (mo) {
+        mo.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+      }
+    }
+
+    function setActive(el, shouldWake) {
+      if (el && el !== activeEl) {
+        activeEl = el;
+        observeActive(activeEl);
+      }
+      scheduleUpdate(Boolean(shouldWake));
+    }
+
+    function updateNow(shouldWake) {
+      rafId = null;
+      ensureMounted();
+      if (!activeEl || !activeEl.isConnected || !isScrollableEl(activeEl)) {
+        const fallback = findDefaultScrollable();
+        if (fallback !== activeEl) {
+          activeEl = fallback;
+          observeActive(activeEl);
+        }
+      }
+      if (!activeEl || !isScrollableEl(activeEl)) {
+        hideTrack();
+        return;
+      }
+      const rect = activeEl.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 40) {
+        hideTrack();
+        return;
+      }
+
+      const insetY = 4;
+      const trackTop = Math.round(rect.top + insetY);
+      const trackH = Math.max(28, Math.round(rect.height - insetY * 2));
+      const trackLeft = Math.round(rect.right - 14);
+
+      const viewH = activeEl.clientHeight;
+      const scrollH = activeEl.scrollHeight;
+      const maxScroll = Math.max(1, scrollH - viewH);
+      const thumbH = Math.max(28, Math.min(trackH, Math.round((viewH / scrollH) * trackH)));
+      const maxThumbTop = Math.max(0, trackH - thumbH);
+      const ratio = Math.max(0, Math.min(1, activeEl.scrollTop / maxScroll));
+      const thumbTop = Math.round(ratio * maxThumbTop);
+
+      currentTrackH = trackH;
+      currentThumbH = thumbH;
+
+      track.style.top = `${trackTop}px`;
+      track.style.left = `${trackLeft}px`;
+      track.style.height = `${trackH}px`;
+      thumb.style.height = `${thumbH}px`;
+      thumb.style.transform = `translateY(${thumbTop}px)`;
+
+      if (shouldWake) {
+        wakeTrack();
+      } else if (!track.classList.contains('is-visible') && !track.classList.contains('is-hover') && !dragging) {
+        track.classList.add('is-idle');
+      }
+    }
+
+    function scheduleUpdate(shouldWake) {
+      if (shouldWake) wakeTrack();
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => updateNow(shouldWake));
+    }
+
+    // Scroll capture on any scrollable container
+    document.addEventListener('scroll', (e) => {
+      const target = e.target;
+      if (isScrollableEl(target)) {
+        setActive(target, true);
+      }
+    }, true);
+
+    // Mouse proximity / hover detection
+    document.addEventListener('pointermove', (e) => {
+      if (dragging || e.pointerType === 'touch') return;
+      const scroller = findScrollableAncestor(e.target);
+      if (!scroller) return;
+      const rect = scroller.getBoundingClientRect();
+      const nearRight = (rect.right - e.clientX) <= 44 && e.clientX <= rect.right + 8;
+      if (scroller !== activeEl || nearRight) {
+        setActive(scroller, nearRight);
+      }
+    }, { passive: true });
+
+    // Touch start attaches active scrollable container
+    document.addEventListener('touchstart', (e) => {
+      const scroller = findScrollableAncestor(e.target);
+      if (scroller) setActive(scroller, true);
+    }, { passive: true });
+
+    // Hover state on track
+    track.addEventListener('pointerenter', () => {
+      track.classList.add('is-hover');
+      if (hideTimer) clearTimeout(hideTimer);
+    });
+    track.addEventListener('pointerleave', () => {
+      track.classList.remove('is-hover');
+      if (!dragging) wakeTrack();
+    });
+
+    // Drag scrolling & track click-to-jump
+    track.addEventListener('pointerdown', (e) => {
+      if (!activeEl || !isScrollableEl(activeEl)) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const maxScroll = Math.max(1, activeEl.scrollHeight - activeEl.clientHeight);
+      const maxThumbTop = Math.max(1, currentTrackH - currentThumbH);
+
+      if (e.target === thumb) {
+        dragging = true;
+        dragStartY = e.clientY;
+        dragStartScrollTop = activeEl.scrollTop;
+        track.classList.add('is-dragging');
+        if (hideTimer) clearTimeout(hideTimer);
+        if (track.setPointerCapture) {
+          try { track.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+      } else {
+        // Click on track outside thumb -> jump smoothly to clicked position
+        const rect = track.getBoundingClientRect();
+        const clickY = e.clientY - rect.top - currentThumbH / 2;
+        const ratio = Math.max(0, Math.min(1, clickY / maxThumbTop));
+        activeEl.scrollTo({ top: ratio * maxScroll, behavior: 'smooth' });
+        wakeTrack();
+      }
+    });
+
+    const onDragMove = (e) => {
+      if (!dragging || !activeEl) return;
+      e.preventDefault();
+      const maxScroll = Math.max(1, activeEl.scrollHeight - activeEl.clientHeight);
+      const maxThumbTop = Math.max(1, currentTrackH - currentThumbH);
+      const deltaY = e.clientY - dragStartY;
+      activeEl.scrollTop = Math.max(0, Math.min(maxScroll, dragStartScrollTop + (deltaY / maxThumbTop) * maxScroll));
+      updateNow(false);
+    };
+
+    const onDragEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      wakeTrack();
+    };
+
+    window.addEventListener('pointermove', onDragMove, { passive: false });
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+    window.addEventListener('resize', () => scheduleUpdate(false));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => scheduleUpdate(false));
+    }
+
+    const api = {
+      refresh() {
+        ensureMounted();
+        activeEl = findDefaultScrollable();
+        observeActive(activeEl);
+        scheduleUpdate(false);
+      }
+    };
+    window.__beta11CustomScrollbarApi = api;
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => api.refresh(), { once: true });
+    } else {
+      api.refresh();
+    }
+    return api;
+  }
+
+  initCustomScrollbar();
+
   window.Beta11Settings = {
     getFontLevel,
     applyFontLevel,
@@ -1205,6 +1488,7 @@
     isIOSDevice,
     isAndroidDevice,
     triggerAppInstall,
+    initCustomScrollbar,
     navigateTo,
     initChapterCommon,
     bindCtrlHandle

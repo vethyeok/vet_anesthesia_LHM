@@ -28,6 +28,14 @@
   margin: 0;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 html, body {
@@ -2628,6 +2636,69 @@ body.b11-standalone .app-shell {
   font-size: 12px;
   padding: 4px 8px;
 }
+
+/* ================= Custom Translucent Overlay Scrollbar ================= */
+#custom-scrollbar-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 0;
+  z-index: 160;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#custom-scrollbar-track.is-idle {
+  opacity: 0.26;
+  pointer-events: auto;
+}
+
+#custom-scrollbar-track.is-visible {
+  opacity: 0.85;
+  pointer-events: auto;
+}
+
+#custom-scrollbar-track.is-hover,
+#custom-scrollbar-track.is-dragging {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#custom-scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 5px;
+  min-height: 28px;
+  border-radius: 999px;
+  background: rgba(74, 52, 35, 0.42);
+  cursor: pointer;
+  transition: width 0.16s ease, background-color 0.16s ease, right 0.16s ease;
+  will-change: transform, height;
+}
+
+#custom-scrollbar-track.is-hover #custom-scrollbar-thumb,
+#custom-scrollbar-track.is-dragging #custom-scrollbar-thumb {
+  width: 6.5px;
+  right: 2.5px;
+  background: rgba(74, 52, 35, 0.66);
+}
+
+@media (prefers-color-scheme: dark) {
+  #custom-scrollbar-track.is-dark #custom-scrollbar-thumb {
+    background: rgba(250, 246, 238, 0.42);
+  }
+  #custom-scrollbar-track.is-dark.is-hover #custom-scrollbar-thumb,
+  #custom-scrollbar-track.is-dark.is-dragging #custom-scrollbar-thumb {
+    background: rgba(250, 246, 238, 0.68);
+  }
+}
+
 
 
 
