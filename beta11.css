@@ -1,8 +1,8 @@
 /* 마취 시뮬레이터 베타 1.1 — 공통 디자인 시스템
  * Palette: Ivory (#FAF6EE), Deep Ivory (#EAE0CE), Brown (#4A3423), White (#FFFFFF), Black (#1C1917)
- * Font: MaruBuri (Headings & Buttons) + Noto Sans KR (Body) | Layout: Mobile-first 9:16 ~ 9:18
+ * Font: MaruBuri (Headings & Buttons) + Pretendard GOV (Body) | Layout: Mobile-first 9:16 ~ 9:18
  */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+@import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov-dynamic-subset.min.css');
 @import url('https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css');
 
 :root {
@@ -15,8 +15,8 @@
   --brown-border: #D4C3AA;
   --white: #FFFFFF;
   --black: #1C1917;
-  --font-body: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-  --font-display: 'MaruBuri', 'MaruBuriSemiBold', 'Noto Sans KR', serif;
+  --font-body: 'Pretendard GOV', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+  --font-display: 'MaruBuri', 'MaruBuriSemiBold', 'Pretendard GOV', serif;
   --radius-xl: 22px;
   --radius-lg: 18px;
   --radius-md: 14px;
