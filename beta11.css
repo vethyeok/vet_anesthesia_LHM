@@ -3012,6 +3012,10 @@ html.b11-kbd-open .ch1-pane {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
   }
+  .ch1-monitor,
+  .ch1-control {
+    transition: none !important;
+  }
 }
 
 

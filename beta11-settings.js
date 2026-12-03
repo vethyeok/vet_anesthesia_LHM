@@ -939,13 +939,10 @@
         ctrlEl.style.flex = '';
         return;
       }
-      const bounds = getBounds();
-      if (bounds.splitH <= 120) return;
       if (savedMode === 'max') {
-        ctrlEl.style.flex = `0 0 ${bounds.maxH}px`;
+        ctrlEl.style.flex = '0 0 calc(100% - 64px)';
       } else if (savedMode === 'ratio') {
-        const targetH = Math.max(bounds.minH, Math.min(bounds.maxH, Math.round(bounds.splitH * savedRatio)));
-        ctrlEl.style.flex = `0 0 ${targetH}px`;
+        ctrlEl.style.flex = `0 0 ${(savedRatio * 100).toFixed(2)}%`;
       }
     }
 
@@ -1062,21 +1059,21 @@
         ctrlEl.style.flex = '';
         splitEl.classList.add('ctrl-collapsed');
       } else if (lastCtrlH >= bounds.maxH - 40) {
-        // 상단 끝 근처 -> 완전 최대화 스냅
+        // 상단 끝 근처 -> 완전 최대화 스냅 (CSS 상대값으로 키보드 전환 시 출렁임 0)
         savedMode = 'max';
         splitEl.classList.remove('ctrl-collapsed');
-        ctrlEl.style.flex = `0 0 ${bounds.maxH}px`;
+        ctrlEl.style.flex = '0 0 calc(100% - 64px)';
       } else if (Math.abs(lastCtrlH - bounds.defaultH) <= 60) {
         // 맨 처음 회색줄(중앙) 주변 위·아래 범위 -> 기본 위치로 자석 스냅
         savedMode = 'default';
         splitEl.classList.remove('ctrl-collapsed');
         ctrlEl.style.flex = '';
       } else {
-        // 중간 임의 높이 유지 (키보드 열림/닫힘 후에도 비율 복원)
+        // 중간 임의 높이 유지 (CSS 비율 %로 키보드 열림/닫힘 시에도 출렁임 없이 고정)
         savedMode = 'ratio';
-        savedRatio = Math.max(0.18, Math.min(0.95, lastCtrlH / Math.max(1, bounds.splitH)));
+        savedRatio = Math.max(0.18, Math.min(0.92, lastCtrlH / Math.max(1, bounds.splitH)));
         splitEl.classList.remove('ctrl-collapsed');
-        ctrlEl.style.flex = `0 0 ${Math.round(lastCtrlH)}px`;
+        ctrlEl.style.flex = `0 0 ${(savedRatio * 100).toFixed(2)}%`;
       }
       playTone(480, 0.03, 0.02);
     }
