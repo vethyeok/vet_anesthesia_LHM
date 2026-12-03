@@ -1065,6 +1065,64 @@
     });
   }
 
+  if (!window.__beta11PwaBound) {
+    window.__beta11PwaBound = true;
+    window.__beta11DeferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.__beta11DeferredInstallPrompt = e;
+    });
+    window.addEventListener('appinstalled', () => {
+      window.__beta11DeferredInstallPrompt = null;
+    });
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  }
+
+  function isStandaloneApp() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+        || window.navigator.standalone === true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function isIOSDevice() {
+    const ua = navigator.userAgent || '';
+    return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function isAndroidDevice() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+
+  async function triggerAppInstall() {
+    const platform = isIOSDevice() ? 'ios' : (isAndroidDevice() ? 'android' : 'other');
+    if (isStandaloneApp()) {
+      return { outcome: 'installed', platform };
+    }
+    if (platform === 'ios') {
+      return { outcome: 'guide', platform: 'ios' };
+    }
+    const promptEvt = window.__beta11DeferredInstallPrompt;
+    if (promptEvt && typeof promptEvt.prompt === 'function') {
+      try {
+        window.__beta11DeferredInstallPrompt = null;
+        await promptEvt.prompt();
+        const choice = await promptEvt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          return { outcome: 'accepted', platform };
+        }
+        return { outcome: 'dismissed', platform };
+      } catch (_) {
+        return { outcome: 'guide', platform };
+      }
+    }
+    return { outcome: 'guide', platform };
+  }
+
   window.Beta11Settings = {
     getFontLevel,
     applyFontLevel,
@@ -1084,6 +1142,10 @@
     playStampSound,
     toggleFullscreen,
     shareSimulator,
+    isStandaloneApp,
+    isIOSDevice,
+    isAndroidDevice,
+    triggerAppInstall,
     navigateTo,
     initChapterCommon,
     bindCtrlHandle

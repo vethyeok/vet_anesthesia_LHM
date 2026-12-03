@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "수의 마취 시뮬레이터",
+  "short_name": "마취시뮬",
+  "description": "수의 마취 임상 교육용 자기 주도적 시뮬레이터 (Beta 1.1)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#4A3423",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

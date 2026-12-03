@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4A3423" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="마취시뮬" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>수의 마취 시뮬레이터 · Beta 1.1</title>
   <link rel="stylesheet" href="beta11.css?v=20261127r" />
-  <script src="beta11-settings.js?v=20261127q"></script>
+  <script src="beta11-settings.js?v=20261202a"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -105,8 +111,11 @@
           <button id="btn-share" type="button" class="b-btn b-btn-sm" style="width:100%;">공유하기</button>
         </div>
 
-        <!-- 하단 전체: 초기화 -->
-        <div class="setting-cell" style="grid-column: 1 / -1;">
+        <!-- 하단 좌측: 앱 설치 / 우측: 초기화 -->
+        <div class="setting-cell">
+          <button id="btn-install-app" type="button" class="b-btn b-btn-sm" style="width:100%;">앱 설치</button>
+        </div>
+        <div class="setting-cell">
           <button id="btn-reset-data" type="button" class="b-btn b-btn-sm" style="width:100%; color:#b91c1c;">초기화</button>
         </div>
       </div>
@@ -127,6 +136,17 @@
       <div id="reset-actions" style="display:flex; gap:10px; justify-content:center; margin-top:14px;">
         <button id="btn-reset-yes" type="button" class="b-btn b-btn-sm" style="flex:1; height:40px; border-radius:14px; color:#b91c1c;">예</button>
         <button id="btn-reset-no" type="button" class="b-btn b-btn-sm" style="flex:1; height:40px; border-radius:14px;">아니오</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 앱 설치 방법 안내 팝업 (iOS 및 Android 폴백) -->
+  <div id="install-guide-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-guide-title" style="backdrop-filter:blur(6px); z-index:120;">
+    <div class="modal-card">
+      <h2 id="install-guide-title" class="font-maru" style="font-size:18px; font-weight:600; color:var(--brown); margin-bottom:10px;">앱 설치 방법</h2>
+      <div id="install-guide-body" class="b-card" style="padding:12px 14px; margin-bottom:14px; font-size:13px; line-height:1.65; color:var(--brown);"></div>
+      <div class="modal-close-wrap">
+        <button id="btn-install-guide-close" type="button" class="b-btn modal-close-btn">닫기</button>
       </div>
     </div>
   </div>
@@ -224,6 +244,73 @@
     document.getElementById('btn-settings-close').addEventListener('click', () => settingsModal.classList.add('hidden'));
     settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
 
+    // 앱 설치 버튼 (iOS -> 설치 방법 팝업 / Android -> 설치창 우선, 불가 시 설치 방법 팝업)
+    const btnInstallApp = document.getElementById('btn-install-app');
+    const installGuideModal = document.getElementById('install-guide-modal');
+    const installGuideTitle = document.getElementById('install-guide-title');
+    const installGuideBody = document.getElementById('install-guide-body');
+
+    function openInstallGuideModal(platform) {
+      if (platform === 'ios') {
+        installGuideTitle.textContent = 'iOS (아이폰·아이패드) 앱 설치 방법';
+        installGuideBody.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div><strong>1.</strong> <strong>Safari</strong> 브라우저로 이 페이지를 열어주세요.</div>
+            <div><strong>2.</strong> 화면 하단(또는 상단)의 <strong>공유 버튼(□↑)</strong>을 누릅니다.</div>
+            <div><strong>3.</strong> 메뉴를 아래로 내려 <strong>‘홈 화면에 추가’</strong>를 선택합니다.</div>
+            <div><strong>4.</strong> 우측 상단의 <strong>‘추가’</strong>를 누르면 홈 화면에 앱 아이콘이 생성됩니다.</div>
+            <div class="muted" style="font-size:11.5px; margin-top:4px; border-top:1px solid var(--brown-border); padding-top:8px;">
+              ※ 카카오톡·네이버 등 인앱 브라우저나 Chrome에서는 홈 화면 추가가 제한될 수 있어 <strong>Safari로 열기</strong>를 권장합니다.
+            </div>
+          </div>
+        `;
+      } else if (platform === 'android') {
+        installGuideTitle.textContent = '안드로이드 앱 설치 방법';
+        installGuideBody.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div><strong>Chrome 브라우저</strong><br />우측 상단 <strong>⋮</strong> 메뉴 → <strong>‘앱 설치’</strong> 또는 <strong>‘홈 화면에 추가’</strong> 선택</div>
+            <div><strong>삼성 인터넷</strong><br />하단 <strong>≡</strong> 메뉴 → <strong>‘현재 페이지 추가’</strong> → <strong>‘홈 화면’</strong> 선택</div>
+            <div class="muted" style="font-size:11.5px; margin-top:4px; border-top:1px solid var(--brown-border); padding-top:8px;">
+              ※ 카카오톡·네이버 인앱 브라우저에서는 우측 메뉴의 <strong>‘다른 브라우저로 열기(Chrome)’</strong> 후 설치해 주세요.
+            </div>
+          </div>
+        `;
+      } else {
+        installGuideTitle.textContent = '브라우저 앱 설치 방법';
+        installGuideBody.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div><strong>Chrome / Edge (PC)</strong><br />주소창 오른쪽의 <strong>앱 설치(⊕ / 모니터)</strong> 아이콘 또는 브라우저 <strong>⋮</strong> 메뉴 → <strong>‘앱 설치’</strong>를 선택하세요.</div>
+            <div><strong>모바일</strong><br />브라우저 메뉴에서 <strong>‘홈 화면에 추가’</strong> 또는 <strong>‘앱 설치’</strong>를 선택하면 앱처럼 실행할 수 있습니다.</div>
+          </div>
+        `;
+      }
+      installGuideModal.classList.remove('hidden');
+    }
+
+    btnInstallApp.addEventListener('click', async () => {
+      Beta11Settings.playTone(540, 0.05, 0.03);
+      const res = await Beta11Settings.triggerAppInstall();
+      if (res.outcome === 'installed') {
+        shareToast.textContent = '이미 앱으로 설치되어 실행 중입니다.';
+        setTimeout(() => { shareToast.textContent = ''; }, 2400);
+      } else if (res.outcome === 'accepted') {
+        shareToast.textContent = '앱 설치가 시작되었습니다.';
+        setTimeout(() => { shareToast.textContent = ''; }, 2400);
+      } else if (res.outcome === 'dismissed') {
+        shareToast.textContent = '앱 설치가 취소되었습니다.';
+        setTimeout(() => { shareToast.textContent = ''; }, 2000);
+      } else {
+        openInstallGuideModal(res.platform);
+      }
+    });
+
+    document.getElementById('btn-install-guide-close').addEventListener('click', () => {
+      installGuideModal.classList.add('hidden');
+    });
+    installGuideModal.addEventListener('click', (e) => {
+      if (e.target === installGuideModal) installGuideModal.classList.add('hidden');
+    });
+
     // 초기화 2단계 확인 팝업
     const resetModal = document.getElementById('reset-modal');
     const resetMsgEl = document.getElementById('reset-msg');
@@ -320,6 +407,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        installGuideModal.classList.add('hidden');
         resetModal.classList.add('hidden');
         settingsModal.classList.add('hidden');
         if (!creditsModal.classList.contains('hidden')) closeCredits();
