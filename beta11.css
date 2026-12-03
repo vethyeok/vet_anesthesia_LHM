@@ -2644,13 +2644,17 @@ body.b11-standalone .app-shell {
   left: 0;
   width: 14px;
   height: 0;
-  z-index: 160;
+  z-index: 40;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.24s ease;
   user-select: none;
   -webkit-user-select: none;
   touch-action: none;
+}
+
+#custom-scrollbar-track.in-modal {
+  z-index: 160;
 }
 
 #custom-scrollbar-track.is-idle {

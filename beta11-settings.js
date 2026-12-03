@@ -1251,7 +1251,7 @@
     }
 
     function hideTrack() {
-      track.classList.remove('is-idle', 'is-visible', 'is-hover', 'is-dragging');
+      track.classList.remove('is-idle', 'is-visible', 'is-hover', 'is-dragging', 'in-modal');
       track.style.height = '0px';
     }
 
@@ -1304,6 +1304,7 @@
     function updateNow(shouldWake) {
       rafId = null;
       ensureMounted();
+      const openOverlay = document.querySelector('.modal-backdrop:not(.hidden), .ch4-qa-backdrop:not(.hidden), .ch4-cd-backdrop:not(.hidden)');
       if (!activeEl || !activeEl.isConnected || !isScrollableEl(activeEl)) {
         const fallback = findDefaultScrollable();
         if (fallback !== activeEl) {
@@ -1315,6 +1316,12 @@
         hideTrack();
         return;
       }
+      const inModal = Boolean(activeEl.closest && activeEl.closest('.modal-backdrop:not(.hidden)'));
+      if (openOverlay && !inModal) {
+        hideTrack();
+        return;
+      }
+      track.classList.toggle('in-modal', inModal);
       const rect = activeEl.getBoundingClientRect();
       if (rect.width < 20 || rect.height < 40) {
         hideTrack();
