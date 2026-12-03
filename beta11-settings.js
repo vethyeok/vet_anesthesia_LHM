@@ -918,6 +918,36 @@
       return { splitH, minH, maxH, defaultH };
     }
 
+    let savedMode = 'default'; // 'default' | 'collapsed' | 'max' | 'ratio'
+    let savedRatio = 0.52;
+
+    function applySavedLayout() {
+      if (!ctrlEl || dragging) return;
+      if (window.innerWidth >= 960) {
+        ctrlEl.style.flex = '';
+        splitEl.classList.remove('ctrl-collapsed');
+        return;
+      }
+      if (savedMode === 'collapsed') {
+        ctrlEl.style.flex = '';
+        splitEl.classList.add('ctrl-collapsed');
+        return;
+      }
+      splitEl.classList.remove('ctrl-collapsed');
+      if (savedMode === 'default') {
+        ctrlEl.style.flex = '';
+        return;
+      }
+      const bounds = getBounds();
+      if (bounds.splitH <= 120) return;
+      if (savedMode === 'max') {
+        ctrlEl.style.flex = `0 0 ${bounds.maxH}px`;
+      } else if (savedMode === 'ratio') {
+        const targetH = Math.max(bounds.minH, Math.min(bounds.maxH, Math.round(bounds.splitH * savedRatio)));
+        ctrlEl.style.flex = `0 0 ${targetH}px`;
+      }
+    }
+
     function setCollapsed(c) {
       if (window.innerWidth >= 960) {
         if (ctrlEl) ctrlEl.style.flex = '';
@@ -925,14 +955,16 @@
         return;
       }
       if (c) {
+        savedMode = 'collapsed';
         if (ctrlEl) ctrlEl.style.flex = '';
         splitEl.classList.add('ctrl-collapsed');
       } else {
         splitEl.classList.remove('ctrl-collapsed');
-        // 최소화 상태였거나 지나치게 작으면 기본 비율로 복귀
-        if (ctrlEl && ctrlEl.style.flex) {
-          const curH = ctrlEl.getBoundingClientRect().height;
-          if (curH < getHeaderHeight() + 40) ctrlEl.style.flex = '';
+        if (savedMode === 'collapsed') {
+          savedMode = 'default';
+          if (ctrlEl) ctrlEl.style.flex = '';
+        } else {
+          applySavedLayout();
         }
       }
     }
@@ -1015,26 +1047,33 @@
       if (!moved) {
         // 단순 탭: 접힘 <-> 기본 펼침 토글
         if (splitEl.classList.contains('ctrl-collapsed')) {
+          savedMode = 'default';
           ctrlEl.style.flex = '';
           splitEl.classList.remove('ctrl-collapsed');
         } else {
+          savedMode = 'collapsed';
           ctrlEl.style.flex = '';
           splitEl.classList.add('ctrl-collapsed');
         }
       } else if (lastCtrlH <= bounds.minH + 40) {
         // 하단 끝 근처 -> 완전 최소화 스냅
+        savedMode = 'collapsed';
         ctrlEl.style.flex = '';
         splitEl.classList.add('ctrl-collapsed');
       } else if (lastCtrlH >= bounds.maxH - 40) {
         // 상단 끝 근처 -> 완전 최대화 스냅
+        savedMode = 'max';
         splitEl.classList.remove('ctrl-collapsed');
         ctrlEl.style.flex = `0 0 ${bounds.maxH}px`;
       } else if (Math.abs(lastCtrlH - bounds.defaultH) <= 60) {
         // 맨 처음 회색줄(중앙) 주변 위·아래 범위 -> 기본 위치로 자석 스냅
+        savedMode = 'default';
         splitEl.classList.remove('ctrl-collapsed');
         ctrlEl.style.flex = '';
       } else {
-        // 중간 임의 높이 유지 (모니터링창과 조작창 실시간 비율 유지)
+        // 중간 임의 높이 유지 (키보드 열림/닫힘 후에도 비율 복원)
+        savedMode = 'ratio';
+        savedRatio = Math.max(0.18, Math.min(0.95, lastCtrlH / Math.max(1, bounds.splitH)));
         splitEl.classList.remove('ctrl-collapsed');
         ctrlEl.style.flex = `0 0 ${Math.round(lastCtrlH)}px`;
       }
@@ -1059,16 +1098,22 @@
       }
     });
 
-    window.addEventListener('resize', () => {
-      if (window.innerWidth >= 960) {
-        if (ctrlEl) ctrlEl.style.flex = '';
-        splitEl.classList.remove('ctrl-collapsed');
-      } else if (ctrlEl && ctrlEl.style.flex && !splitEl.classList.contains('ctrl-collapsed')) {
-        const bounds = getBounds();
-        const curH = ctrlEl.getBoundingClientRect().height;
-        ctrlEl.style.flex = `0 0 ${Math.max(bounds.minH, Math.min(bounds.maxH, Math.round(curH)))}px`;
-      }
-    });
+    const onViewportSync = () => {
+      if (!splitEl.isConnected) return;
+      requestAnimationFrame(() => applySavedLayout());
+    };
+    window.addEventListener('resize', onViewportSync);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onViewportSync);
+    }
+    if (ctrlEl) {
+      ctrlEl.addEventListener('focusout', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
+          setTimeout(onViewportSync, 80);
+          setTimeout(onViewportSync, 260);
+        }
+      });
+    }
 
     return setCollapsed;
   }
