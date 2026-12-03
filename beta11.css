@@ -2716,25 +2716,23 @@ body.b11-standalone .app-shell {
   --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.76), 0 4px 14px -4px rgba(74, 55, 40, 0.07);
   --glass-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 10px -3px rgba(74, 55, 40, 0.08);
   --glass-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -4px rgba(74, 52, 35, 0.34);
-  --smoke-glass-bg: rgba(20, 26, 36, 0.88);
+  --smoke-glass-bg: rgba(26, 24, 23, 0.90);
 }
 
-/* 1. Ambient Warm Radial-Orb Background */
+/* 1. Gentle Ambient Warm Cream Background (soft, low-contrast) */
 html, body {
-  background-color: #f3eadc;
+  background-color: #f4ede2;
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(255, 251, 244, 0.95) 0%, rgba(251, 247, 240, 0.0) 46%),
-    radial-gradient(circle at 86% 18%, rgba(234, 219, 200, 0.72) 0%, rgba(234, 219, 200, 0.0) 50%),
-    radial-gradient(circle at 78% 86%, rgba(226, 206, 181, 0.65) 0%, rgba(226, 206, 181, 0.0) 52%),
-    radial-gradient(circle at 18% 82%, rgba(243, 234, 220, 0.88) 0%, rgba(243, 234, 220, 0.0) 48%),
-    linear-gradient(155deg, #fbf7f0 0%, #f3eadc 52%, #eadbc8 100%);
+    radial-gradient(circle at 22% 18%, rgba(255, 252, 246, 0.55) 0%, rgba(255, 252, 246, 0) 52%),
+    radial-gradient(circle at 80% 82%, rgba(235, 223, 206, 0.42) 0%, rgba(235, 223, 206, 0) 54%),
+    linear-gradient(160deg, #f8f3eb 0%, #f4ede2 55%, #efe6d8 100%);
   background-attachment: fixed;
 }
 
 .app-shell {
-  background: rgba(251, 247, 240, 0.54);
+  background: rgba(251, 247, 240, 0.60);
   border-color: var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 20px 52px -12px rgba(74, 55, 40, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 20px 52px -12px rgba(74, 55, 40, 0.14);
 }
 
 .top-bar {
@@ -2787,7 +2785,6 @@ html, body {
 }
 
 .b-card-soft,
-.setting-cell,
 .ch2-help-item,
 .ch3-ig-side,
 .ch3-ig-canvas-box,
@@ -2796,6 +2793,10 @@ html, body {
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   box-shadow: var(--glass-shadow-sm);
+}
+
+.ch1-chat-log {
+  padding: 10px 12px;
 }
 
 .ch3-ig-side {
@@ -2882,11 +2883,15 @@ html, body {
   outline: none;
 }
 
-/* Main Menu Glass Buttons */
+/* Main Menu Glass Buttons — preserve smooth L->R mask fade-out transition */
 .menu-btn {
   background: linear-gradient(180deg, rgba(255, 252, 246, 0.80) 0%, rgba(243, 234, 220, 0.68) 100%);
   border: 1px solid var(--glass-border-strong);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 6px 18px -6px rgba(74, 55, 40, 0.12);
+  transition: background 0.18s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease,
+              -webkit-mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+              mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
+              transform 0.14s ease;
 }
 
 /* Steppers & Status Pills (Capsule Liquid Glass Chips) */
@@ -2940,7 +2945,7 @@ html, body {
   box-shadow: 0 0 8px rgba(74, 52, 35, 0.28);
 }
 
-/* 3. Dark Smoke Glass Clinical Monitor Areas (100% Clinical Readability) */
+/* 3. Dark Smoke Glass Clinical Monitor Areas (100% Clinical Readability & Spotlight Match) */
 .monitor-mock,
 .ch3-ig-etco2-box {
   background: var(--smoke-glass-bg);
@@ -2951,7 +2956,13 @@ html, body {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px -8px rgba(15, 20, 28, 0.36);
 }
 
-.m-cell {
+.ch4-qa-spotlight {
+  background: var(--smoke-glass-bg);
+  border-radius: 12px;
+}
+
+.m-cell,
+.ch4-qa-spotlight .m-cell {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
