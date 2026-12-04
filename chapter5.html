@@ -36,7 +36,7 @@
           <div class="ch1-monitor-scroll">
             <div class="mon-sec" id="ch5-sec-vitals">
               <div class="mon-sec-title">
-                <span>1. 회복기 생체 모니터</span>
+                <span>1. 생체 모니터링</span>
                 <div style="display:flex; gap:4px; align-items:center;">
                   <button type="button" class="b-btn mon-toggle-btn" id="ch5-detail-btn">상세</button>
                   <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch5-sec-vitals" aria-label="접기" title="접기">▲</button>
@@ -92,11 +92,11 @@
 
             <div class="mon-sec" id="ch5-sec-home">
               <div class="mon-sec-title">
-                <span>3. 보호자 퇴원 안내 확인</span>
+                <span>3. 보호자 안내</span>
                 <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch5-sec-home" aria-label="접기" title="접기">▲</button>
               </div>
               <div class="mon-sec-body">
-                <div class="sig-hx-list" id="ch5-home-list"><div class="mon-empty">퇴원 안내 후 기록</div></div>
+                <div class="sig-hx-list" id="ch5-home-list"><div class="mon-empty">보호자 안내 후 기록</div></div>
               </div>
             </div>
           </div>
@@ -119,7 +119,7 @@
             <div class="ch1-pane" data-content="extub">
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">가스 세척 · 기도 관리</div>
+                  <div class="eval-sec-lbl">마취 · 기도 관리</div>
                   <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="extub" aria-label="세척 및 발관 도움말">?</button>
                 </div>
                 <div class="exam-btn-list">
@@ -135,8 +135,8 @@
             <div class="ch1-pane pane-hidden" data-content="care">
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">산소 · 보온 처치</div>
-                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="support" aria-label="산소 및 보온 도움말">?</button>
+                  <div class="eval-sec-lbl">산소 · 가온 처치</div>
+                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="support" aria-label="산소 및 가온 도움말">?</button>
                 </div>
                 <div class="prog-grid">
                   <button type="button" class="b-btn prog-btn" data-care5="o2">Flow-by 산소</button>
@@ -271,6 +271,7 @@
       const evalSubmitBtn = document.getElementById('ch5-eval-submit');
       const stampOverlayEl = document.getElementById('ch5-stamp-overlay');
       const failModalEl = document.getElementById('ch5-fail-modal');
+      const failTitleEl = document.getElementById('ch5-fail-title');
       const failDescEl = document.getElementById('ch5-fail-desc');
       const reviewModalEl = document.getElementById('ch5-review-modal');
       const rvWrongEl = document.getElementById('ch5-rv-wrong');
@@ -287,7 +288,7 @@
 
       const CAT_HELP = {
         extub: {
-          title: '가스 세척 · 기도 관리',
+          title: '마취 · 기도 관리',
           items: [
             { name: '기화기 OFF · 100% O₂ 세척', desc: '수술 종료 후 기화기를 끄고 100% 산소를 5분 이상 공급해 잔여 흡입마취제(EtIso)를 배출하고 확산성 저산소혈증을 예방합니다.' },
             { name: '기관튜브 커프 공기 제거', desc: '발관 직전 반드시 파일럿 풍선에서 커프 공기를 완전히 제거해야 기관 점막 열상과 후두 손상을 막을 수 있습니다.' },
@@ -296,7 +297,7 @@
           ]
         },
         support: {
-          title: '산소 · 보온 처치',
+          title: '산소 · 가온 처치',
           items: [
             { name: 'Flow-by 산소', desc: '발관 직후나 SpO₂ < 95% 환자, 단두종·노령·심폐 질환 환자에서 비침습적으로 산소를 공급해 회복기 저산소혈증을 예방합니다.' },
             { name: '능동 가온 (Warm air)', desc: '회복기 저체온(BT < 36.5°C)은 마취 각성 지연, 떨림(산소 소모 2~3배 증가), 서맥을 유발하므로 정상 체온 회복까지 가온을 유지합니다.' }
@@ -315,10 +316,10 @@
       };
 
       const HOME_ITEMS = [
-        { key: 'h_food', label: '식이 · 음수 재개', kws: ['밥', '사료', '물', '음수', '식이', '소량', '금식', '먹', '급여'] },
-        { key: 'h_med', label: '투약 · 상처/넥카라 관리', kws: ['약', '진통', '항생제', '넥카라', '상처', '소독', '핥', '복용', '투약'] },
-        { key: 'h_rest', label: '보온 · 안정 관리', kws: ['안정', '산책', '목욕', '보온', '체온', '따뜻', '휴식', '격한', '운동', '조용'] },
-        { key: 'h_emerg', label: '응급 재내원 증상', kws: ['구토', '호흡', '출혈', '기력', '응급', '내원', '연락', '부종', '주의', '창백', '경련'] }
+        { key: 'diet', label: '식이 · 음수 재개' },
+        { key: 'med', label: '투약 · 넥카라 관리' },
+        { key: 'warm', label: '보온 · 안정 관리' },
+        { key: 'emerg', label: '응급 재내원 증상' }
       ];
 
       let currentStageId = 'tutorial';
@@ -330,6 +331,8 @@
       let chatHistory = [];
       let chatBusy = false;
       let revealedHome = new Set();
+      let ownerMood = 85;
+      let ownerAborted = false;
       let evaluated = false;
       let lastReport = null;
       let aiText = null;
@@ -630,13 +633,24 @@
         step();
       }
 
-      function revealHomeGuide(vetText) {
-        const low = String(vetText || '').toLowerCase();
+      function moodPenalty(mood, aborted) {
+        if (aborted || mood <= 0) return 100;
+        if (mood >= 70) return 0;
+        if (mood >= 60) return 5;
+        if (mood >= 50) return 7;
+        if (mood >= 40) return 9;
+        if (mood >= 30) return 11;
+        return 15;
+      }
+
+      function markHomeCovered(keys) {
+        const valid = new Set(HOME_ITEMS.map((it) => it.key));
         const hits = [];
-        HOME_ITEMS.forEach((it) => {
-          if (!revealedHome.has(it.key) && it.kws.some((kw) => low.includes(kw))) {
-            revealedHome.add(it.key);
-            hits.push(it);
+        (Array.isArray(keys) ? keys : []).forEach((k) => {
+          if (valid.has(k) && !revealedHome.has(k)) {
+            revealedHome.add(k);
+            const it = HOME_ITEMS.find((x) => x.key === k);
+            if (it) hits.push(it);
           }
         });
         if (!hits.length) return [];
@@ -654,6 +668,47 @@
         return hits;
       }
 
+      function evaluateHomeOffline(vetText) {
+        const text = String(vetText || '').trim();
+        if (/(씨발|시발|병신|미친|개새끼|새끼|꺼져|죽어|닥쳐|지랄|엿먹|ㅅㅂ|ㅂㅅ|ㅈㄹ)/i.test(text)) {
+          return { abort: true, moodDelta: -100, covered: [], reply: '지금 보호자한테 그렇게 말씀하시는 건가요? 이런 병원에는 못 맡기겠습니다. 당장 다른 병원으로 가겠습니다.' };
+        }
+        let moodDelta = 0;
+        if (/(알아서\s*하|몰라요|몰라|관심\s*없|귀찮|신경\s*쓰지|그냥\s*데려가)/i.test(text)) moodDelta = -12;
+        else if (text.length >= 16) moodDelta = 2;
+
+        // 오프라인 폴백에서도 단순 항목명 나열("식이·음수" 등)은 제외하고 실제 구체적 안내 문장일 때만 인정
+        const covered = [];
+        if (text.length >= 10) {
+          if (/(시간|소량|조금씩|물부터|물\s*먼저|천천히|금식|구토\s*시|급여\s*중단|부드러운|습식|소화)/.test(text) && /(물|음수|사료|밥|먹|급여|식이)/.test(text)) covered.push('diet');
+          if (/(하루|아침|저녁|복용|먹이|착용|빼지|핥지|감염|소독|항생제|진통제|처방|실밥|봉합)/.test(text)) covered.push('med');
+          if (/(따뜻|담요|온도|조용|어둡|산책|목욕|점프|격한|운동|무리|쉬게|케이지|입원)/.test(text)) covered.push('warm');
+          if (/(호흡\s*곤란|숨|헐떡|구토|토하|출혈|피가|벌어|창백|파랗|청색|무기력|기력|의식|경련|발작|고열|바로\s*내원|즉시\s*내원|병원\s*연락)/.test(text)) covered.push('emerg');
+        }
+        const remaining = HOME_ITEMS.length - new Set([...revealedHome, ...covered]).size;
+        const reply = moodDelta <= -10
+          ? '선생님, 그렇게 말씀하시면 제가 어떻게 돌봐야 할지 너무 불안합니다. 좀 더 자세히 설명해 주실 수 있을까요?'
+          : remaining <= 0
+            ? '자세하게 설명해 주셔서 정말 감사합니다! 알려주신 주의사항 잘 지켜서 돌보겠습니다.'
+            : '알겠습니다 선생님. 혹시 그 외에 집에서나 회복 중에 제가 더 신경 써야 할 부분이 있을까요?';
+        return { abort: false, moodDelta, covered, reply };
+      }
+
+      function parseAiHomeJson(raw) {
+        if (!raw) return null;
+        let s = String(raw).trim();
+        const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fence) s = fence[1].trim();
+        const start = s.indexOf('{');
+        const end = s.lastIndexOf('}');
+        if (start === -1 || end <= start) return null;
+        try {
+          const obj = JSON.parse(s.slice(start, end + 1));
+          if (obj && typeof obj.reply === 'string') return obj;
+        } catch {}
+        return null;
+      }
+
       function appendBubble(sender, text, blueHighlight = false) {
         const row = document.createElement('div');
         row.className = `chat-row ${sender}`;
@@ -663,6 +718,7 @@
         row.appendChild(b);
         chatLogEl.appendChild(row);
         chatLogEl.scrollTop = chatLogEl.scrollHeight;
+        return b;
       }
 
       function setChatLocked(locked) {
@@ -671,19 +727,52 @@
         chatInputEl.placeholder = locked ? '평가가 완료되어 안내가 종료되었습니다' : '안내사항을 입력하세요.';
       }
 
+      function triggerOwnerAbort(reasonText) {
+        ownerAborted = true;
+        ownerMood = 0;
+        evaluated = true;
+        setChatLocked(true);
+        stopAll();
+
+        const deductions = [{ text: '보호자 신뢰 붕괴로 진료 중단 (폭언·부적절한 응대)', pts: 100 }];
+        lastReport = { caseObj: currentCase, score: 0, grade: 'F', deductions };
+        aiText = null; soapText = null;
+        rvWrongEl.innerHTML = `
+          <div class="b-card-soft" style="padding:12px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:var(--font-display); font-size:15px;">마취 회복 평가 (진료 중단)</strong>
+              <strong style="font-family:var(--font-display); font-size:17px; color:#dc2626;">0점 (F)</strong>
+            </div>
+            <div class="modal-row"><span class="muted">보호자 신뢰도</span><strong>0% (신뢰 붕괴)</strong></div>
+            <div class="modal-row"><span class="muted">보호자 안내</span><strong>${revealedHome.size} / ${HOME_ITEMS.length}</strong></div>
+          </div>
+          <div class="b-card" style="padding:12px; margin-top:8px; line-height:1.55;">
+            <div class="b-label"><span>오답노트 (총 -100점)</span></div>
+            <p style="color:#b91c1c;">• 보호자 신뢰 붕괴로 진료 중단 (폭언·부적절한 응대) <strong>(-100점)</strong></p>
+          </div>
+        `;
+        evalSubmitBtn.textContent = '해설 보기';
+        Settings.saveStageResult(5, currentStageId, { grade: 'F', score: 0 });
+        if (chapterCtrl) chapterCtrl.refreshStages();
+        failTitleEl.textContent = '진료 중단 (F)';
+        failDescEl.textContent = reasonText || '보호자와의 신뢰가 붕괴되어 진료가 중단되었습니다 (-100점). 해설 보기를 확인한 뒤 다시 도전하세요.';
+        failModalEl.classList.remove('hidden');
+        Settings.playTone(180, 0.3, 0.06);
+      }
+
       chatFormEl.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (evaluated || chatBusy || !currentCase) return;
         const msg = chatInputEl.value.trim();
         if (!msg) return;
         chatInputEl.value = '';
-        const newHits = revealHomeGuide(msg);
-        appendBubble('vet', msg, newHits.length > 0);
+        const vetBubble = appendBubble('vet', msg, false);
         chatHistory.push({ sender: 'vet', text: msg });
         chatBusy = true;
         chatSendBtn.disabled = true;
 
-        let reply = '';
+        let parsed = null;
+        let rawReply = '';
         try {
           const r = await fetch('/api/ai', {
             method: 'POST',
@@ -691,28 +780,64 @@
             body: JSON.stringify({
               task: 'roleplay',
               role: 'owner_recovery',
+              evaluateHomeGuide: true,
+              alreadyCovered: Array.from(revealedHome),
               species: currentCase.species === 'cat' ? '고양이' : '개',
               caseName: `${currentCase.name} (${currentCase.breed})`,
               asa: `ASA ${currentCase.trueAsa}${currentCase.trueEmergency ? '-E' : ''}`,
               caseDesc: currentCase.chiefComplaint,
               ownerPersonality: currentCase.ownerPersonality || 'neutral',
               knowledgeLevel: currentCase.ownerLevel || 2,
+              vitals: rec ? { hr: Math.round(rec.hr), rr: Math.round(rec.rr), spo2: Math.round(rec.spo2), bt: Number(rec.bt.toFixed(1)), etIso: Number(rec.etIso.toFixed(2)), extubated: rec.extubated } : {},
+              recentLogs: txLogs.slice(0, 8),
               chatHistory: chatHistory.slice(-10),
               vetAdvice: msg
             })
           });
-          if (r.ok) { const d = await r.json(); if (d && d.text) reply = String(d.text).trim(); }
+          if (r.ok) {
+            const d = await r.json();
+            if (d && d.text) {
+              rawReply = String(d.text).trim();
+              parsed = parseAiHomeJson(rawReply);
+            }
+          }
         } catch {}
 
-        if (!reply) {
-          reply = revealedHome.size >= HOME_ITEMS.length
-            ? '밥·물 먹이는 시간부터 투약, 보온 안정, 응급 증상까지 꼼꼼히 알려주셔서 감사합니다! 집에 가서 잘 돌볼게요.'
-            : '알겠습니다 선생님. 혹시 집에서 식이·음수, 약 복용·넥카라, 보온·안정이나 바로 내원해야 하는 응급 증상도 알려주실 수 있나요?';
+        let reply = '';
+        let covered = [];
+        let moodDelta = 0;
+        let shouldAbort = false;
+
+        if (parsed) {
+          reply = String(parsed.reply || '').trim();
+          covered = Array.isArray(parsed.covered) ? parsed.covered : [];
+          moodDelta = Number.isFinite(Number(parsed.moodDelta)) ? cl(Math.round(Number(parsed.moodDelta)), -100, 15) : 0;
+          shouldAbort = Boolean(parsed.abort) || /^\[ABORT\]/i.test(reply);
+        } else {
+          const fb = evaluateHomeOffline(msg);
+          reply = rawReply ? rawReply.replace(/^\[ABORT\]\s*/i, '') : fb.reply;
+          covered = fb.covered;
+          moodDelta = fb.moodDelta;
+          shouldAbort = fb.abort || /^\[ABORT\]/i.test(rawReply);
         }
+
+        const newHits = markHomeCovered(covered);
+        if (newHits.length > 0 && vetBubble) {
+          vetBubble.innerHTML = `<span class="chat-sig-blue">${escapeHtml(msg)}</span>`;
+        }
+        ownerMood = cl(ownerMood + moodDelta, 0, 100);
+
         const clean = reply.replace(/^\[ABORT\]\s*/i, '');
-        appendBubble('owner', clean, false);
-        chatHistory.push({ sender: 'owner', text: clean });
+        if (clean) {
+          appendBubble('owner', clean, false);
+          chatHistory.push({ sender: 'owner', text: clean });
+        }
         chatBusy = false;
+
+        if (shouldAbort || ownerMood <= 0) {
+          triggerOwnerAbort('보호자가 상담을 중단하고 퇴실했습니다 (신뢰 붕괴 -100점). 해설 보기를 확인한 뒤 다시 도전하세요.');
+          return;
+        }
         if (!evaluated) chatSendBtn.disabled = false;
       });
 
@@ -796,8 +921,17 @@
         if (rec.dysphoria) deductions.push({ text: '회복기 각성 불쾌감(흥분) 미처치', pts: 8 });
         if (rec.naloxMistake) deductions.push({ text: '통증 상태에서 Naloxone 오투여 (진통 소실·통증 악화)', pts: 8 });
         HOME_ITEMS.forEach((it) => {
-          if (!revealedHome.has(it.key)) deductions.push({ text: `보호자 퇴원 안내 누락: ${it.label}`, pts: 5 });
+          if (!revealedHome.has(it.key)) deductions.push({ text: `보호자 안내 누락: ${it.label}`, pts: 5 });
         });
+        const trustPen = moodPenalty(ownerMood, ownerAborted);
+        if (trustPen > 0) {
+          deductions.push({
+            text: ownerAborted || ownerMood <= 0
+              ? '보호자 신뢰 붕괴로 진료 중단'
+              : `보호자 신뢰 저하 (신뢰도 ${ownerMood}%)`,
+            pts: trustPen
+          });
+        }
 
         const totalDeduct = deductions.reduce((s, d) => s + d.pts, 0);
         const score = cl(Math.round(100 - totalDeduct), 0, 100);
@@ -813,11 +947,11 @@
             </div>
             <div class="modal-row"><span class="muted">가스 세척 / 커프 제거 / 발관</span><strong>${rec.washed ? '완료' : '누락'} / ${rec.cuffDeflated ? '완료' : '누락'} / ${rec.extubated ? '완료' : '누락'}</strong></div>
             <div class="modal-row"><span class="muted">최종 체온 (BT) / SpO₂</span><strong>${rec.bt.toFixed(1)}°C / ${Math.round(rec.spo2)}%</strong></div>
-            <div class="modal-row"><span class="muted">보호자 퇴원 안내</span><strong>${revealedHome.size} / ${HOME_ITEMS.length}</strong></div>
+            <div class="modal-row"><span class="muted">보호자 안내 / 신뢰도</span><strong>${revealedHome.size} / ${HOME_ITEMS.length} · ${ownerMood}%</strong></div>
           </div>
           <div class="b-card" style="padding:12px; margin-top:8px; line-height:1.55;">
             <div class="b-label"><span>오답노트${totalDeduct ? ` (총 -${totalDeduct}점)` : ''}</span></div>
-            ${deductions.length ? deductions.map((d) => `<p style="color:#b91c1c;">• ${escapeHtml(d.text)} <strong>(-${d.pts}점)</strong></p>`).join('') : '<p>• 안전한 가스 세척·발관·회복 처치 및 퇴원 안내를 완료했습니다.</p>'}
+            ${deductions.length ? deductions.map((d) => `<p style="color:#b91c1c;">• ${escapeHtml(d.text)} <strong>(-${d.pts}점)</strong></p>`).join('') : '<p>• 안전한 가스 세척·발관·회복 처치 및 보호자 안내를 완료했습니다.</p>'}
           </div>
         `;
 
@@ -826,6 +960,7 @@
         if (chapterCtrl) chapterCtrl.refreshStages();
 
         if (grade === 'F') {
+          failTitleEl.textContent = '마취 회복 실패 (F)';
           failDescEl.textContent = `최종 ${score}점 (F)으로 기준 점수(D 이상)에 미달했습니다. 해설 보기를 확인한 뒤 다시 도전하세요.`;
           failModalEl.classList.remove('hidden');
           Settings.playTone(220, 0.25, 0.05);
@@ -847,11 +982,14 @@
         chatHistory = [];
         chatBusy = false;
         revealedHome = new Set();
+        ownerMood = 85;
+        ownerAborted = false;
         evaluated = false;
         lastReport = null;
         aiText = null; soapText = null;
 
         setChatLocked(false);
+        failTitleEl.textContent = '마취 회복 실패 (F)';
         failModalEl.classList.add('hidden');
         reviewModalEl.classList.add('hidden');
         catHelpModalEl.classList.add('hidden');
@@ -861,7 +999,7 @@
         document.querySelectorAll('.exam-main-btn, [data-care5]').forEach((b) => { b.classList.remove('exam-done'); b.disabled = false; });
         ['ch5-sec-vitals', 'ch5-sec-tx', 'ch5-sec-home'].forEach((id) => setMonCollapsed(id, false));
         txListEl.innerHTML = '<div class="mon-empty">회복 대기 중</div>';
-        homeListEl.innerHTML = '<div class="mon-empty">퇴원 안내 후 기록</div>';
+        homeListEl.innerHTML = '<div class="mon-empty">보호자 안내 후 기록</div>';
         chatLogEl.innerHTML = '';
         activateTab('extub');
 
@@ -904,7 +1042,7 @@
           naloxMistake: false,
           cares: new Set()
         };
-        const greet = `선생님, ${currentCase.name} 수술 잘 끝났나요? 이제 집에 데려가면 어떻게 관리하면 될까요?`;
+        const greet = `선생님, ${currentCase.name} 수술 잘 끝났나요? 이제 앞으로 어떻게 관리하면 될까요?`;
         appendBubble('owner', greet, false);
         chatHistory.push({ sender: 'owner', text: greet });
         renderMonitor();
@@ -916,15 +1054,15 @@
         chapterTitle: '마취 회복',
         initialStageId: 'tutorial',
         helpSlides: [
-          { mark: '1', label: '마취 가스 세척 · 커프 제거 · 발관', desc: '기화기 OFF 후 100% O₂로 EtIso를 낮추고, 연하반사 회복 시 커프 공기를 제거한 뒤 발관합니다.' },
-          { mark: '2', label: '회복기 보조 처치', desc: '저체온 가온, Flow-by 산소, 통증(진통제)과 불쾌감(저용량 진정제)을 구분해 처치합니다.' },
-          { mark: '3', label: '보호자 퇴원 안내 및 완료', desc: '식이·음수, 투약·넥카라, 보온·안정, 응급 재내원 증상 4가지를 안내한 뒤 회복 완료를 누릅니다.' }
+          { mark: '1', img: 'assets/help/ch5_help_1.png', label: '마취 가스 세척 · 커프 제거 · 발관', desc: '기화기 OFF 후 100% O₂로 EtIso를 낮추고, 연하반사 회복 시 커프 공기를 제거한 뒤 발관합니다.' },
+          { mark: '2', img: 'assets/help/ch5_help_2.png', label: '회복기 보조 처치', desc: '저체온 가온, Flow-by 산소 공급, 통증(진통제)과 불쾌감(저용량 진정제)을 구분해 처치합니다.' },
+          { mark: '3', img: 'assets/help/ch5_help_3.png', label: '보호자 퇴원 안내 및 완료', desc: '식이·음수, 투약·넥카라, 보온·안정, 응급 재내원 증상 4가지를 안내한 뒤 회복 완료를 누릅니다.' }
         ],
         tutorialSteps: [
           { title: '1. 회복기 모니터', sel: '#ch5-monitor', onEnter: () => activateTab('extub'), text: '회복기 생체 수치(HR·RR·SpO₂·BT·EtIso), 연하반사, 처치 로그와 보호자 퇴원 안내 현황을 확인합니다. 상세 버튼으로 마취 전 검사 결과를 볼 수 있습니다.' },
           { title: '2. 가스 세척 · 발관', sel: '#ch5-control', onEnter: () => activateTab('extub'), text: '기화기 OFF·100% O₂ 세척 후 연하반사가 2회 이상 회복되면 커프 공기를 제거하고 발관합니다.' },
           { title: '3. 회복기 보조 처치', sel: '#ch5-control', onEnter: () => activateTab('care'), text: '저체온·저산소·통증·불쾌감 상태에 맞춰 산소, 가온, 진통/진정/길항제를 선택적으로 적용합니다. ? 버튼으로 도움말을 볼 수 있습니다.' },
-          { title: '4. 퇴원 안내 및 시작', sel: '#ch5-control', onEnter: () => activateTab('discharge'), text: '보호자에게 식이·투약·보온안정·응급 증상을 안내한 뒤 회복 완료를 누릅니다. 이제 튜토리얼 케이스를 시작합니다.' }
+          { title: '4. 퇴원 안내 및 시작', sel: '#ch5-control', onEnter: () => activateTab('discharge'), text: '보호자에게 식이·투약·안정·응급 증상 등을 안내사항을 전달한 뒤 회복 완료를 누릅니다. 이제 튜토리얼 케이스를 시작합니다.' }
         ],
         onTutorialFinish: () => activateTab('extub'),
         onSelectStage: (stageId, opts) => loadStage(stageId, opts)
