@@ -1399,7 +1399,7 @@ body.b11-standalone .app-shell {
   flex-shrink: 0;
   position: relative;
   z-index: 6;
-  background: var(--ivory);
+  background: transparent;
 }
 
 .ch1-ctrl-handle-bar {
@@ -1415,7 +1415,7 @@ body.b11-standalone .app-shell {
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   padding: 0 10px 9px;
-  background: var(--ivory);
+  background: transparent;
   border-bottom: 1px solid var(--brown-border);
   flex-shrink: 0;
 }
@@ -3059,7 +3059,16 @@ footer {
 }
 
 .ch1-ctrl-handle {
-  background: transparent;
+  background: transparent !important;
+}
+
+@media (min-width: 960px) {
+  .ch1-ctrl-handle {
+    display: none;
+  }
+  .ch1-ctrl-tabs {
+    margin-top: 10px;
+  }
 }
 
 .ch1-ctrl-handle-bar {

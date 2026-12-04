@@ -308,6 +308,11 @@
       document.querySelectorAll('.modal-backdrop, #ch-modal-host, .tut-layer, .tut-backdrop, .tut-callout').forEach((el) => el.remove());
 
       document.title = doc.title || document.title;
+      const newCss = doc.querySelector('link[rel="stylesheet"][href*="beta11.css"]');
+      const curCss = document.querySelector('link[rel="stylesheet"][href*="beta11.css"]');
+      if (newCss && curCss && newCss.getAttribute('href') !== curCss.getAttribute('href')) {
+        curCss.setAttribute('href', newCss.getAttribute('href'));
+      }
       curShell.replaceWith(document.importNode(newShell, true));
 
       doc.querySelectorAll('body > .modal-backdrop').forEach((m) => {
