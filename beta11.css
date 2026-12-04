@@ -2711,45 +2711,48 @@ body.b11-standalone .app-shell {
 }
 
 /* ==========================================================================
-   Minimal Warm Cream & Floating Capsule Design System
-   (Clean off-white #FCFAF5 surfaces, soft sand-beige #E8DAC4 active pills,
-    whisper-thin borders, zero visual clutter)
+   Minimal Borderless Tonal Warm Cream & Capsule Pill Design System
+   (Zero thin borders — clear warm tonal separation & 999px capsule pills)
    ========================================================================== */
 :root {
-  --min-bg: #F4EFE6;
-  --min-surface: #FCFAF5;
+  --min-bg: #EAE0D1;
+  --min-shell: #F2EAE0;
+  --min-surface: #F7F1E7;
+  --min-sub: #ECE2D2;
   --min-card: #FFFFFF;
-  --min-sub: #F6F1E7;
-  --min-pill-active: #E8DAC4;
-  --min-pill-hover: #F2EAE0;
-  --min-border: rgba(139, 111, 82, 0.13);
-  --min-border-strong: rgba(139, 111, 82, 0.22);
-  --min-shadow: 0 4px 18px rgba(74, 55, 40, 0.06);
-  --min-shadow-sm: 0 1px 4px rgba(74, 55, 40, 0.04);
+  --min-pill-active: #E2CFAF;
+  --min-pill-hover: #F5EFE6;
+  --min-shadow: 0 6px 24px rgba(74, 55, 40, 0.07);
+  --min-shadow-sm: 0 2px 9px rgba(74, 55, 40, 0.06);
   --smoke-glass-bg: rgba(26, 24, 23, 0.94);
 }
 
-/* 1. Clean Minimal Background & Shell */
+/* 1. Borderless Tonal Background & Shell Hierarchy */
 html, body {
   background: var(--min-bg);
   background-image: none;
 }
 
 .app-shell {
-  background: #FAF7F1;
-  border-color: var(--min-border);
-  box-shadow: 0 12px 36px rgba(74, 55, 40, 0.08);
+  background: var(--min-shell);
+  border: none !important;
+  box-shadow: 0 14px 40px rgba(74, 55, 40, 0.10);
 }
 
 .top-bar {
-  background: rgba(252, 250, 245, 0.94);
+  background: rgba(242, 234, 224, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--min-border);
+  border: none !important;
   box-shadow: none;
 }
 
-/* Major Panels & Modals */
+.bottom-bar,
+footer {
+  border: none !important;
+}
+
+/* Major Panels & Modals (Warm Cream #F7F1E7 on #F2EAE0 shell, zero borders) */
 .ch1-monitor,
 .ch1-control,
 .modal-card,
@@ -2758,21 +2761,21 @@ html, body {
   background: var(--min-surface);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid var(--min-border);
-  border-radius: 22px;
+  border: none !important;
+  border-radius: 24px;
   box-shadow: var(--min-shadow);
 }
 
 .modal-backdrop {
-  background: rgba(44, 32, 22, 0.28);
+  background: rgba(44, 32, 22, 0.30);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
 
-/* Inner Cards & Chat Box */
+/* Inner Cards & Patient Header (Clear Tonal Contrast, zero borders) */
 .ch1-sig-pinned {
   background: var(--min-sub);
-  border-bottom: 1px solid var(--min-border);
+  border: none !important;
   box-shadow: none;
 }
 
@@ -2780,8 +2783,8 @@ html, body {
 .b-card,
 .ch1-chat-log {
   background: var(--min-card);
-  border: 1px solid var(--min-border);
-  border-radius: 16px;
+  border: none !important;
+  border-radius: 18px;
   box-shadow: var(--min-shadow-sm);
 }
 
@@ -2794,8 +2797,8 @@ html, body {
 .ch3-ig-side,
 .ch3-ig-canvas-box {
   background: var(--min-sub);
-  border: 1px solid var(--min-border);
-  border-radius: 16px;
+  border: none !important;
+  border-radius: 18px;
   box-shadow: none;
 }
 
@@ -2803,42 +2806,62 @@ html, body {
   background: var(--min-card);
 }
 
+.chat-bubble {
+  border: none !important;
+  box-shadow: 0 1px 4px rgba(74, 55, 40, 0.05);
+}
+
+.chat-row.owner .chat-bubble {
+  background: var(--min-sub);
+}
+
+.chat-row.vet .chat-bubble {
+  background: #F7F1E7;
+}
+
+.modal-row {
+  border-bottom: none;
+}
+
 .b-input,
 .b-textarea {
   background: var(--min-card);
-  border: 1px solid var(--min-border-strong);
-  border-radius: 14px;
-  box-shadow: none;
+  border: none !important;
+  border-radius: 999px;
+  box-shadow: var(--min-shadow-sm);
   font-size: 16px;
   line-height: 1.35;
-  padding: 8px 12px;
+  padding: 9px 15px;
+}
+
+.b-textarea {
+  border-radius: 18px;
 }
 
 .b-input:focus,
 .b-textarea:focus {
   background: var(--min-card);
-  border-color: var(--brown);
-  box-shadow: 0 0 0 2px rgba(74, 52, 35, 0.10);
+  box-shadow: 0 0 0 2px rgba(74, 52, 35, 0.18), var(--min-shadow-sm);
 }
 
-/* 2. Floating Capsule Segmented Tabs (Reference Style: White Pill Bar + #E8DAC4 Active Pill) */
+/* 2. Floating Capsule Segmented Tabs (White Pill Bar + #E2CFAF Active Pill) */
 .ch1-ctrl-tabs {
   margin: 0 10px 8px;
   padding: 4px;
   gap: 4px;
   background: var(--min-card);
-  border: 1px solid var(--min-border);
+  border: none !important;
   border-radius: 999px;
-  box-shadow: 0 4px 16px rgba(74, 55, 40, 0.06);
+  box-shadow: 0 4px 16px rgba(74, 55, 40, 0.07);
 }
 
 .ch1-ctrl-tabs .ch1-tab-btn,
 .ch1-ctrl-tabs .ch1-tab-btn:not(.active):hover,
 .ch1-ctrl-tabs .ch1-tab-btn:not(.active):focus {
   height: 36px;
-  border-radius: 999px;
+  border-radius: 999px !important;
   background: transparent !important;
-  border: 1px solid transparent !important;
+  border: none !important;
   box-shadow: none !important;
   color: var(--brown-soft);
   font-weight: 600;
@@ -2846,8 +2869,8 @@ html, body {
 
 .ch1-ctrl-tabs .ch1-tab-btn.active {
   background: var(--min-pill-active) !important;
-  color: var(--brown) !important;
-  border: 1px solid transparent !important;
+  color: #3B2718 !important;
+  border: none !important;
   box-shadow: none !important;
   font-weight: 700;
 }
@@ -2856,15 +2879,15 @@ html, body {
   padding: 4px;
   gap: 4px;
   background: var(--min-card);
-  border: 1px solid var(--min-border);
+  border: none !important;
   border-radius: 999px;
-  box-shadow: 0 3px 12px rgba(74, 55, 40, 0.05);
+  box-shadow: 0 3px 12px rgba(74, 55, 40, 0.06);
 }
 
 .step-tab {
-  border-radius: 999px;
+  border-radius: 999px !important;
   background: transparent;
-  border: 1px solid transparent;
+  border: none !important;
   box-shadow: none;
   color: var(--brown-soft);
   font-weight: 600;
@@ -2872,26 +2895,57 @@ html, body {
 
 .step-tab.active {
   background: var(--min-pill-active);
-  color: var(--brown);
-  border-color: transparent;
+  color: #3B2718;
+  border: none !important;
   box-shadow: none;
   font-weight: 700;
 }
 
-/* 3. Minimal Buttons, Control Panel Toggle Pills, & Main Menu */
+/* 3. Borderless Capsule Pill Silhouette (999px) Across All Buttons */
+.b-btn,
+.b-btn-sm,
+.b-btn-icon,
+.prog-btn,
+.asa-btn,
+.exam-main-btn,
+.modal-close-btn,
+.stage-btn,
+.ch3-antag-btn,
+.ch3-ig-btn-primary,
+.ch3-ig-btn-danger,
+.ch3-ig-btn-sub,
+.ch4-top-pause-btn {
+  border-radius: 999px !important;
+  border: none !important;
+}
+
 .b-btn {
   background: var(--min-card);
   color: var(--brown);
-  border: 1px solid var(--min-border-strong);
   box-shadow: var(--min-shadow-sm);
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+/* Buttons sitting directly on white cards use warm sand-cream for clear tonal separation */
+.mon-sec .mon-toggle-btn,
+.ch1-sig-pinned .sig-toggle-btn,
+.modal-card .modal-close-btn {
+  border-radius: 999px !important;
+  border: none !important;
+  background: var(--min-sub);
+  color: var(--brown);
+  box-shadow: none;
+}
+
+.ch1-sig-pinned .sig-toggle-btn {
+  background: var(--min-card);
 }
 
 .b-btn.active,
 .ch4-top-pause-btn.is-paused {
   background: var(--min-pill-active);
-  color: var(--brown);
-  border-color: rgba(139, 111, 82, 0.36);
+  color: #3B2718;
+  border: none !important;
   box-shadow: none;
   font-weight: 700;
 }
@@ -2900,7 +2954,6 @@ html, body {
   .b-btn:hover:not(.active):not(:disabled):not(.prog-btn):not(.asa-btn):not(.ch3-antag-btn):not(.mon-toggle-btn):not(.ch1-tab-btn),
   .step-tab:hover:not(.active) {
     background: var(--min-pill-hover);
-    border-color: var(--min-border-strong);
     box-shadow: var(--min-shadow-sm);
     transform: none;
   }
@@ -2925,7 +2978,7 @@ html, body {
 .b-btn.asa-btn:not(.active):not(:disabled):focus {
   background: var(--min-card);
   color: var(--brown);
-  border-color: var(--min-border-strong);
+  border: none !important;
   box-shadow: var(--min-shadow-sm);
   transform: none;
   outline: none;
@@ -2933,17 +2986,22 @@ html, body {
 
 .ch1-control .ch3-antag-btn:not(.active):not(:disabled):hover,
 .ch1-control .ch3-antag-btn:not(.active):not(:disabled):focus {
-  border-color: var(--min-border-strong);
+  border: none !important;
   transform: none;
   outline: none;
 }
 
-/* Main Menu Minimal Buttons — preserve smooth L->R mask fade-out transition */
+.ch3-antag-btn.is-dose {
+  background: var(--min-sub);
+}
+
+/* Main Menu Capsule Buttons — preserve smooth L->R mask fade-out transition */
 .menu-btn {
+  border-radius: 999px !important;
+  border: none !important;
   background: var(--min-card);
-  border: 1px solid var(--min-border);
-  box-shadow: 0 3px 12px rgba(74, 55, 40, 0.05);
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease,
+  box-shadow: 0 3px 14px rgba(74, 55, 40, 0.06);
+  transition: background-color 0.16s ease, color 0.16s ease,
               -webkit-mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
               mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
               transform 0.12s ease;
@@ -2953,22 +3011,22 @@ html, body {
 .ch3-ig-step {
   border-radius: 999px;
   background: var(--min-card);
-  border: 1px solid var(--min-border);
-  box-shadow: none;
+  border: none !important;
+  box-shadow: var(--min-shadow-sm);
 }
 
 .ch3-ig-step.active {
   background: var(--min-pill-active);
-  color: var(--brown);
-  border-color: rgba(139, 111, 82, 0.34);
+  color: #3B2718;
+  border: none !important;
   box-shadow: none;
   font-weight: 700;
 }
 
 .ch3-ig-step.done {
-  background: #E8F5E9;
+  background: #E2F3E5;
   color: #1B5E20;
-  border-color: rgba(27, 94, 32, 0.20);
+  border: none !important;
   box-shadow: none;
 }
 
@@ -2976,13 +3034,12 @@ html, body {
 .ch3-ig-species-badge {
   border-radius: 999px;
   background: var(--min-card);
-  border: 1px solid var(--min-border);
-  box-shadow: none;
+  border: none !important;
+  box-shadow: var(--min-shadow-sm);
 }
 
 .ch3-ig-pill.warn {
-  background: #FEE2E2;
-  border-color: rgba(239, 68, 68, 0.45);
+  background: #FDE2E2;
   color: #B91C1C;
 }
 
@@ -2992,7 +3049,7 @@ html, body {
 }
 
 .prog-track {
-  background: rgba(139, 111, 82, 0.14);
+  background: rgba(139, 111, 82, 0.16);
   box-shadow: none;
 }
 
@@ -3002,7 +3059,7 @@ html, body {
 }
 
 .ch1-ctrl-handle-bar {
-  background: rgba(139, 111, 82, 0.28);
+  background: rgba(139, 111, 82, 0.30);
   box-shadow: none;
 }
 
@@ -3012,20 +3069,20 @@ html, body {
   background: var(--smoke-glass-bg);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
+  border: none !important;
+  border-radius: 18px;
   box-shadow: 0 4px 16px rgba(26, 24, 23, 0.14);
 }
 
 .ch4-qa-spotlight {
   background: var(--smoke-glass-bg);
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .m-cell,
 .ch4-qa-spotlight .m-cell {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.08);
+  border: none !important;
   border-radius: 12px;
 }
 
@@ -3048,6 +3105,7 @@ html.b11-kbd-open .ch1-pane {
     transition: none !important;
   }
 }
+
 
 
 
