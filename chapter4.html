@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>Chapter 4. 마취 유지 — 베타 1.1</title>
-  <link rel="stylesheet" href="beta11.css?v=20261203l" />
+  <link rel="stylesheet" href="beta11.css?v=20261204a" />
   <script src="beta11-settings.js?v=20261203l"></script>
   <script src="beta11-ch1-data.js"></script>
 </head>
@@ -33,20 +33,18 @@
           <div class="ch1-sig-pinned">
             <div class="ch1-sig-head" id="ch4-sig-head"></div>
             <div class="ch1-cc-line" id="ch4-cc-line"></div>
-            <div style="margin-top:6px;">
-              <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; color:var(--brown-soft); margin-bottom:4px;">
-                <span id="ch4-phase-lbl">수술 준비 · 0%</span>
-                <span id="ch4-clock-lbl" class="font-maru">00:00</span>
-              </div>
-              <div class="prog-track"><div class="prog-fill" id="ch4-prog-fill" style="width:0%;"></div></div>
-            </div>
           </div>
 
           <div class="ch1-monitor-scroll">
             <div class="mon-sec" id="ch4-sec-vitals">
-              <div class="mon-sec-title">
-                <span>1. 실시간 생체 모니터</span>
-                <div style="display:flex; gap:4px; align-items:center;">
+              <div class="mon-sec-title" style="flex-wrap:nowrap; gap:4px;">
+                <span style="white-space:nowrap; flex-shrink:0;">1. 생체 모니터링</span>
+                <div class="ch4-hdr-prog" aria-label="수술 진행 상태">
+                  <span class="ch4-hdr-phase" id="ch4-phase-lbl">피부 절개 · 0%</span>
+                  <div class="ch4-hdr-track"><div class="prog-fill" id="ch4-prog-fill" style="width:0%;"></div></div>
+                  <span class="ch4-hdr-clock font-maru" id="ch4-clock-lbl">00:00</span>
+                </div>
+                <div style="display:flex; gap:4px; align-items:center; flex-shrink:0;">
                   <button type="button" class="b-btn mon-toggle-btn" id="ch4-detail-btn">상세</button>
                   <button type="button" class="b-btn mon-toggle-btn" id="ch4-wave-toggle">파형 숨김</button>
                   <button type="button" class="b-btn mon-toggle-btn" data-mon-toggle="ch4-sec-vitals" aria-label="접기" title="접기">▲</button>
@@ -171,37 +169,37 @@
           </div>
 
           <div class="ch1-ctrl-tabs ch4-tabs-4" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;">
-            <button type="button" class="b-btn ch1-tab-btn active" data-pane="vent">환기·수액</button>
+            <button type="button" class="b-btn ch1-tab-btn active" data-pane="vent">기계·수액</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="drug">약물·CRI</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="check">점검·평가</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="finish">유지 종료</button>
           </div>
 
           <div class="ch1-ctrl-body">
-            <!-- 1. 환기 · 수액 -->
+            <!-- 1. 기계 · 수액 -->
             <div class="ch1-pane" data-content="vent">
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">기화기 (Isoflurane)</div>
-                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="vapor" aria-label="기화기 도움말">?</button>
+                  <div class="eval-sec-lbl">마취기</div>
+                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="vapor" aria-label="마취기 도움말">?</button>
                 </div>
                 <div class="prog-grid" style="grid-template-columns:repeat(3,1fr);">
                   <button type="button" class="b-btn prog-btn" id="ch4-iso-down">Iso -0.5%</button>
                   <button type="button" class="b-btn prog-btn" id="ch4-iso-up">Iso +0.5%</button>
-                  <button type="button" class="b-btn prog-btn" id="ch4-iso-off">기화기 OFF</button>
+                  <button type="button" class="b-btn prog-btn" id="ch4-iso-off">기화기 OFF (0%)</button>
                 </div>
               </div>
 
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">환기 · 수액 · 보온</div>
+                  <div class="eval-sec-lbl">환기 · 수액 · 가온</div>
                   <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="vent" aria-label="환기 및 수액 도움말">?</button>
                 </div>
                 <div class="prog-grid">
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-vent">IPPV 기계환기</button>
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-bag">수동 환기 (1회)</button>
-                  <button type="button" class="b-btn prog-btn" id="ch4-btn-warm">능동 가온</button>
-                  <button type="button" class="b-btn prog-btn" id="ch4-btn-bolus">수액 볼루스 (10 mL/kg)</button>
+                  <button type="button" class="b-btn prog-btn" id="ch4-btn-warm">가온</button>
+                  <button type="button" class="b-btn prog-btn" id="ch4-btn-bolus">결정질 수액 볼루스 (10 mL/kg)</button>
                 </div>
               </div>
             </div>
@@ -210,25 +208,24 @@
             <div class="ch1-pane pane-hidden" data-content="drug">
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">혈역학 · 부정맥 볼루스</div>
-                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="bolus" aria-label="혈역학 볼루스 도움말">?</button>
+                  <div class="eval-sec-lbl">마취 중 약물</div>
+                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="bolus" aria-label="마취 중 약물 도움말">?</button>
                 </div>
                 <div class="prog-grid">
                   <button type="button" class="b-btn prog-btn" data-drug4="atropine">Atropine</button>
                   <button type="button" class="b-btn prog-btn" data-drug4="glyco">Glycopyrrolate</button>
                   <button type="button" class="b-btn prog-btn" data-drug4="ephedrine">Ephedrine</button>
                   <button type="button" class="b-btn prog-btn" data-drug4="lidocaine">Lidocaine</button>
-                  <button type="button" class="b-btn prog-btn span-2" data-drug4="caglu">Calcium Gluconate</button>
                 </div>
               </div>
 
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">진통 볼루스 · 지속 점적 (CRI)</div>
-                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="cri" aria-label="진통 및 CRI 도움말">?</button>
+                  <div class="eval-sec-lbl">진통제 · 승압제 CRI</div>
+                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="cri" aria-label="CRI 도움말">?</button>
                 </div>
                 <div class="prog-grid">
-                  <button type="button" class="b-btn prog-btn" data-drug4="fentanyl">Fentanyl</button>
+                  <button type="button" class="b-btn prog-btn" data-drug4="fentanyl">Fentanyl CRI</button>
                   <button type="button" class="b-btn prog-btn" data-drug4="norepi">Norepinephrine CRI</button>
                 </div>
               </div>
@@ -243,19 +240,19 @@
                 </div>
                 <div class="prog-grid">
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-depth">심도 평가</button>
-                  <button type="button" class="b-btn prog-btn" id="ch4-btn-phys">신체 검사</button>
+                  <button type="button" class="b-btn prog-btn" id="ch4-btn-phys">신체 평가</button>
                 </div>
               </div>
 
               <div class="ch4-sec-grp">
                 <div class="ch3-lbl-row">
-                  <div class="eval-sec-lbl">모니터 · 마취기 회로 점검</div>
-                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="circuit" aria-label="장치 점검 도움말">?</button>
+                  <div class="eval-sec-lbl">기기 점검</div>
+                  <button type="button" class="b-btn ch3-help-q-btn" data-cat-help="circuit" aria-label="기기 점검 도움말">?</button>
                 </div>
                 <div class="exam-btn-list">
-                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-sensor">센서 재부착 (ECG · SpO₂ · CO₂)</button>
-                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-soda">소다라임 · 일방향 밸브 점검</button>
-                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-ett">기관튜브 개통성 · 연결 확인</button>
+                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-sensor">센서 재부착 (ECG·SpO₂·CO₂)</button>
+                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-soda">소다라임·일방향 밸브 점검</button>
+                  <button type="button" class="b-btn exam-main-btn" id="ch4-chk-ett">기관튜브 개통성·연결 확인</button>
                 </div>
               </div>
             </div>
@@ -609,15 +606,23 @@
         return (y * 1.45 - 0.65) * amp;
       }
 
-      function co2Sample(phase, etco2, fiCO2, arrested) {
-        if (arrested) return -0.78;
+      function co2Sample(phase, etco2, fiCO2, arrested, artifact) {
+        if (arrested || artifact === 'circuit_disconnect') return -0.78;
         const height = cl(etco2 / 58, 0.15, 1.0);
         let norm = 0;
-        if (phase < 0.06) norm = 0;
-        else if (phase < 0.15) norm = (phase - 0.06) / 0.09;
-        else if (phase < 0.58) norm = 0.92 + ((phase - 0.15) / 0.43) * 0.08;
-        else if (phase < 0.65) norm = 1 - (phase - 0.58) / 0.07;
-        else norm = 0;
+        if (artifact === 'ett_kink') {
+          // 상어지느러미 (Shark-fin) 폐쇄성 상승 패턴
+          if (phase < 0.08) norm = 0;
+          else if (phase < 0.58) norm = Math.pow((phase - 0.08) / 0.50, 0.72);
+          else if (phase < 0.66) norm = 1 - (phase - 0.58) / 0.08;
+          else norm = 0;
+        } else {
+          if (phase < 0.06) norm = 0;
+          else if (phase < 0.15) norm = (phase - 0.06) / 0.09;
+          else if (phase < 0.58) norm = 0.92 + ((phase - 0.15) / 0.43) * 0.08;
+          else if (phase < 0.65) norm = 1 - (phase - 0.58) / 0.07;
+          else norm = 0;
+        }
         const baseLift = cl(fiCO2 / 28, 0, 0.42);
         return -0.78 + baseLift + norm * height * (1.5 - baseLift * 0.7);
       }
@@ -742,13 +747,16 @@
               waveState.ecgPhase = (waveState.ecgPhase + (sim.hr / 60) * subDt) % 1;
               if (waveState.ecgPhase < prev) waveState.beatCounter = (waveState.beatCounter || 0) + 1;
             }
-            const isVpcBeat = sim.rhythm === 'VPC' && ((waveState.beatCounter || 0) % 4 === 3);
-            if (isVpcBeat && !sim.arrested) {
+            const isVtBeat = sim.rhythm === 'VT';
+            const isVpcBeat = sim.rhythm === 'VPC' && ((waveState.beatCounter || 0) % 3 === 2);
+            if (sim.artifact === 'ecg_cautery' && !sim.arrested) {
+              waveState.ecgBuf[waveState.x] = ecgSample(waveState.ecgPhase, false) * 0.5 + (Math.random() - 0.5) * 1.15;
+            } else if ((isVtBeat || isVpcBeat) && !sim.arrested) {
               const p = waveState.ecgPhase;
-              waveState.ecgBuf[waveState.x] = (p > 0.25 && p < 0.42)
-                ? Math.sin(((p - 0.25) / 0.17) * Math.PI) * -0.92
-                : (p >= 0.42 && p < 0.62)
-                  ? Math.sin(((p - 0.42) / 0.2) * Math.PI) * 0.42
+              waveState.ecgBuf[waveState.x] = (p > 0.22 && p < 0.44)
+                ? Math.sin(((p - 0.22) / 0.22) * Math.PI) * -0.95
+                : (p >= 0.44 && p < 0.68)
+                  ? Math.sin(((p - 0.44) / 0.24) * Math.PI) * 0.46
                   : 0;
             } else {
               waveState.ecgBuf[waveState.x] = ecgSample(waveState.ecgPhase, sim.arrested);
@@ -762,7 +770,7 @@
               const slowDt = subDt * 6;
               const rr = sim.ippv ? 12 : 10;
               waveState.co2Phase = (waveState.co2Phase + (rr / 60) * slowDt) % 1;
-              waveState.co2Buf[waveState.co2X] = co2Sample(waveState.co2Phase, sim.etco2, sim.fiCO2, sim.arrested);
+              waveState.co2Buf[waveState.co2X] = co2Sample(waveState.co2Phase, sim.etco2, sim.fiCO2, sim.arrested, sim.artifact);
             }
           }
           drawChannel(cvEcg, waveState.ecgBuf, waveState.x, '#4ade80', 'rgba(74,222,128,0.6)', false);
@@ -831,9 +839,10 @@
           actions: [
             { label: 'Atropine', sel: '[data-drug4="atropine"]' },
             { label: 'Glycopyrrolate', sel: '[data-drug4="glyco"]' },
-            { label: 'Fentanyl', sel: '[data-drug4="fentanyl"]' },
+            { label: 'Fentanyl CRI', sel: '[data-drug4="fentanyl"]' },
             { label: 'Lidocaine', sel: '[data-drug4="lidocaine"]' },
-            { label: 'Calcium Gluconate', sel: '[data-drug4="caglu"]', span2: true }
+            { label: '센서 재부착', sel: '#ch4-chk-sensor' },
+            { label: '신체 평가', sel: '#ch4-btn-phys' }
           ]
         },
         pleth: {
@@ -861,17 +870,19 @@
           tab: 'drug',
           actions: [
             { label: 'Iso -0.5%', sel: '#ch4-iso-down' },
-            { label: '수액 볼루스 (10 mL/kg)', sel: '#ch4-btn-bolus' },
+            { label: '기화기 OFF (0%)', sel: '#ch4-iso-off' },
+            { label: '결정질 수액 볼루스', sel: '#ch4-btn-bolus' },
             { label: 'Ephedrine', sel: '[data-drug4="ephedrine"]' },
-            { label: 'Norepinephrine CRI', sel: '[data-drug4="norepi"]' }
+            { label: 'Norepinephrine CRI', sel: '[data-drug4="norepi"]' },
+            { label: '신체 평가', sel: '#ch4-btn-phys' }
           ]
         },
         bt: {
           title: '체온 (BT) 관련 처치',
           tab: 'vent',
           actions: [
-            { label: '능동 가온', sel: '#ch4-btn-warm' },
-            { label: '신체 검사', sel: '#ch4-btn-phys' }
+            { label: '가온', sel: '#ch4-btn-warm' },
+            { label: '신체 평가', sel: '#ch4-btn-phys' }
           ]
         },
         iso: {
@@ -880,7 +891,7 @@
           actions: [
             { label: 'Iso -0.5%', sel: '#ch4-iso-down' },
             { label: 'Iso +0.5%', sel: '#ch4-iso-up' },
-            { label: '기화기 OFF', sel: '#ch4-iso-off' },
+            { label: '기화기 OFF (0%)', sel: '#ch4-iso-off' },
             { label: '심도 평가', sel: '#ch4-btn-depth' }
           ]
         }
@@ -1020,10 +1031,29 @@
         logListEl.prepend(row);
       }
 
+      function getEffectiveMac() {
+        if (!sim || !currentCase) return 1.3;
+        const baseMac = currentCase.species === 'cat' ? 1.6 : 1.3;
+        // 저체온 1℃ 하강(37.0℃ 미만)마다 유효 MAC 약 10% 감소
+        const hypoDrop = Math.max(0, 37.0 - sim.bt);
+        const tempFactor = cl(1 - hypoDrop * 0.10, 0.55, 1.08);
+        // Fentanyl CRI: 유효 MAC 약 30% 절감
+        const fentFactor = sim.fentanylCri ? 0.70 : 1.0;
+        return Math.max(0.45, baseMac * tempFactor * fentFactor);
+      }
+
       function computeDepthLabel() {
         if (!sim) return '적정 마취';
-        if (sim.iso >= 2.3 || sim.map < 58) return '과심도 (안구 중앙 고정 · 안검반사 소실 · 턱 완전 이완)';
-        if (sim.iso <= 0.8 || sim.painActive) return '얕은 마취 (안검반사 약양성 · 턱긴장도 회복)';
+        const effMac = getEffectiveMac();
+        const macRatio = sim.iso / effMac;
+        if (macRatio >= 1.55 || (sim.iso >= 2.0 && sim.map < 58)) {
+          return '과심도 (안구 중앙 고정 · 안검반사 소실 · 턱 완전 이완 · 저혈압 위험)';
+        }
+        if (sim.iso <= 0.6 || macRatio < 0.75 || sim.phys.nociception >= 45) {
+          return sim.phys.nociception >= 45
+            ? '얕은 마취 / 통증 반응 (안검반사 약양성 · 턱긴장도 회복 · 수술 통증 자극)'
+            : '얕은 마취 (안구 중앙·안검반사 양성 · 각성/움직임 위험)';
+        }
         return '적정 수술 심도 (안구 복내측 회전 · 안검반사 소실 · 턱 이완)';
       }
 
@@ -1038,29 +1068,57 @@
         progFillEl.style.width = `${pct}%`;
 
         const dispSpo2 = sim.artifact === 'spo2_probe' ? 78 : Math.round(sim.spo2);
+        const dispEtco2 = sim.artifact === 'circuit_disconnect' ? 0 : Math.round(sim.etco2);
         const sbp = sim.arrested ? 0 : Math.round(sim.map * 1.32);
         const mbp = sim.arrested ? 0 : Math.round(sim.map);
         const dbp = sim.arrested ? 0 : Math.round(sim.map * 0.82);
-        const rrMode = sim.arrested ? '무호흡' : sim.ippv ? '기계환기' : (sim.iso >= 2.5 ? '무호흡' : '자발');
-        const rrVal = sim.arrested ? 0 : sim.ippv ? 12 : (sim.iso >= 2.5 ? 4 : Math.round(cl(18 - sim.iso * 3.5 + (sim.painActive ? 6 : 0), 6, 28)));
-        const etWave = sim.arrested ? '파형 없음' : sim.artifact === 'sodalime' ? '기저선 상승' : '정상 파형';
-        const etWaveShort = sim.arrested ? '없음' : sim.artifact === 'sodalime' ? '이상' : '정상';
-        const etWaveCol = sim.arrested ? '#fca5a5' : sim.artifact === 'sodalime' ? '#fde68a' : '#86efac';
+        const apnea = sim.arrested || sim.artifact === 'circuit_disconnect' || (!sim.ippv && (sim.iso >= 2.4 || sim.fentApnea));
+        const rrMode = sim.arrested ? '무호흡' : sim.ippv ? '기계환기' : (apnea ? '무호흡' : '자발');
+        const rrVal = sim.arrested || sim.artifact === 'circuit_disconnect'
+          ? 0
+          : sim.ippv
+            ? 12
+            : (apnea ? 3 : Math.round(cl(18 - sim.iso * 3.5 + (sim.phys.nociception > 35 ? 6 : 0) - (sim.fentanylCri ? 3 : 0), 5, 30)));
+        const etWave = sim.arrested
+          ? '파형 없음'
+          : sim.artifact === 'circuit_disconnect'
+            ? '회로 분리'
+            : sim.artifact === 'ett_kink'
+              ? '상어지느러미'
+              : sim.artifact === 'sodalime'
+                ? '기저선 상승'
+                : sim.etco2 < 35
+                  ? '저탄산'
+                  : sim.etco2 > 52
+                    ? '고탄산'
+                    : '정상 파형';
+        const etWaveShort = sim.arrested || sim.artifact === 'circuit_disconnect'
+          ? '없음'
+          : (sim.artifact === 'sodalime' || sim.artifact === 'ett_kink')
+            ? '이상'
+            : sim.etco2 < 35 ? '저탄산' : sim.etco2 > 52 ? '고탄산' : '정상';
+        const etWaveCol = (sim.arrested || sim.artifact === 'circuit_disconnect' || sim.artifact === 'ett_kink')
+          ? '#fca5a5'
+          : (sim.artifact === 'sodalime' || sim.etco2 > 52 || sim.etco2 < 35) ? '#fde68a' : '#86efac';
         const rrModeCol = rrMode === '무호흡' ? '#fca5a5' : rrMode === '기계환기' ? '#93c5fd' : '#86efac';
-        const baseMac = currentCase && currentCase.species === 'cat' ? 1.6 : 1.3;
-        const macVal = (sim.iso / baseMac).toFixed(1);
+        const effMac = getEffectiveMac();
+        const macVal = (sim.iso / effMac).toFixed(1);
 
         const isCat = currentCase && currentCase.species === 'cat';
         const hrStatus = sim.arrested
           ? '심정지'
-          : sim.rhythm === 'VPC'
-            ? 'VPC'
-            : sim.hr < (isCat ? 100 : 60)
-              ? '서맥'
-              : sim.hr > (isCat ? 200 : 145)
-                ? '빈맥'
-                : '정상파형';
-        const hrStatusCol = hrStatus === '정상파형' ? '#86efac' : (hrStatus === '심정지' || hrStatus === 'VPC') ? '#fca5a5' : '#fde68a';
+          : sim.artifact === 'ecg_cautery'
+            ? '잡음의심'
+            : sim.rhythm === 'VT'
+              ? 'VT'
+              : sim.rhythm === 'VPC'
+                ? 'VPC'
+                : sim.hr < (isCat ? 100 : 60)
+                  ? '서맥'
+                  : sim.hr > (isCat ? 200 : 145)
+                    ? '빈맥'
+                    : '정상파형';
+        const hrStatusCol = hrStatus === '정상파형' ? '#86efac' : (hrStatus === '심정지' || hrStatus === 'VPC' || hrStatus === 'VT') ? '#fca5a5' : '#fde68a';
         const spo2Status = sim.arrested
           ? '소실'
           : sim.artifact === 'spo2_probe'
@@ -1072,9 +1130,9 @@
 
         const hrTxt = sim.arrested ? '0' : String(Math.round(sim.hr));
         const spo2Txt = sim.arrested ? '--%' : `${dispSpo2}%`;
-        const etTxt = sim.arrested ? '0' : String(Math.round(sim.etco2));
+        const etTxt = sim.arrested ? '0' : String(dispEtco2);
 
-        // 파형 보기 우측 수치 (좌측 정렬 + 우측 부가 설명)
+        // 파형 보기 우측 수치
         document.getElementById('ch4-w-hr').textContent = hrTxt;
         const wHrStEl = document.getElementById('ch4-w-hrstatus');
         wHrStEl.textContent = hrStatus;
@@ -1093,7 +1151,7 @@
         const wRrModeEl = document.getElementById('ch4-w-rrmode');
         wRrModeEl.textContent = rrMode;
         wRrModeEl.style.color = rrModeCol;
-        document.getElementById('ch4-w-fico2-tag').textContent = `CO₂ · 4mm/s · FiCO₂ ${Math.round(sim.fiCO2)}`;
+        document.getElementById('ch4-w-fico2-tag').textContent = `CO₂ · 4mm/s · FiCO₂ ${Math.round(sim.fiCO2)} · Paw ${Math.round(sim.phys.paw)}`;
 
         // 파형 숨김 상단 4칸
         const hrStatusShort = hrStatus === '정상파형' ? '정상' : hrStatus;
@@ -1107,7 +1165,7 @@
         vRrModeEl.style.color = rrModeCol;
         const vEtEl = document.getElementById('ch4-v-etco2');
         vEtEl.textContent = etTxt;
-        vEtEl.style.color = (sim.etco2 > 52 || sim.fiCO2 > 3) ? '#fde68a' : '#ffffff';
+        vEtEl.style.color = (dispEtco2 > 52 || dispEtco2 < 35 || sim.fiCO2 > 3) ? '#fde68a' : '#ffffff';
         const vEtWaveEl = document.getElementById('ch4-v-etwave');
         vEtWaveEl.textContent = etWaveShort;
         vEtWaveEl.style.color = etWaveCol;
@@ -1118,31 +1176,40 @@
         // 공통 하단 3칸
         const bpEl = document.getElementById('ch4-v-bp');
         bpEl.textContent = sim.arrested ? '0/0/0' : `${sbp}/${mbp}/${dbp}`;
-        bpEl.style.color = sim.map < 65 ? '#fca5a5' : '#ffffff';
+        bpEl.style.color = (sim.map < 60 || sim.map > 135) ? '#fca5a5' : '#ffffff';
         const btEl = document.getElementById('ch4-v-bt');
         btEl.textContent = `${sim.bt.toFixed(1)}°C`;
-        btEl.style.color = sim.bt < 36.0 ? '#fde68a' : '#ffffff';
+        btEl.style.color = (sim.bt < 36.8 || sim.bt > 39.2) ? '#fde68a' : '#ffffff';
         document.getElementById('ch4-v-iso').textContent = `${sim.iso.toFixed(1)}% / ${macVal}`;
 
-        const artTxt = sim.artifact === 'spo2_probe'
-          ? 'SpO₂ 파형 불안정 (점검 필요)'
-          : sim.artifact === 'sodalime'
-            ? `CO₂ 기저선 상승 (FiCO₂ ${Math.round(sim.fiCO2)} mmHg)`
-            : '정상';
+        const artMap = {
+          spo2_probe: 'SpO₂ 센서 이탈 의심 (점검 필요)',
+          ecg_cautery: 'ECG 전기소작기 잡음 의심 (점검 필요)',
+          sodalime: `소다라임·밸브 이상 (FiCO₂ ${Math.round(sim.fiCO2)} mmHg)`,
+          ett_kink: `기관튜브 폐쇄 의심 (Paw ${Math.round(sim.phys.paw)} cmH₂O)`,
+          circuit_disconnect: '호흡회로 분리 의심 (ETCO₂ 0)',
+          endobronchial: '편측 기관지 삽관 의심 (산소화 저하)'
+        };
+        const artTxt = sim.artifact ? artMap[sim.artifact] : (sim.phys.aplClosed ? `APL 밸브 잠김 (Paw ${Math.round(sim.phys.paw)})` : '정상');
+
+        const activeCris = [];
+        if (sim.fentanylCri) activeCris.push('Fentanyl CRI');
+        if (sim.norepi) activeCris.push('Norepinephrine CRI');
 
         const visParts = [];
         if (sim.lastVisual && sim.lastVisual.pulse) visParts.push(`Pulse: ${sim.lastVisual.pulse}`);
         if (sim.lastVisual && sim.lastVisual.mmc) visParts.push(`MMC: ${sim.lastVisual.mmc}`);
         if (sim.lastVisual && sim.lastVisual.crt) visParts.push(`CRT: ${sim.lastVisual.crt}`);
+        if (sim.lastVisual && sim.lastVisual.lung) visParts.push(`폐음: ${sim.lastVisual.lung}`);
         const visTxt = visParts.length ? visParts.join(' · ') : '미실시';
 
         stateBodyEl.innerHTML = `
           <div class="sig-hx-list">
-            <div class="sig-hx-row"><span class="sig-hx-k">기화기 / 환기:</span><span>Iso ${sim.iso.toFixed(1)}% · ${sim.ippv ? 'IPPV 기계환기' : '자발 호흡'}</span></div>
-            <div class="sig-hx-row"><span class="sig-hx-k">능동 가온 / 볼루스:</span><span>${sim.warm ? 'ON' : 'OFF'} · 수액 볼루스 ${sim.bolusCount}회</span></div>
-            <div class="sig-hx-row"><span class="sig-hx-k">활성 CRI:</span><span>${sim.norepi ? 'Norepinephrine CRI 가동 중' : '없음'}</span></div>
+            <div class="sig-hx-row"><span class="sig-hx-k">기화기 / 환기:</span><span>Iso ${sim.iso.toFixed(1)}% (MAC ${macVal}) · ${sim.ippv ? 'IPPV 기계환기' : '자발 호흡'} · Paw ${Math.round(sim.phys.paw)}</span></div>
+            <div class="sig-hx-row"><span class="sig-hx-k">가온 / 수액 볼루스:</span><span>${sim.warm ? 'ON' : 'OFF'} · 볼루스 ${sim.bolusCount}회 (${sim.bolusCount * 10} mL/kg) · PCV ${sim.phys.pcv.toFixed(0)}% / ALB ${sim.phys.alb.toFixed(1)}</span></div>
+            <div class="sig-hx-row"><span class="sig-hx-k">활성 CRI:</span><span>${activeCris.length ? activeCris.join(' + ') : '없음'}</span></div>
             <div class="sig-hx-row"><span class="sig-hx-k">최근 심도 평가:</span><span>${escapeHtml(sim.lastDepthCheck || '미평가')}</span></div>
-            <div class="sig-hx-row"><span class="sig-hx-k">최근 신체 검사:</span><span>${escapeHtml(visTxt)}</span></div>
+            <div class="sig-hx-row"><span class="sig-hx-k">최근 신체 평가:</span><span>${escapeHtml(visTxt)}</span></div>
             <div class="sig-hx-row"><span class="sig-hx-k">모니터 · 회로:</span><span>${escapeHtml(artTxt)}</span></div>
           </div>
         `;
@@ -1181,24 +1248,24 @@
           if (hyperPen > 0) {
             deductions.push({ text: `고탄산혈증 방치 (ETCO₂ > 55 mmHg 누적 ${sim.highEtco2Sec}초)`, pts: hyperPen });
           }
-          if (sim.bt < 36.0) {
+          if (sim.bt < 36.2) {
             deductions.push({ text: `저체온 방치 (종료 체온 ${sim.bt.toFixed(1)}°C)`, pts: 8 });
+          } else if (sim.bt > 39.4) {
+            deductions.push({ text: `의인성 고체온 (과도한 가온 유지, ${sim.bt.toFixed(1)}°C)`, pts: 6 });
           }
           if (sim.artifact) {
-            deductions.push({
-              text: sim.artifact === 'spo2_probe'
-                ? '장치 아티팩트 미교정 (SpO₂ 프로브 탈락 방치)'
-                : '회로 이상 미교정 (소다라임 소진 · CO₂ 재호흡 방치)',
-              pts: 8
-            });
+            deductions.push({ text: `장치/회로 이상 미교정 (${sim.artifact})`, pts: 10 });
           }
-          if (sim.painActive) {
-            deductions.push({ text: '수술 통증성 빈맥 미대응 (진통 처치 누락)', pts: 8 });
+          if (sim.phys.nociception >= 45) {
+            deductions.push({ text: '수술 통증성 빈맥 미대응 (Fentanyl CRI/진통 누락)', pts: 8 });
+          }
+          if (sim.rhythm === 'VPC' || sim.rhythm === 'VT') {
+            deductions.push({ text: `심실성 부정맥(${sim.rhythm}) 미교정`, pts: 10 });
           }
           let drugMisusePts = 0;
           sim.drugMistakes.forEach((m) => {
-            if (drugMisusePts < 20) {
-              const p = Math.min(10, 20 - drugMisusePts);
+            if (drugMisusePts < 28) {
+              const p = Math.min(10, 28 - drugMisusePts);
               drugMisusePts += p;
               deductions.push({ text: m, pts: p });
             }
@@ -1209,11 +1276,12 @@
         }
 
         const totalDeduct = deductions.reduce((s, d) => s + d.pts, 0);
-        const score = cl(Math.round(100 - totalDeduct), 0, 100);
+        const bonus = forcedArrestCause ? 0 : Math.min(12, sim.bonusPts || 0);
+        const score = cl(Math.round(100 - totalDeduct + bonus), 0, 100);
         const grade = score >= 95 ? 'S' : score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 50 ? 'D' : 'F';
         const stabPct = sim.totalTicks ? Math.round((sim.stableTicks / sim.totalTicks) * 100) : 100;
 
-        lastReport = { caseObj: currentCase, score, grade, stabPct, deductions, arrestCause: forcedArrestCause || null };
+        lastReport = { caseObj: currentCase, score, grade, stabPct, deductions, bonus, arrestCause: forcedArrestCause || null };
         aiText = null; soapText = null;
         rvWrongEl.innerHTML = `
           <div class="b-card-soft" style="padding:12px; display:flex; flex-direction:column; gap:6px;">
@@ -1223,11 +1291,11 @@
             </div>
             <div class="modal-row"><span class="muted">수술 진행률 / 안정률</span><strong>${Math.round(sim.prog)}% / ${stabPct}%</strong></div>
             <div class="modal-row"><span class="muted">최종 MAP / ETCO₂ / BT</span><strong>${Math.round(sim.map)} / ${Math.round(sim.etco2)} / ${sim.bt.toFixed(1)}°C</strong></div>
-            <div class="modal-row"><span class="muted">기화기 종료</span><strong>${sim.iso === 0 ? 'OFF (0%)' : `${sim.iso.toFixed(1)}%`}</strong></div>
+            <div class="modal-row"><span class="muted">기화기 종료 / 감별 가점</span><strong>${sim.iso === 0 ? 'OFF (0%)' : `${sim.iso.toFixed(1)}%`} / +${bonus}점</strong></div>
           </div>
           <div class="b-card" style="padding:12px; margin-top:8px; line-height:1.55;">
             <div class="b-label"><span>오답노트${totalDeduct ? ` (총 -${totalDeduct}점)` : ''}</span></div>
-            ${deductions.length ? deductions.map((d) => `<p style="color:#b91c1c;">• ${escapeHtml(d.text)} <strong>(-${d.pts}점)</strong></p>`).join('') : '<p>• 감점 사항 없이 안전하게 마취 유지를 완료했습니다.</p>'}
+            ${deductions.length ? deductions.map((d) => `<p style="color:#b91c1c;">• ${escapeHtml(d.text)} <strong>(-${d.pts}점)</strong></p>`).join('') : '<p>• 감점 사항 없이 정확한 감별과 처치로 마취 유지를 완료했습니다.</p>'}
           </div>
         `;
 
@@ -1256,67 +1324,177 @@
       function stepSim() {
         if (!sim || sim.paused || evaluated) return;
         sim.sec += 1;
-        sim.prog = Math.min(100, sim.prog + 2.0);
+        // 총 90초 (+1.11111%/초)
+        sim.prog = Math.min(100, sim.prog + (100 / 90));
         sim.totalTicks += 1;
+        const isCat = currentCase && currentCase.species === 'cat';
 
-        // Story events at key checkpoints
-        if (sim.prog >= 20 && !sim.ev1) {
+        // 1) 체크포인트 이벤트 (케이스 특성에 맞춘 임상 이벤트 + 가짜/진짜 감별)
+        if (sim.prog >= 18 && !sim.ev1) {
           sim.ev1 = true; sim.events += 1;
-          sim.map -= (currentCase.trueAsa >= 3 ? 16 : 12);
-          sim.etco2 += 10;
-          addLog('돌발 이벤트: 마취 심화 — 저혈압 및 고탄산혈증 경향 발생');
+          sim.phys.svr = Math.max(0.62, sim.phys.svr - (currentCase.trueAsa >= 3 ? 0.24 : 0.16));
+          if (currentCase.id === 'severe_dog' || currentCase.id === 'emerg_dog') {
+            sim.phys.preloadVol = Math.max(0.70, sim.phys.preloadVol - 0.18);
+            addLog('돌발 이벤트: 수술 중 출혈·혈관확장 — 저혈압(MAP↓) 및 고탄산혈증 경향 발생');
+          } else {
+            addLog('돌발 이벤트: 마취 심화 — 혈관확장성 저혈압 및 호흡억제 경향 발생');
+          }
+          sim.etco2 += 9;
         }
-        if (sim.prog >= 45 && !sim.evArt) {
+        if (sim.prog >= 42 && !sim.evArt) {
           sim.evArt = true; sim.events += 1;
-          sim.artifact = (currentCase.trueAsa % 2 === 0) ? 'sodalime' : 'spo2_probe';
+          const pool = ['spo2_probe', 'sodalime', 'ett_kink', 'ecg_cautery', 'circuit_disconnect'];
+          const pickIdx = (currentCase.trueAsa + (isCat ? 1 : 0)) % pool.length;
+          sim.artifact = pool[pickIdx];
           if (sim.artifact === 'sodalime') {
             sim.fiCO2 = 9;
-            addLog('모니터 이상: 캡노그램 기저선 상승(FiCO₂↑) 관찰 — 점검·평가 탭을 확인하세요');
-          } else {
-            addLog('모니터 이상: SpO₂ 수치 급락 및 Pleth 파형 흔들림 — 점검·평가 탭을 확인하세요');
+            addLog('모니터 이상: 캡노그램 기저선 상승(FiCO₂↑) — 점검·평가 탭에서 원인을 확인하세요');
+          } else if (sim.artifact === 'spo2_probe') {
+            addLog('모니터 이상: SpO₂ 78% 급락 및 Pleth 파형 흔들림 — 약물 투여 전 점검·평가로 감별하세요');
+          } else if (sim.artifact === 'ett_kink') {
+            sim.phys.paw = 31;
+            addLog('모니터 이상: 상어지느러미 캡노그램 · 기도압(Paw) 상승 — 기관튜브 개통성을 확인하세요');
+          } else if (sim.artifact === 'ecg_cautery') {
+            addLog('모니터 이상: ECG 파형 심한 흔들림 — 신체 평가/센서 점검으로 진짜 부정맥과 감별하세요');
+          } else if (sim.artifact === 'circuit_disconnect') {
+            addLog('모니터 이상: ETCO₂ 0 급락 및 파형 소실 — 기관튜브·호흡회로 연결을 즉시 확인하세요');
           }
         }
-        if (sim.prog >= 70 && !sim.ev2) {
+        if (sim.prog >= 66 && !sim.ev2) {
           sim.ev2 = true; sim.events += 1;
-          sim.painActive = true;
-          sim.hr += 26; sim.map += 10;
-          addLog('돌발 이벤트: 수술적 통증 자극 — 빈맥·혈압 상승 발생');
+          if (currentCase.id === 'emerg_dog' || currentCase.id === 'severe_dog') {
+            sim.rhythm = 'VPC';
+            sim.hr = Math.max(sim.hr, 158);
+            addLog('돌발 이벤트: 재관류·심근허혈성 다발성 VPC 발생 — 심도·신체 평가 후 대응하세요');
+          } else if (currentCase.id === 'geriatric_dog' || currentCase.id === 'severe_cat') {
+            sim.vagalBrady = true;
+            sim.hr = isCat ? 84 : 52;
+            addLog('돌발 이벤트: 내장 견인 미주신경 반사 — 서맥 발생');
+          } else {
+            sim.phys.nociception = 70;
+            sim.hr += 24; sim.map += 10;
+            addLog('돌발 이벤트: 수술적 통증 자극 — 빈맥·혈압 상승 발생');
+          }
         }
-        if (sim.prog >= 90 && !sim.ev3) {
+        if (sim.prog >= 88 && !sim.ev3) {
           sim.ev3 = true; sim.events += 1;
           addLog('수술 막바지: 지혈·봉합 진행 중 (100% 도달 후 기화기 OFF 준비)');
         }
         if (sim.prog >= 100 && !sim.evEnd) {
           sim.evEnd = true;
-          addLog('수술 종료 (100%) — 기화기 OFF 후 유지 종료 탭에서 완료하세요');
+          addLog('수술 종료 (100%) — 기화기 OFF (0%) 후 유지 종료 탭에서 완료하세요');
         }
 
-        // Physiology drift
-        const isoTargetMap = (currentCase.pe.bpMap || 86) - (sim.iso - 1.2) * 18 + (sim.norepi ? 18 : 0) + sim.bolusBoost + (sim.painActive ? 10 : 0);
-        sim.map = cl(sim.map + (isoTargetMap - sim.map) * 0.16, 32, 140);
-        sim.bolusBoost = Math.max(0, sim.bolusBoost - 0.45);
+        // 2) 연쇄 생리 반응 (MAC · 저체온 · SVR · Preload · IntrathoracicP · LungWater · Nociception)
+        const effMac = getEffectiveMac();
+        const macRatio = sim.iso / effMac;
+        const hypoDrop = Math.max(0, 37.0 - sim.bt);
+        const catecholResist = cl(1 - hypoDrop * 0.14, 0.45, 1.0); // 저체온 시 카테콜라민 반응성 저하
 
-        const targetEtco2 = (sim.ippv ? 39 : (40 + sim.iso * 6)) + (sim.artifact === 'sodalime' ? 8 : 0);
-        sim.etco2 = cl(sim.etco2 + (targetEtco2 - sim.etco2) * 0.15, 26, 76);
+        // 과도한 Iso -> 혈관확장(svr↓), 얕은 마취 -> 각성/통증
+        if (sim.iso <= 0.5 && sim.prog < 96) {
+          sim.shallowSec += 1;
+          if (sim.shallowSec === 5) {
+            sim.phys.nociception = Math.max(sim.phys.nociception, 55);
+            addLog('경고: 마취 과도 감량/OFF 지속 — 얕은 마취(각성 반응 · 통증성 빈맥 · 움직임)');
+          }
+        } else {
+          sim.shallowSec = 0;
+        }
+
+        // IPPV 과환기 -> 흉강내압 상승 -> 정맥환류·MAP 저하 및 저탄산혈증
+        if (sim.ippv && sim.etco2 < 35) {
+          sim.phys.intrathoracicP = cl(sim.phys.intrathoracicP + 0.6, 4, 16);
+        } else {
+          sim.phys.intrathoracicP = cl(sim.phys.intrathoracicP - 0.5, 4, 16);
+        }
+        const itpMapPenalty = Math.max(0, (sim.phys.intrathoracicP - 7) * 2.2);
+
+        // Fentanyl CRI: 통증 차단 + 장시간 자발호흡 시 경도 호흡억제·서맥
+        if (sim.fentanylCri) {
+          sim.phys.nociception = Math.max(0, sim.phys.nociception - 18);
+          sim.fentSec += 1;
+          sim.fentApnea = (!sim.ippv && sim.fentSec > 20 && sim.iso >= 1.5);
+        } else {
+          sim.fentSec = 0;
+          sim.fentApnea = false;
+        }
+
+        const norepiBoost = sim.norepi ? (20 * catecholResist) : 0;
+        const ephedBoost = sim.ephedBoost * catecholResist;
+        sim.ephedBoost = Math.max(0, sim.ephedBoost - 0.55);
+        sim.bolusBoost = Math.max(0, sim.bolusBoost - 0.35);
+
+        const baseMap = currentCase.pe.bpMap || 86;
+        const targetMap = (baseMap * sim.phys.svr * sim.phys.preloadVol * sim.phys.contractility)
+          - (macRatio - 1.0) * 20
+          + norepiBoost + ephedBoost + sim.bolusBoost
+          + (sim.phys.nociception * 0.16)
+          - itpMapPenalty
+          + (sim.alpha2Hypertension ? 38 : 0);
+        sim.map = cl(sim.map + (targetMap - sim.map) * 0.18, 30, 165);
+        if (sim.alpha2Hypertension) sim.alpha2Hypertension = Math.max(0, sim.alpha2Hypertension - 1);
+
+        // 심박수 (통증·서맥·Fentanyl CRI·항콜린제 반영)
+        const baseHr = currentCase.pe.hr || (isCat ? 160 : 105);
+        const targetHr = baseHr
+          + (sim.phys.nociception * 0.42)
+          - (sim.fentanylCri ? 12 : 0)
+          - (sim.vagalBrady ? (isCat ? 68 : 48) : 0)
+          + (sim.rhythm === 'VT' ? 65 : sim.rhythm === 'VPC' ? 28 : 0)
+          + sim.hrBoost;
+        sim.hr = cl(sim.hr + (targetHr - sim.hr) * 0.16, 38, 235);
+        sim.hrBoost = Math.max(0, sim.hrBoost - 0.45);
+
+        // ETCO2 & FiCO2 & Paw
+        const ventTargetEt = sim.ippv
+          ? (sim.etco2 <= 36 ? 32 : 38)
+          : (39 + sim.iso * 6.5 + (sim.fentApnea ? 8 : 0));
+        const artEtAdd = (sim.artifact === 'sodalime' ? 8 : 0) + (sim.artifact === 'ett_kink' ? 12 : 0);
+        sim.etco2 = cl(sim.etco2 + (ventTargetEt + artEtAdd - sim.etco2) * 0.15, 24, 78);
         if (sim.artifact === 'sodalime') sim.fiCO2 = cl(sim.fiCO2 + 0.15, 6, 14);
         else sim.fiCO2 = Math.max(0, sim.fiCO2 - 1.5);
 
-        sim.spo2 = cl(sim.ippv ? 99 : (sim.etco2 > 55 ? sim.spo2 - 0.6 : 98), 70, 100);
-        sim.bt = cl(sim.bt + (sim.warm ? 0.025 : -0.035), 34.8, 39.5);
+        if (sim.artifact === 'ett_kink' || sim.phys.aplClosed) {
+          sim.phys.paw = cl(sim.phys.paw + 0.4, 24, 42);
+        } else {
+          sim.phys.paw = cl(sim.phys.paw + ((sim.ippv ? 14 : 10) - sim.phys.paw) * 0.25, 8, 22);
+        }
 
-        // Track abnormal duration for deduction scoring
+        // SpO2 (폐수종 lungWater · 편측 삽관 · 저환기 반영)
+        let targetSpo2 = sim.ippv ? 99 : (sim.etco2 > 54 ? 91 : 98);
+        if (sim.artifact === 'circuit_disconnect') targetSpo2 = 82;
+        if (sim.artifact === 'endobronchial') targetSpo2 = Math.min(targetSpo2, 88);
+        if (sim.phys.lungWater > 0.25) targetSpo2 -= sim.phys.lungWater * 16;
+        sim.spo2 = cl(sim.spo2 + (targetSpo2 - sim.spo2) * 0.22, 68, 100);
+
+        // 체온 (가온 ON/OFF + 과열 경고)
+        sim.bt = cl(sim.bt + (sim.warm ? 0.032 : -0.032), 34.6, 40.2);
+        if (sim.warm && sim.bt > 39.2 && !sim.warnHyperthermia) {
+          sim.warnHyperthermia = true;
+          addLog('주의: 정상 체온 초과 — 의인성 고체온 방지를 위해 가온을 OFF 하세요');
+        }
+
+        // 중증 저혈압/VT에서 기화기 미차단 경고
+        if ((sim.map < 48 || sim.rhythm === 'VT') && sim.iso > 0 && !sim.warnCritIso) {
+          sim.warnCritIso = true;
+          addLog('위기 경고: 중증 저혈압/부정맥 — 1차 대응으로 기화기 OFF (0%)를 고려하세요');
+        }
+
+        // 이상 누적 시간 집계
         if (sim.map < 60) sim.lowMapSec += 1;
         if (sim.spo2 < 92) sim.lowSpo2Sec += 1;
         if (sim.etco2 > 55) sim.highEtco2Sec += 1;
 
-        const isStable = sim.map >= 65 && sim.spo2 >= 94 && sim.etco2 <= 50 && sim.bt >= 36.2;
+        const isStable = sim.map >= 65 && sim.spo2 >= 94 && sim.etco2 >= 35 && sim.etco2 <= 50 && sim.bt >= 36.5 && !sim.artifact;
         if (isStable) sim.stableTicks += 1;
 
-        // Fatal cardiac arrest check
+        // 치명적 심정지 판정
         if (sim.map < 40 || sim.spo2 < 75) {
           sim.criticalSec += 1;
           if (sim.criticalSec >= 10) {
             sim.arrested = true;
+            sim.rhythm = 'ARREST';
             const cause = sim.map < 40 ? '극심한 저혈압(MAP < 40 mmHg) 방치' : '중증 저산소혈증(SpO₂ < 75%) 방치';
             addLog(`심정지 발생 — ${cause}`);
             finalizeEvaluation(cause);
@@ -1329,11 +1507,12 @@
         renderUI();
       }
 
+      // --- 1. 기계 · 수액 (vent) ---
       document.getElementById('ch4-iso-down').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.iso = cl(Math.round((sim.iso - 0.5) * 10) / 10, 0.0, 3.0);
         sim.actions += 1;
-        addLog(`기화기 Iso 감량 → ${sim.iso.toFixed(1)}%`);
+        addLog(`마취기 Iso 감량 → ${sim.iso.toFixed(1)}%`);
         Settings.playTone(520, 0.04, 0.025);
         renderUI();
       });
@@ -1341,15 +1520,21 @@
         if (!sim || evaluated) return;
         sim.iso = cl(Math.round((sim.iso + 0.5) * 10) / 10, 0.0, 3.0);
         sim.actions += 1;
-        addLog(`기화기 Iso 증량 → ${sim.iso.toFixed(1)}%`);
+        addLog(`마취기 Iso 증량 → ${sim.iso.toFixed(1)}%`);
         Settings.playTone(560, 0.04, 0.025);
         renderUI();
       });
       document.getElementById('ch4-iso-off').addEventListener('click', () => {
         if (!sim || evaluated) return;
+        const wasCrit = sim.map < 50 || sim.rhythm === 'VT' || sim.arrested;
         sim.iso = 0;
         sim.actions += 1;
-        addLog('기화기 OFF (0.0%) — 순산소 유지');
+        if (wasCrit) {
+          sim.bonusPts = (sim.bonusPts || 0) + 3;
+          addLog('기화기 OFF (0.0%) — 위기 시 1차 마취 차단 완료 (+가점)');
+        } else {
+          addLog('기화기 OFF (0.0%) — 순산소 유지');
+        }
         Settings.playTone(620, 0.05, 0.03);
         renderUI();
       });
@@ -1358,16 +1543,33 @@
         sim.ippv = !sim.ippv;
         sim.actions += 1;
         e.currentTarget.classList.toggle('active', sim.ippv);
-        addLog(sim.ippv ? 'IPPV 기계환기 전환 (ETCO₂ 교정)' : '자발 호흡 전환');
+        if (sim.ippv && (sim.etco2 > 50 || sim.spo2 < 94)) {
+          sim.bonusPts = (sim.bonusPts || 0) + 2;
+        }
+        addLog(sim.ippv ? 'IPPV 기계환기 ON (보호적 환기 6~10 mL/kg)' : 'IPPV 기계환기 OFF — 자발 호흡 전환');
         Settings.playTone(580, 0.05, 0.03);
         renderUI();
       });
       document.getElementById('ch4-btn-bag').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.actions += 1;
-        sim.etco2 = cl(sim.etco2 - 4, 28, 76);
-        sim.spo2 = cl(sim.spo2 + 2, 70, 100);
-        addLog('수동 양압 환기 (Bagging) 1회 실시');
+        sim.bagTimes = (sim.bagTimes || []).filter((t) => sim.sec - t <= 12);
+        sim.bagTimes.push(sim.sec);
+        if (sim.phys.aplClosed || sim.artifact === 'ett_kink') {
+          sim.phys.paw = cl(sim.phys.paw + 8, 26, 45);
+          sim.map = cl(sim.map - 10, 32, 150);
+          pushDrugMistake('기도압 과다/APL 잠김 상태에서 무리한 수동 환기 (압력손상·저혈압 위험)');
+          addLog(`경고: 기도압 급상승(Paw ${Math.round(sim.phys.paw)} cmH₂O) 및 정맥환류 저하 — 튜브/밸브를 먼저 점검하세요`);
+        } else if (sim.bagTimes.length >= 4) {
+          sim.phys.intrathoracicP = cl(sim.phys.intrathoracicP + 3.5, 4, 16);
+          sim.etco2 = cl(sim.etco2 - 6, 24, 78);
+          sim.map = cl(sim.map - 7, 35, 150);
+          addLog('주의: 과도한 수동 환기 — 흉강내압 상승으로 MAP 저하 및 저탄산혈증(ETCO₂↓)');
+        } else {
+          sim.etco2 = cl(sim.etco2 - 5, 26, 78);
+          sim.spo2 = cl(sim.spo2 + 2.5, 68, 100);
+          addLog('수동 환기 (Bagging) 1회 실시 — 환기 보조');
+        }
         Settings.playTone(560, 0.05, 0.03);
         renderUI();
       });
@@ -1376,20 +1578,38 @@
         sim.warm = !sim.warm;
         sim.actions += 1;
         e.currentTarget.classList.toggle('active', sim.warm);
-        addLog(sim.warm ? '능동 가온(Warm air) 시작' : '능동 가온 중지');
+        if (sim.warm && sim.bt < 37.0) sim.bonusPts = (sim.bonusPts || 0) + 2;
+        addLog(sim.warm ? '가온 ON — 저체온 교정 및 MAC·승압제 반응성 회복' : '가온 OFF');
         Settings.playTone(560, 0.05, 0.03);
         renderUI();
       });
       document.getElementById('ch4-btn-bolus').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.bolusCount += 1;
-        sim.bolusBoost = Math.min(20, sim.bolusBoost + 10);
-        sim.map = cl(sim.map + 8, 40, 135);
         sim.actions += 1;
-        addLog('결정질 수액 볼루스 (10 mL/kg) 투여 — 혈압 보강');
+        // PCV · Albumin 혈액희석 반영
+        sim.phys.pcv = Math.max(18, sim.phys.pcv - 2.5);
+        sim.phys.alb = Math.max(1.4, Math.round((sim.phys.alb - 0.25) * 10) / 10);
+
+        const isCardiac = currentCase && (currentCase.id === 'geriatric_dog' || currentCase.id === 'emerg_cat' || /MMVD|HCM/i.test(currentCase.ownerClue || ''));
+        const isVasodilatory = sim.phys.preloadVol >= 0.92 && sim.phys.svr < 0.88;
+
+        if ((isCardiac || isVasodilatory) && sim.bolusCount > 2) {
+          // 2024 AAHA 교정: 누적 20 mL/kg 초과 볼루스 -> 폐수종(lungWater↑)·SpO2 저하·감점
+          sim.phys.lungWater = cl(sim.phys.lungWater + 0.35, 0, 1.0);
+          sim.spo2 = cl(sim.spo2 - 5, 70, 100);
+          pushDrugMistake(`누적 20 mL/kg 초과 결정질 수액 볼루스 반복 (${sim.bolusCount * 10} mL/kg) — 폐수종·SpO₂ 저하 위험`);
+          addLog(`경고: 누적 수액 ${sim.bolusCount * 10} mL/kg 초과 — 폐수종(lungWater↑)·SpO₂ 저하 및 혈액희석(PCV ${sim.phys.pcv.toFixed(0)}%, ALB ${sim.phys.alb.toFixed(1)})`);
+        } else {
+          sim.phys.preloadVol = Math.min(1.06, sim.phys.preloadVol + 0.10);
+          sim.bolusBoost = Math.min(20, sim.bolusBoost + 9);
+          sim.map = cl(sim.map + 8, 38, 145);
+          addLog(`결정질 수액 볼루스 (10 mL/kg, 누적 ${sim.bolusCount * 10} mL/kg) — 혈압 보강 (PCV ${sim.phys.pcv.toFixed(0)}%, ALB ${sim.phys.alb.toFixed(1)})`);
+        }
         Settings.playTone(620, 0.05, 0.03);
         renderUI();
       });
+
       topPauseBtn.addEventListener('click', () => {
         if (!sim || evaluated || countdownActive) return;
         sim.paused = !sim.paused;
@@ -1405,57 +1625,115 @@
         if (!sim.drugMistakes.includes(msg)) sim.drugMistakes.push(msg);
       }
 
+      // --- 2. 약물 · CRI (drug) ---
       document.querySelectorAll('[data-drug4]').forEach((b) => b.addEventListener('click', () => {
         if (!sim || evaluated) return;
         const d = b.dataset.drug4;
         sim.actions += 1;
         const isCat = currentCase && currentCase.species === 'cat';
 
-        if (sim.artifact === 'spo2_probe' && (d === 'atropine' || d === 'ephedrine' || d === 'norepi')) {
-          pushDrugMistake('센서 아티팩트 감별 전 불필요한 응급약물 투여');
+        // 가짜 아티팩트 미감별 상태에서 맹목적 응급약물 투여 감점
+        if ((sim.artifact === 'spo2_probe' || sim.artifact === 'ecg_cautery') && !sim.checkedArtifact) {
+          pushDrugMistake(`장치 아티팩트(${sim.artifact === 'spo2_probe' ? 'SpO₂ 센서' : 'ECG 잡음'}) 감별 전 불필요한 약물 투여`);
+          addLog('오답 경고: 장치 이상을 점검·평가하지 않고 약물을 투여했습니다');
         }
 
         if (d === 'atropine' || d === 'glyco') {
-          const bradyCut = isCat ? 95 : 70;
-          if (sim.hr >= bradyCut + 15) {
-            pushDrugMistake(`정상 심박수(${Math.round(sim.hr)} bpm)에서 항콜린제(${d === 'atropine' ? 'Atropine' : 'Glycopyrrolate'}) 오투여`);
+          const name = d === 'atropine' ? 'Atropine' : 'Glycopyrrolate';
+          if (sim.phys.premedAlpha2 && sim.hr < (isCat ? 105 : 70) && !sim.vagalBrady) {
+            // α2-agonist 반사성 서맥 금기
+            sim.alpha2Hypertension = 10;
+            sim.phys.lungWater = cl(sim.phys.lungWater + 0.25, 0, 1.0);
+            pushDrugMistake(`α₂-agonist 유발 반사성 서맥에 ${name} 투여 (심각한 고혈압·폐출혈 위험)`);
+            addLog(`금기 경고: α₂-agonist 반사성 서맥에 ${name} 투여 — 중증 고혈압·폐출혈 위험!`);
+          } else {
+            const bradyCut = isCat ? 100 : 68;
+            if (sim.hr >= bradyCut + 15 && !sim.vagalBrady) {
+              pushDrugMistake(`정상 심박수(${Math.round(sim.hr)} bpm)에서 항콜린제(${name}) 오투여`);
+            } else if (sim.vagalBrady) {
+              sim.vagalBrady = false;
+              sim.bonusPts = (sim.bonusPts || 0) + 3;
+            }
+            if (d === 'atropine') {
+              sim.hrBoost = Math.min(48, sim.hrBoost + 32);
+              sim.hr = cl(sim.hr + 30, 50, 230);
+              addLog('Atropine IV 투여 — 빠른 심박수 상승 (반동성 빈맥 주의)');
+            } else {
+              sim.hrBoost = Math.min(34, sim.hrBoost + 20);
+              sim.hr = cl(sim.hr + 16, 50, 210);
+              addLog('Glycopyrrolate IV 투여 — 완만한 심박수 회복');
+            }
           }
-          sim.hr = cl(sim.hr + (d === 'atropine' ? 28 : 18), 50, 220);
-          addLog(`${d === 'atropine' ? 'Atropine' : 'Glycopyrrolate'} IV 투여 — 심박수 상승`);
         } else if (d === 'ephedrine') {
-          sim.map = cl(sim.map + 14, 45, 138);
-          sim.hr = cl(sim.hr + 8, 50, 210);
-          addLog('Ephedrine IV 투여 — MAP 상승');
+          sim.ephedrineTimes = (sim.ephedrineTimes || []).filter((t) => sim.sec - t <= 45);
+          sim.ephedrineTimes.push(sim.sec);
+          if (sim.ephedrineTimes.length >= 3) {
+            // 3회 이상 반복 투여 -> Tachyphylaxis (효과 급감)
+            sim.ephedBoost = Math.min(24, sim.ephedBoost + 3);
+            sim.map = cl(sim.map + 3, 35, 145);
+            pushDrugMistake('Ephedrine 단시간 3회 이상 반복 투여 — 내성(Tachyphylaxis) 발생');
+            addLog('주의: Ephedrine 반복 투여로 내성(Tachyphylaxis) 발생 — 효과 급감 (CRI/원인 교정 필요)');
+          } else {
+            sim.phys.svr = Math.min(1.12, sim.phys.svr + 0.08);
+            sim.phys.contractility = Math.min(1.12, sim.phys.contractility + 0.06);
+            sim.ephedBoost = Math.min(24, sim.ephedBoost + 14);
+            sim.map = cl(sim.map + 12, 40, 145);
+            sim.hr = cl(sim.hr + 6, 48, 215);
+            addLog('Ephedrine IV 투여 — SVR·심근수축력 증가로 MAP 회복');
+          }
+        } else if (d === 'lidocaine') {
+          sim.lidocaineCount = (sim.lidocaineCount || 0) + 1;
+          if (isCat) {
+            pushDrugMistake('고양이 환자에서 Lidocaine IV 투여 (서맥·저혈압·심혈관/신경 독성 위험)');
+            sim.map = cl(sim.map - 12, 35, 140);
+            sim.hr = cl(sim.hr - 18, 45, 210);
+            addLog('독성 경고: 고양이 Lidocaine 투여 — 서맥·저혈압 독성 반응 발생!');
+          } else if (sim.rhythm === 'VPC' || sim.rhythm === 'VT') {
+            sim.rhythm = 'NSR';
+            sim.hr = cl(sim.hr - 22, 65, 190);
+            sim.bonusPts = (sim.bonusPts || 0) + 4;
+            addLog('Lidocaine IV 투여 — 심실성 부정맥(VPC/VT) 정상 동리듬 회복 (+가점)');
+          } else {
+            sim.hr = cl(sim.hr - 8, 55, 200);
+            addLog('Lidocaine IV 투여 (현재 심실성 부정맥 없음)');
+          }
         } else if (d === 'fentanyl') {
-          sim.painActive = false;
-          sim.hr = cl(sim.hr - 22, 55, 200);
-          sim.map = cl(sim.map - 5, 50, 130);
-          addLog('Fentanyl IV 투여 — 수술 통증 진통 및 심박수 안정');
+          sim.fentanylCri = !sim.fentanylCri;
+          b.classList.toggle('active', sim.fentanylCri);
+          if (sim.fentanylCri) {
+            if (sim.phys.nociception >= 40) sim.bonusPts = (sim.bonusPts || 0) + 3;
+            sim.phys.nociception = Math.max(0, sim.phys.nociception - 45);
+            addLog('Fentanyl CRI ON — 수술 통증 차단 및 유효 MAC 약 30% 절감 (호흡억제·서맥 관찰)');
+          } else {
+            addLog('Fentanyl CRI OFF');
+          }
         } else if (d === 'norepi') {
           sim.norepi = !sim.norepi;
           b.classList.toggle('active', sim.norepi);
-          addLog(sim.norepi ? 'Norepinephrine CRI 시작' : 'Norepinephrine CRI 중단');
-        } else if (d === 'lidocaine') {
-          if (isCat) {
-            pushDrugMistake('고양이 환자에서 전신 Lidocaine IV 투여 (심혈관·신경 독성 위험)');
-            sim.map = cl(sim.map - 10, 40, 135);
+          if (sim.norepi) {
+            if (sim.phys.preloadVol < 0.85 && sim.bolusCount === 0) {
+              pushDrugMistake('저혈량 미교정 상태에서 Norepinephrine CRI 단독 사용 (말초 관류 저하 위험)');
+              addLog('주의: 저혈량 미교정 상태 Norepinephrine 단독 가동 — 수액 볼루스 병행 필요');
+            } else if (sim.map < 62) {
+              sim.bonusPts = (sim.bonusPts || 0) + 3;
+              addLog('Norepinephrine CRI ON — 난치성 혈관확장성 저혈압 승압 시작 (+가점)');
+            } else {
+              addLog('Norepinephrine CRI ON');
+            }
+          } else {
+            addLog('Norepinephrine CRI OFF');
           }
-          sim.hr = cl(sim.hr - 10, 55, 200);
-          addLog('Lidocaine IV 투여');
-        } else if (d === 'caglu') {
-          sim.hr = cl(sim.hr + 6, 55, 200);
-          addLog('Calcium Gluconate 서서히 IV 투여 — 심근막 안정화');
         }
         Settings.playTone(640, 0.05, 0.03);
         renderUI();
       }));
 
-      // 점검 · 평가 탭
+      // --- 3. 점검 · 평가 (check) ---
       document.getElementById('ch4-btn-depth').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.actions += 1;
         sim.lastDepthCheck = computeDepthLabel();
-        addLog(`마취 심도 평가: ${sim.lastDepthCheck}`);
+        addLog(`심도 평가: ${sim.lastDepthCheck}`);
         Settings.playTone(580, 0.05, 0.03);
         renderUI();
       });
@@ -1463,35 +1741,49 @@
       document.getElementById('ch4-btn-phys').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.actions += 1;
+        if (sim.artifact === 'spo2_probe' || sim.artifact === 'ecg_cautery' || sim.artifact === 'endobronchial') {
+          sim.checkedArtifact = true;
+        }
         const pulse = sim.arrested
           ? '맥박 소실'
-          : sim.map < 55
-            ? '매우 약함(Weak)'
-            : sim.map < 68
-              ? '약함(Hypokinetic)'
-              : sim.map > 110
-                ? '강함(Bounding)'
-                : '정상(Strong)';
+          : sim.artifact === 'ecg_cautery'
+            ? '규칙적·정상 (ECG 잡음과 불일치!)'
+            : sim.rhythm === 'VPC' || sim.rhythm === 'VT'
+              ? '불규칙 · 맥박 결손 동반'
+              : sim.map < 55
+                ? '매우 약함(Weak)'
+                : sim.map < 68
+                  ? '약함(Hypokinetic)'
+                  : sim.map > 115
+                    ? '강함(Bounding)'
+                    : '정상(Strong)';
         const mmc = sim.arrested
           ? '창백·청색증'
-          : sim.spo2 < 90
-            ? '청색증(Cyanotic)'
-            : sim.map < 58
-              ? '창백(Pale)'
-              : sim.etco2 > 58
-                ? '충혈(Brick red)'
-                : '선홍색(Pink)';
+          : sim.artifact === 'spo2_probe'
+            ? '선홍색(Pink · 센서 이탈 의심!)'
+            : sim.phys.preloadVol < 0.80
+              ? '창백(Pale · 급성 출혈 의심)'
+              : sim.spo2 < 90
+                ? '청색증(Cyanotic)'
+                : sim.etco2 > 58
+                  ? '충혈(Brick red)'
+                  : '선홍색(Pink)';
         const crt = sim.arrested
           ? '> 4초'
           : sim.map < 55
             ? '지연(> 3.0초)'
             : sim.map < 68
               ? '경도 지연(2.5초)'
-              : sim.etco2 > 58
-                ? '단축(< 1.0초)'
-                : '정상(1.5초)';
-        sim.lastVisual = { pulse, mmc, crt };
-        addLog(`신체 검사: Pulse ${pulse} · MMC ${mmc} · CRT ${crt}`);
+              : '정상(1.5초)';
+        const lung = sim.phys.lungWater > 0.30
+          ? '양측 습성 수포음(폐수종 의심!)'
+          : sim.artifact === 'endobronchial'
+            ? '좌측 폐음 감약(편측 삽관 의심!)'
+            : sim.artifact === 'ett_kink'
+              ? '거친 호기 천명음(기도 폐쇄 의심!)'
+              : '양측 정상 폐포음';
+        sim.lastVisual = { pulse, mmc, crt, lung };
+        addLog(`신체 평가: Pulse ${pulse} · MMC ${mmc} · CRT ${crt} · 폐음 ${lung}`);
         Settings.playTone(580, 0.05, 0.03);
         renderUI();
       });
@@ -1501,9 +1793,16 @@
         sim.actions += 1;
         if (sim.artifact === 'spo2_probe') {
           sim.artifact = null;
-          addLog('센서 점검 완료: SpO₂ 프로브 재부착 — 정상 파형 및 수치 회복');
+          sim.checkedArtifact = true;
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('센서 재부착 완료: SpO₂ 프로브 이탈 교정 — 정상 파형·수치 즉시 회복 (+가점)');
+        } else if (sim.artifact === 'ecg_cautery') {
+          sim.artifact = null;
+          sim.checkedArtifact = true;
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('센서 재부착 완료: ECG 전기소작기 잡음 제거 — 정상 동리듬 확인 (+가점)');
         } else {
-          addLog('센서 점검 완료: ECG · SpO₂ · CO₂ 프로브 정상 장착 확인');
+          addLog('센서 점검 완료: ECG·SpO₂·CO₂ 센서 정상 (진짜 저산소/부정맥 시 센서 재부착 효과 없음)');
         }
         Settings.playTone(620, 0.05, 0.03);
         renderUI();
@@ -1515,9 +1814,15 @@
         if (sim.artifact === 'sodalime') {
           sim.artifact = null;
           sim.fiCO2 = 0;
-          addLog('회로 점검 완료: 소다라임 교체 및 일방향 밸브 교정 — FiCO₂ 0 mmHg 정상화');
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('소다라임·밸브 점검 완료: 소다라임 교체 및 일방향 밸브 교정 — FiCO₂ 0 mmHg 회복 (+가점)');
+        } else if (sim.phys.aplClosed) {
+          sim.phys.aplClosed = false;
+          sim.phys.paw = 12;
+          sim.bonusPts = (sim.bonusPts || 0) + 3;
+          addLog('밸브 점검 완료: 잠긴 APL 밸브 개방 — 기도압(Paw) 정상화 (+가점)');
         } else {
-          addLog('회로 점검 완료: 소다라임 색상 및 일방향 밸브 정상');
+          addLog('소다라임·일방향 밸브 점검 완료: 이상 없음');
         }
         Settings.playTone(620, 0.05, 0.03);
         renderUI();
@@ -1526,7 +1831,22 @@
       document.getElementById('ch4-chk-ett').addEventListener('click', () => {
         if (!sim || evaluated) return;
         sim.actions += 1;
-        addLog('기관튜브 점검 완료: 개통성 양호 · 회로 연결 정상');
+        if (sim.artifact === 'ett_kink') {
+          sim.artifact = null;
+          sim.phys.paw = 12;
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('기관튜브 점검 완료: 튜브 꼬임·점액 폐쇄 해소 — 상어지느러미 파형 및 Paw 정상화 (+가점)');
+        } else if (sim.artifact === 'circuit_disconnect') {
+          sim.artifact = null;
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('기관튜브·연결 확인 완료: 분리된 호흡회로 재연결 — ETCO₂ 파형 즉시 복구 (+가점)');
+        } else if (sim.artifact === 'endobronchial') {
+          sim.artifact = null;
+          sim.bonusPts = (sim.bonusPts || 0) + 4;
+          addLog('기관튜브 위치 교정 완료: 편측 기관지 삽관 후퇴 고정 — 양측 환기·SpO₂ 회복 (+가점)');
+        } else {
+          addLog('기관튜브 개통성·연결 확인 완료: 개통성 양호 · 회로 연결 정상');
+        }
         Settings.playTone(600, 0.05, 0.03);
         renderUI();
       });
@@ -1681,10 +2001,27 @@
           sec: 0, prog: 0, paused: true, arrested: false, rhythm: 'NSR',
           hr: currentCase.pe.hr, spo2: 98, etco2: 41, fiCO2: 0,
           map: Math.max(66, currentCase.pe.bpMap - 6), bt: currentCase.pe.bt,
-          iso: 1.5, ippv: false, warm: false, norepi: false,
-          bolusCount: 0, bolusBoost: 0,
-          artifact: null, painActive: false, lastDepthCheck: null, lastVisual: {},
-          events: 0, actions: 0, stableTicks: 0, totalTicks: 0,
+          iso: 1.5, ippv: false, warm: false, fentanylCri: false, norepi: false,
+          bolusCount: 0, bolusBoost: 0, ephedBoost: 0, hrBoost: 0,
+          ephedrineTimes: [], bagTimes: [], lidocaineCount: 0,
+          artifact: null, checkedArtifact: false, vagalBrady: false,
+          fentSec: 0, fentApnea: false, shallowSec: 0, alpha2Hypertension: 0,
+          warnHyperthermia: false, warnCritIso: false,
+          lastDepthCheck: null, lastVisual: {},
+          phys: {
+            svr: 1.0,
+            contractility: 1.0,
+            preloadVol: (currentCase.id === 'emerg_dog' || currentCase.id === 'severe_dog') ? 0.88 : 1.0,
+            pcv: Number(currentCase.lab && currentCase.lab.Hct) || 42,
+            alb: Number(currentCase.lab && currentCase.lab.ALB) || 3.2,
+            lungWater: currentCase.id === 'emerg_cat' ? 0.25 : 0.0,
+            intrathoracicP: 4,
+            paw: 10,
+            nociception: 0,
+            aplClosed: false,
+            premedAlpha2: (currentCase.id === 'asymp_dog' || currentCase.id === 'mild_dog')
+          },
+          events: 0, actions: 0, stableTicks: 0, totalTicks: 0, bonusPts: 0,
           lowMapSec: 0, lowSpo2Sec: 0, highEtco2Sec: 0, criticalSec: 0,
           drugMistakes: [],
           ev1: false, evArt: false, ev2: false, ev3: false, evEnd: false

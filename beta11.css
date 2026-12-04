@@ -2520,6 +2520,43 @@ body.b11-standalone .app-shell {
   color: var(--ivory);
   border-color: var(--brown);
 }
+.ch4-hdr-prog {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ch4-hdr-phase {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brown-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+}
+.ch4-hdr-track {
+  flex: 1 1 28px;
+  min-width: 24px;
+  max-width: 72px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(139, 111, 82, 0.18);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.ch4-hdr-clock {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 .ch4-cd-backdrop {
   position: fixed;
   inset: 0;
