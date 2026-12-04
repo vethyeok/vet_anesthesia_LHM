@@ -199,7 +199,18 @@
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-vent">IPPV 기계환기</button>
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-bag">수동 환기 (1회)</button>
                   <button type="button" class="b-btn prog-btn" id="ch4-btn-warm">가온</button>
-                  <button type="button" class="b-btn prog-btn" id="ch4-btn-bolus">결정질 수액 볼루스 (10 mL/kg)</button>
+                  <button type="button" class="b-btn prog-btn" id="ch4-btn-bolus">수액 Bolus (1회)</button>
+                </div>
+                <div style="margin-top:8px; background:var(--min-card, #fff); border-radius:16px; padding:10px 12px; box-shadow:var(--min-shadow-sm, 0 2px 8px rgba(74,55,40,0.06));">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:6px;">
+                    <span style="font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--brown);">수액 조절</span>
+                    <span id="ch4-fluid-val" style="font-size:11.5px; font-weight:700; color:var(--brown); font-variant-numeric:tabular-nums;">-- mL/hr (-- mL/kg/hr)</span>
+                  </div>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <button type="button" class="b-btn b-btn-sm" id="ch4-fluid-minus" style="padding:5px 9px; min-width:52px; font-size:11px; flex-shrink:0;">-5</button>
+                    <input id="ch4-fluid-range" class="b-range" type="range" min="0" max="200" step="1" value="15" aria-label="수액 속도 조절 (0~200 mL/hr)" style="flex:1 1 auto;" />
+                    <button type="button" class="b-btn b-btn-sm" id="ch4-fluid-plus" style="padding:5px 9px; min-width:52px; font-size:11px; flex-shrink:0;">+5</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -397,51 +408,51 @@
 
       const CAT_HELP = {
         vapor: {
-          title: '기화기 (Isoflurane)',
+          title: '마취기 (Isoflurane)',
           items: [
-            { name: 'Isoflurane 농도 조절', desc: '용량 의존성 혈관확장·저혈압과 호흡억제를 유발하므로, 저혈압 시 우선 기화기 농도를 낮추고 진통제(Fentanyl)로 MAC을 절감합니다(표준 유지 약 1.2~2.0%).' },
-            { name: '기화기 OFF (0%)', desc: '수술이 100% 완료되면 마취 유지 종료 전에 기화기를 반드시 0%로 끄고 순산소(O₂)로 회로를 비워 회복 단계로 이행합니다.' }
+            { name: 'Iso -0.5% / +0.5%', desc: '용량 의존성 혈관확장·저혈압과 호흡억제를 유발하므로, 저혈압 시 우선 기화기 농도를 낮추고 Fentanyl CRI로 유효 MAC을 절감합니다.' },
+            { name: '기화기 OFF (0%)', desc: '중증 저혈압·심실빈맥·심정지 시 필수 1차 대응이며, 수술 100% 완료 후에도 반드시 0%로 차단하고 순산소(O₂)로 회로를 세척합니다.' }
           ]
         },
         vent: {
-          title: '환기 · 수액 · 보온',
+          title: '환기 · 수액 · 가온',
           items: [
-            { name: 'IPPV 기계환기', desc: '고탄산혈증(ETCO₂ > 50 mmHg)이나 호흡억제·무호흡 발생 시 양압 기계환기로 전환해 환기량과 산소화를 안정화합니다.' },
-            { name: '수동 환기 (1회)', desc: '일시적 무호흡이나 폐포 허탈 예방을 위해 1회 수동 양압 환기(Bagging)를 제공합니다.' },
-            { name: '결정질 수액 볼루스 (10 mL/kg)', desc: '혈관확장성·저혈량성 저혈압 시 순환 혈액량을 보강해 MAP를 회복합니다(심질환 환자는 과부하 주의).' },
-            { name: '능동 가온 (Warm air)', desc: '마취 중 체온 하강(BT < 36.0°C)은 회복 지연·서맥·응고 장애를 유발하므로 조기에 능동 가온을 유지합니다.' }
+            { name: 'IPPV 기계환기 (토글)', desc: '고탄산혈증(ETCO₂ > 50 mmHg)이나 무호흡 발생 시 보호적 기계환기(VT 6~10 mL/kg)로 교정합니다. 과환기 시 흉강내압 상승으로 MAP 저하·저탄산혈증이 생길 수 있습니다.' },
+            { name: '수동 환기 (1회)', desc: '일시적 무호흡이나 저환기 시 1회 수동 양압 환기를 제공합니다. 기도압 과다/APL 잠김 상태에서의 반복 배깅은 압력손상·저혈압을 유발합니다.' },
+            { name: '가온 (토글)', desc: '저체온(BT < 37.0°C)은 1°C 하강마다 유효 MAC을 약 10% 낮추고 승압제 반응성을 저하시킵니다. 정상 체온 초과 시 과열 방지를 위해 꺼 줍니다.' },
+            { name: '수액 Bolus (1회)', desc: '급성 출혈·저혈량성 저혈압 시 결정질 10 mL/kg 볼루스로 순환량을 보강합니다(PCV·Albumin 희석 반영). 심질환·혈관확장성 저혈압에서 누적 20 mL/kg 초과는 폐수종 위험이 있습니다.' },
+            { name: '수액 조절 (0~200 mL/hr)', desc: '기본 유지 속도는 개 5 mL/kg/hr, 고양이 3 mL/kg/hr로 시작하며 환자 혈역학·심질환 여부에 맞춰 ±5 mL/hr 또는 드래그 바로 조절합니다.' }
           ]
         },
         bolus: {
-          title: '혈역학 · 부정맥 볼루스',
+          title: '마취 중 약물',
           items: [
-            { name: 'Atropine', desc: '미주신경 항진성 서맥(개 < 60, 고양이 < 90 bpm)이나 급성 서맥·저혈압 시 심박수를 빠르게 상승시킵니다. 정상 심박수에서의 불필요한 투여는 빈맥·심근 산소 소모를 유발합니다.' },
-            { name: 'Glycopyrrolate', desc: 'Atropine보다 발현은 느리지만 작용 시간이 길고 심한 빈맥 유발이 적어 안정적인 서맥 교정에 사용합니다.' },
-            { name: 'Ephedrine', desc: 'α·β 교감신경 작용제로 수액·기화기 감량에도 지속되는 일시적 저혈압(MAP < 65)에서 심박출량과 혈압을 빠르게 올립니다.' },
-            { name: 'Lidocaine', desc: '심실성 조기수축(VPC)·심실빈맥 안정화에 사용합니다. 고양이에서는 심혈관·신경 독성 위험이 커 전신 IV 투여를 피합니다.' },
-            { name: 'Calcium Gluconate', desc: '고칼륨혈증(K⁺ 상승, 뾰족한 T파·서맥) 시 심근막 전위를 즉시 안정화하기 위해 서서히 IV 투여합니다.' }
+            { name: 'Atropine', desc: '미주신경성 서맥(견인 반사 등)에서 심박수를 빠르게 회복시킵니다(반동성 빈맥 주의). α₂-agonist 전처치 유발 반사성 서맥에서는 중증 고혈압·폐출혈 위험으로 금기입니다.' },
+            { name: 'Glycopyrrolate', desc: 'Atropine보다 완만하게 발현되어 안정적인 미주신경성 서맥 교정에 사용합니다(α₂-agonist 반사성 서맥 금기 동일).' },
+            { name: 'Ephedrine', desc: '흡입마취제 유발 저혈압 시 SVR·심근수축력을 올려 MAP를 회복합니다. 단시간 3회 이상 반복 투여 시 내성(Tachyphylaxis)으로 효과가 급감합니다.' },
+            { name: 'Lidocaine', desc: 'GDV·재관류·심근허혈에 의한 심실성 부정맥(VPC/VT)을 안정화합니다. 고양이에서는 서맥·저혈압·신경독성 위험이 커 전신 IV 투여를 피합니다.' }
           ]
         },
         cri: {
-          title: '진통 볼루스 · 지속 점적 (CRI)',
+          title: '진통제 · 승압제 CRI',
           items: [
-            { name: 'Fentanyl', desc: '수술적 통증 자극으로 인한 빈맥·혈압 상승 시 즉각적인 진통을 제공하고 흡입마취제 요구량(MAC)을 줄입니다.' },
-            { name: 'Norepinephrine CRI', desc: '수액 볼루스와 기화기 감량에도 반응하지 않는 난치성 혈관확장성 저혈압에서 강력한 α1 혈관수축으로 MAP를 유지합니다.' }
+            { name: 'Fentanyl CRI (토글)', desc: '수술 중 절개·견인 등 통증 자극(빈맥·혈압 상승)을 차단하고 유효 MAC을 약 30% 절감해 Iso 농도를 낮출 수 있게 합니다(장시간 유지 시 호흡억제·서맥 주의).' },
+            { name: 'Norepinephrine CRI (토글)', desc: '기화기 감량과 수액 보강에도 지속되는 난치성 혈관확장성·패혈성 저혈압(MAP < 60)의 핵심 승압제입니다(저혈량 미교정 단독 사용 주의).' }
           ]
         },
         depth: {
-          title: '마취 심도 평가 · 신체 검사',
+          title: '마취 심도 평가',
           items: [
-            { name: '심도 평가 (안검반사 · 안구 · 턱긴장)', desc: '적정 수술 마취 심도에서는 안구가 복내측으로 회전하고 안검반사가 소실되며 턱긴장도가 이완됩니다. 얕은 마취에서는 안검반사·턱긴장도가 회복되고, 과도하게 깊은 마취에서는 안구가 중앙 고정되며 혈압이 크게 떨어집니다.' },
-            { name: '신체 검사 (Pulse · MMC · CRT)', desc: 'Pulse 강도(박출압·관류), MMC 점막색(실제 산소화·관류 — SpO₂ 센서 탈락 감별), CRT(정상 1~2초, 저관류 시 지연)를 함께 확인합니다.' }
+            { name: '심도 평가', desc: '안구 위치·안검반사·턱긴장도로 얕은 마취(통증/각성), 적정 수술 심도, 과심도(저혈압)를 감별합니다.' },
+            { name: '신체 평가', desc: '맥박(Pulse)·점막색(MMC)·CRT·폐음 청진으로 가짜 모니터 오류(센서 이탈·ECG 잡음)와 진짜 저산소·출혈·폐수종·편측 삽관을 감별합니다.' }
           ]
         },
         circuit: {
-          title: '모니터 · 마취기 회로 점검',
+          title: '기기 점검',
           items: [
-            { name: '센서 재부착 (ECG·SpO₂·CO₂)', desc: '갑작스러운 SpO₂ 급락이나 파형 소실이 실제 환자 악화인지 프로브 탈락(아티팩트)인지 확인하고 재부착합니다.' },
-            { name: '소다라임 · 일방향 밸브 점검', desc: '캡노그램 기저선(FiCO₂)이 0으로 떨어지지 않고 들려 있으면 소다라임 소진 또는 일방향 밸브 고장을 의심해 교체·점검합니다.' },
-            { name: '기관튜브 개통성 · 연결 확인', desc: '튜브 꼬임·분비물 폐쇄·회로 분리 여부를 확인해 환기 장애를 즉시 교정합니다.' }
+            { name: '센서 재부착 (ECG·SpO₂·CO₂)', desc: 'SpO₂ 센서 이탈(78% 급락)이나 전기소작기 ECG 잡음 같은 가짜 모니터 오류를 즉시 교정합니다.' },
+            { name: '소다라임·일방향 밸브 점검', desc: 'FiCO₂ > 0 및 ETCO₂ 기저선 상승(CO₂ 재호흡) 또는 잠긴 APL 밸브를 점검·교정합니다.' },
+            { name: '기관튜브 개통성·연결 확인', desc: '튜브 꼬임·점액 폐쇄(상어지느러미 파형 + Paw 상승), 회로 분리(ETCO₂ 0), 편측 기관지 삽관을 감별해 즉시 복구합니다.' }
           ]
         }
       };
@@ -871,7 +882,7 @@
           actions: [
             { label: 'Iso -0.5%', sel: '#ch4-iso-down' },
             { label: '기화기 OFF (0%)', sel: '#ch4-iso-off' },
-            { label: '결정질 수액 볼루스', sel: '#ch4-btn-bolus' },
+            { label: '수액 Bolus (1회)', sel: '#ch4-btn-bolus' },
             { label: 'Ephedrine', sel: '[data-drug4="ephedrine"]' },
             { label: 'Norepinephrine CRI', sel: '[data-drug4="norepi"]' },
             { label: '신체 평가', sel: '#ch4-btn-phys' }
@@ -892,7 +903,8 @@
             { label: 'Iso -0.5%', sel: '#ch4-iso-down' },
             { label: 'Iso +0.5%', sel: '#ch4-iso-up' },
             { label: '기화기 OFF (0%)', sel: '#ch4-iso-off' },
-            { label: '심도 평가', sel: '#ch4-btn-depth' }
+            { label: 'Fentanyl CRI', sel: '[data-drug4="fentanyl"]' },
+            { label: '심도 평가', sel: '#ch4-btn-depth', span2: true }
           ]
         }
       };
@@ -1203,10 +1215,17 @@
         if (sim.lastVisual && sim.lastVisual.lung) visParts.push(`폐음: ${sim.lastVisual.lung}`);
         const visTxt = visParts.length ? visParts.join(' · ') : '미실시';
 
+        const fluidValEl = document.getElementById('ch4-fluid-val');
+        const fluidRangeEl = document.getElementById('ch4-fluid-range');
+        const wt = (currentCase && currentCase.weight) ? currentCase.weight : 5;
+        const mlKgHr = (sim.fluidRate / wt).toFixed(1);
+        if (fluidValEl) fluidValEl.textContent = `${sim.fluidRate} mL/hr (${mlKgHr} mL/kg/hr)`;
+        if (fluidRangeEl && Number(fluidRangeEl.value) !== sim.fluidRate) fluidRangeEl.value = String(sim.fluidRate);
+
         stateBodyEl.innerHTML = `
           <div class="sig-hx-list">
             <div class="sig-hx-row"><span class="sig-hx-k">기화기 / 환기:</span><span>Iso ${sim.iso.toFixed(1)}% (MAC ${macVal}) · ${sim.ippv ? 'IPPV 기계환기' : '자발 호흡'} · Paw ${Math.round(sim.phys.paw)}</span></div>
-            <div class="sig-hx-row"><span class="sig-hx-k">가온 / 수액 볼루스:</span><span>${sim.warm ? 'ON' : 'OFF'} · 볼루스 ${sim.bolusCount}회 (${sim.bolusCount * 10} mL/kg) · PCV ${sim.phys.pcv.toFixed(0)}% / ALB ${sim.phys.alb.toFixed(1)}</span></div>
+            <div class="sig-hx-row"><span class="sig-hx-k">가온 / 수액:</span><span>${sim.warm ? 'ON' : 'OFF'} · 유지 ${sim.fluidRate} mL/hr (${mlKgHr} mL/kg/hr) · Bolus ${sim.bolusCount}회 · PCV ${sim.phys.pcv.toFixed(0)}% / ALB ${sim.phys.alb.toFixed(1)}</span></div>
             <div class="sig-hx-row"><span class="sig-hx-k">활성 CRI:</span><span>${activeCris.length ? activeCris.join(' + ') : '없음'}</span></div>
             <div class="sig-hx-row"><span class="sig-hx-k">최근 심도 평가:</span><span>${escapeHtml(sim.lastDepthCheck || '미평가')}</span></div>
             <div class="sig-hx-row"><span class="sig-hx-k">최근 신체 평가:</span><span>${escapeHtml(visTxt)}</span></div>
@@ -1420,6 +1439,20 @@
           sim.fentApnea = false;
         }
 
+        // 유지 수액 속도 반영 (개 5 / 고양이 3 mL/kg/hr 기본)
+        const wtKg = (currentCase && currentCase.weight) ? currentCase.weight : 5;
+        const ratePerKg = sim.fluidRate / wtKg;
+        const isCardiacPt = currentCase && (currentCase.id === 'geriatric_dog' || currentCase.id === 'emerg_cat' || /MMVD|HCM/i.test(currentCase.ownerClue || ''));
+        if (ratePerKg < 1.0) {
+          sim.phys.preloadVol = Math.max(0.74, sim.phys.preloadVol - 0.0025);
+        } else if (ratePerKg > (isCat || isCardiacPt ? 10 : 15)) {
+          sim.phys.lungWater = cl(sim.phys.lungWater + 0.012, 0, 1.0);
+          if (!sim.warnFluidOverload) {
+            sim.warnFluidOverload = true;
+            addLog(`경고: 유지 수액 속도 과다(${sim.fluidRate} mL/hr, ${ratePerKg.toFixed(1)} mL/kg/hr) — 폐수종·체액 과부하 위험`);
+          }
+        }
+
         const norepiBoost = sim.norepi ? (20 * catecholResist) : 0;
         const ephedBoost = sim.ephedBoost * catecholResist;
         sim.ephedBoost = Math.max(0, sim.ephedBoost - 0.55);
@@ -1609,6 +1642,29 @@
         Settings.playTone(620, 0.05, 0.03);
         renderUI();
       });
+
+      function setFluidRate(nextVal, shouldLog) {
+        if (!sim || evaluated) return;
+        sim.fluidRate = cl(Math.round(Number(nextVal) || 0), 0, 200);
+        if (shouldLog) {
+          sim.actions += 1;
+          const wt = (currentCase && currentCase.weight) ? currentCase.weight : 5;
+          addLog(`수액 속도 조절 → ${sim.fluidRate} mL/hr (${(sim.fluidRate / wt).toFixed(1)} mL/kg/hr)`);
+          Settings.playTone(540, 0.04, 0.025);
+        }
+        renderUI();
+      }
+      document.getElementById('ch4-fluid-minus').addEventListener('click', () => {
+        if (!sim) return;
+        setFluidRate(sim.fluidRate - 5, true);
+      });
+      document.getElementById('ch4-fluid-plus').addEventListener('click', () => {
+        if (!sim) return;
+        setFluidRate(sim.fluidRate + 5, true);
+      });
+      const ch4FluidRangeEl = document.getElementById('ch4-fluid-range');
+      ch4FluidRangeEl.addEventListener('input', () => setFluidRate(ch4FluidRangeEl.value, false));
+      ch4FluidRangeEl.addEventListener('change', () => setFluidRate(ch4FluidRangeEl.value, true));
 
       topPauseBtn.addEventListener('click', () => {
         if (!sim || evaluated || countdownActive) return;
@@ -1997,11 +2053,13 @@
         ccLineEl.innerHTML = `<strong>주호소:</strong> ${escapeHtml(currentCase.chiefComplaint)}`;
         renderFullPreopDetail(currentCase);
 
+        const defaultFluidRate = cl(Math.round((currentCase.weight || 5) * (currentCase.species === 'cat' ? 3 : 5)), 0, 200);
         sim = {
           sec: 0, prog: 0, paused: true, arrested: false, rhythm: 'NSR',
           hr: currentCase.pe.hr, spo2: 98, etco2: 41, fiCO2: 0,
           map: Math.max(66, currentCase.pe.bpMap - 6), bt: currentCase.pe.bt,
           iso: 1.5, ippv: false, warm: false, fentanylCri: false, norepi: false,
+          fluidRate: defaultFluidRate, warnFluidOverload: false,
           bolusCount: 0, bolusBoost: 0, ephedBoost: 0, hrBoost: 0,
           ephedrineTimes: [], bagTimes: [], lidocaineCount: 0,
           artifact: null, checkedArtifact: false, vagalBrady: false,
