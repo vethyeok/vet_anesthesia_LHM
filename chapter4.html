@@ -169,7 +169,7 @@
           </div>
 
           <div class="ch1-ctrl-tabs ch4-tabs-4" role="tablist" style="grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px;">
-            <button type="button" class="b-btn ch1-tab-btn active" data-pane="vent">기계·수액</button>
+            <button type="button" class="b-btn ch1-tab-btn active" data-pane="vent">기기·수액</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="drug">약물·CRI</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="check">점검·평가</button>
             <button type="button" class="b-btn ch1-tab-btn" data-pane="finish">유지 종료</button>
@@ -2147,15 +2147,28 @@
         chapterTitle: '마취 유지',
         initialStageId: 'tutorial',
         helpSlides: [
-          { mark: '1', label: '실시간 파형 · 생체 모니터', desc: 'ECG·SpO₂·초저속 Capnography 파형과 수치, 상세 팝업의 마취 전 검사 결과를 대조합니다.' },
-          { mark: '2', label: '환기 · 기화기 · 약물 대응', desc: '저혈압·고탄산혈증·통증성 빈맥·저체온에 맞춰 Iso·IPPV·수액·가온·약물/CRI를 조절합니다.' },
-          { mark: '3', label: '심도 평가 · 장치 점검 · 종료', desc: '아티팩트 발생 시 약물 투여 전 점검·평가 탭에서 감별하고, 수술 100% 완료 후 기화기 OFF로 종료합니다.' }
+          {
+            img: 'assets/help/ch4_help_1.png',
+            label: '1. 수술 진행률 및 생체 모니터',
+            desc: '생체 신호와 수술 진행률을 실시간으로 모니터링합니다. 수술 진행률을 누르면 진행률 팝업이 상단에 뜹니다.'
+          },
+          {
+            img: 'assets/help/ch4_help_2.png',
+            label: '2. 기기 · 수액 조절',
+            desc: '저혈압·고탄산혈증·저체온에 맞춰 Iso·IPPV·볼루스·가온을 조절합니다.'
+          },
+          {
+            img: 'assets/help/ch4_help_3.png',
+            label: '3. 응급 약물 & CRI 대응',
+            desc: '통증성 빈맥, 서맥, 저혈압에 적절한 볼루스 및 CRI를 적용합니다.'
+          }
         ],
         tutorialSteps: [
-          { title: '1. 실시간 파형 · 생체 모니터', sel: '#ch4-monitor', onEnter: () => activateTab('vent'), text: 'ECG·SpO₂·Capnography 파형과 바이탈, 수술 진행률을 모니터링합니다. 우측 상세 버튼으로 마취 전 검사 결과를 확인할 수 있습니다.' },
-          { title: '2. 환기 · 기화기 · 수액 조절', sel: '#ch4-control', onEnter: () => activateTab('vent'), text: '저혈압·고탄산혈증·저체온에 맞춰 기화기(Iso), IPPV, 수액 볼루스, 능동 가온을 조절합니다. 각 범주 우측 ? 버튼으로 도움말을 볼 수 있습니다.' },
-          { title: '3. 약물 · CRI & 점검 · 평가', sel: '#ch4-control', onEnter: () => activateTab('check'), text: '돌발 이벤트 시 약물·CRI로 대응하되, 파형·수치 이상이 장치 아티팩트인지 점검·평가 탭에서 먼저 확인하세요.' },
-          { title: '4. 유지 종료 및 시작', sel: '#ch4-control', onEnter: () => activateTab('finish'), text: '수술 100% 완료 후 기화기를 OFF(0%)로 전환하고 마취 유지 완료를 누릅니다. 이제 튜토리얼 케이스를 시작합니다.' }
+          { title: '1. 실시간 유지 모니터', sel: '#ch4-monitor', onEnter: () => activateTab('vent'), text: '수술 진행률 바와 실시간 바이탈(HR·SpO₂·ETCO₂·MAP·BT), 수술 스토리 로그를 모니터링합니다. 생체 모니터링 수술 진행률을 누르면 진행률 팝업이 상단에 뜹니다.' },
+          { title: '2. 기기 · 수액 조절', sel: '#ch4-control', onEnter: () => activateTab('vent'), text: '저혈압·고탄산혈증·저체온에 맞춰 Iso 농도, IPPV 기계환기, 수액, 가온 등의 기기 조작을 합니다.' },
+          { title: '3. 약물 · CRI 대응', sel: '#ch4-control', onEnter: () => activateTab('drug'), text: '돌발 서맥·저혈압·통증성 빈맥·부정맥 발생 시 적절한 응급 약물 및 CRI를 투여합니다.' },
+          { title: '4. 점검 · 평가', sel: '#ch4-control', onEnter: () => activateTab('check'), text: '마취 심도와 기기 점검을 실시합니다. 모니터링 중 이상 수치 확인 시 점검을 통해 교정합니다.' },
+          { title: '5. 유지 종료', sel: '#ch4-control', onEnter: () => activateTab('finish'), text: '바이탈을 안정적으로 유지한 뒤 마취 유지 완료를 누릅니다. 이제 튜토리얼 케이스를 시작합니다.' }
         ],
         onTutorialFinish: () => {
           activateTab('vent');
