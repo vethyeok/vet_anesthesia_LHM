@@ -1751,10 +1751,43 @@
 
       function renderPreopDetail(c) {
         const P = Data.buildLabPanel(c);
+        const isCat = c.species === 'cat';
+        const p = c.pe || {};
         $('prep-dt-hx').innerHTML = `<div class="img-list"><div class="img-row"><strong>주호소</strong><br/>${esc(c.chiefComplaint)}</div>${(c.history || []).map((h) => `<div class="img-row"><strong>${esc(h.label)}</strong><br/>${esc(h.text)}</div>`).join('')}</div>`;
-        $('prep-dt-pe').innerHTML = `<div class="img-list"><div class="img-row"><strong>활력징후:</strong> HR ${c.pe.hr} bpm · RR ${c.pe.rr} bpm · BT ${c.pe.bt}°C · SBP ${c.pe.sbp} mmHg</div><div class="img-row"><strong>청진 · 점막:</strong> ${esc(c.pe.ausc)} / ${esc(c.pe.mm)}</div></div>`;
-        $('prep-dt-lab').innerHTML = `<div class="lab-grp-title">CBC</div>${renderLabTable(P.cbc, P)}<div class="lab-grp-title">혈청화학</div>${renderLabTable(P.chem, P)}`;
-        $('prep-dt-img').innerHTML = `<div class="img-list">${(c.img || []).map((im) => `<div class="img-row"><strong>${esc(im.title)}</strong><br/>${esc(im.text)}</div>`).join('') || '<div class="mon-empty">영상 특이사항 없음</div>'}</div>`;
+        $('prep-dt-pe').innerHTML = `
+          <div class="pe-grid">
+            <div class="pe-cell"><span class="pe-k">BT</span><span class="pe-v">${Number(p.bt || 38.2).toFixed(1)} °C</span></div>
+            <div class="pe-cell"><span class="pe-k">BP #${p.cuff || 2}</span><span class="pe-v">${p.bpSys || 120}/${p.bpDia || 75} (${p.bpMap || 90}) mmHg</span></div>
+            <div class="pe-cell"><span class="pe-k">HR</span><span class="pe-v">${p.hr || 100} /min</span></div>
+            <div class="pe-cell"><span class="pe-k">RR</span><span class="pe-v">${p.rr || 20} /min</span></div>
+            <div class="pe-cell"><span class="pe-k">CRT</span><span class="pe-v">${p.crt || 1.5} s</span></div>
+            <div class="pe-cell"><span class="pe-k">MMC</span><span class="pe-v">${esc(p.mmc || 'pink')}</span></div>
+            <div class="pe-cell span-2">
+              <span class="pe-k">청진</span>
+              <div class="pe-ausc-lines">
+                <div class="pe-ausc-row"><span class="pe-ausc-k">심잡음:</span><span>${esc(p.auscHeart || '심잡음 없음')}</span></div>
+                <div class="pe-ausc-row"><span class="pe-ausc-k">폐음:</span><span>${esc(p.auscLung || '정상 폐포음')}</span></div>
+                <div class="pe-ausc-row"><span class="pe-ausc-k">복명음:</span><span>${esc(p.auscBowel || '정상 복명음')}</span></div>
+              </div>
+            </div>
+          </div>
+        `;
+        const m = P.vbgM, vc = P.vbgC, cb = P.cbc, ch = P.chem;
+        const vbgMeasured = [['pH','pH',m.pH.toFixed(2),''],['pCO₂','pCO2',m.pCO2,'mmHg'],['pO₂ (정맥)','pO2',m.pO2,'mmHg'],['Na⁺','Na',m.Na,'mmol/L'],['K⁺','K',m.K.toFixed(1),'mmol/L'],['Cl⁻','Cl',m.Cl,'mmol/L'],['iCa','iCa',m.iCa.toFixed(2),'mmol/L'],['Hct','Hct',m.Hct,'%']];
+        const vbgCalc = [['pH(T)','pHT',vc.pHT.toFixed(3),''],['pCO₂(T)','pCO2T',vc.pCO2T,'mmHg'],['pO₂(T)','pO2T',vc.pO2T,'mmHg'],['ctCO₂','ctCO2',vc.ctCO2,'mmol/L'],['cHCO₃⁻','cHCO3',vc.cHCO3,'mmol/L'],['BE(ecf)','BEecf',vc.BEecf,'mmol/L'],['ctHb','ctHb',vc.ctHb,'g/dL'],['AG(K)','AGK',vc.AGK,'mmol/L']];
+        const cbcRows = [['RBC','RBC',cb.RBC,'M/µL'],['HGB','HGB',cb.HGB,'g/dL'],['HCT','HCT',cb.HCT,'%'],['MCV','MCV',cb.MCV,'fL'],['WBC','WBC',cb.WBC,'K/µL'],['Neu','Neu',`${cb.Neu} (${cb.neuP}%)`,''],['Lym','Lym',`${cb.Lym} (${cb.lymP}%)`,''],['PLT','PLT',cb.PLT,'K/µL']];
+        const chemGeneral = [['ALP','ALP',ch.ALP,'U/L'],['ALT','ALT',ch.ALT,'U/L'],['AST','AST',ch.AST,'U/L'],['BUN','BUN',ch.BUN,'mg/dL'],['Crea','Crea',ch.Crea,'mg/dL'],['Phos','Phos',ch.Phos,'mg/dL'],['Ca','Ca',ch.Ca,'mg/dL'],['Glu','Glu',ch.Glu,'mg/dL'],['TP','TP',ch.TP,'g/dL'],['ALB','ALB',ch.ALB,'g/dL']];
+        const chemSpecial = isCat
+          ? [['SAA','SAA',ch.SAA,'µg/mL'],['fPL','fPL',ch.fPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['SDMA','SDMA',ch.SDMA,'µg/dL']]
+          : [['CRP','CRP',ch.CRP,'mg/L'],['cPL','cPL',ch.cPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['SDMA','SDMA',ch.SDMA,'µg/dL']];
+        $('prep-dt-lab').innerHTML = `<div class="lab-group-lbl">정맥혈액가스 (VBG)</div>${renderLabTable(vbgMeasured, P)}<div class="lab-group-lbl">VBG 계산치</div>${renderLabTable(vbgCalc, P)}<div class="lab-group-lbl">일반혈액검사 (CBC)</div>${renderLabTable(cbcRows, P)}<div class="lab-group-lbl">혈액화학 (일반)</div>${renderLabTable(chemGeneral, P)}<div class="lab-group-lbl">혈액화학 (특수)</div>${renderLabTable(chemSpecial, P)}`;
+
+        const im = c.imaging || {};
+        const th = im.thoracic || {};
+        const rows = [`<div class="img-row"><strong>흉부 X-ray</strong><br/>VHS: ${esc(th.vhs || '-')} · VLAS: ${esc(th.vlas || '-')}<br/>기관직경: ${esc(th.trachea || '-')}<br/>폐야: ${esc(th.lung || '-')}${th.extra ? '<br/>추가 소견: ' + esc(th.extra) : ''}</div>`];
+        if (im.abdominal) rows.push(`<div class="img-row"><strong>복부 X-ray</strong><br/>${esc(im.abdominal)}</div>`);
+        if (im.ultrasound) rows.push(`<div class="img-row"><strong>초음파 검사</strong><br/>${esc(im.ultrasound)}</div>`);
+        $('prep-dt-img').innerHTML = `<div class="img-list">${rows.join('')}</div>`;
       }
 
       document.querySelectorAll('[data-dt-tab]').forEach((b) => b.addEventListener('click', () => {
@@ -1926,77 +1959,85 @@
         loadingDescEl.textContent = `${sp === 'cat' ? '고양이' : '개'} 환자의 병력·검사·수술 중 돌발 이벤트를 AI로 생성 중입니다...`;
         loadingEl.classList.remove('hidden');
 
-        const c = await Data.generatePracticeCase(sp, recentNames);
-        if (c && c.name) {
-          recentNames.push(c.name);
-          if (recentNames.length > 8) recentNames.shift();
+        try {
+          const c = await Data.generatePracticeCase(sp, recentNames);
+          if (c && c.name) {
+            recentNames.push(c.name);
+            if (recentNames.length > 8) recentNames.shift();
+          }
+          currentCase = c;
+
+          const wt = Number(c.weight) || (sp === 'cat' ? 4.2 : 8.5);
+          const pe = c.pe || {};
+          sigHeadEl.innerHTML = `<span>${esc(c.name)}</span><span class="ch1-sig-meta">${esc(c.breed)} · ${esc(c.age)} · ${wt} kg · ${esc(c.sex)} · ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''} (${esc(c.truePrognosis)})</span>`;
+          ccLineEl.innerHTML = `<strong>주호소 · 수술:</strong> ${esc(c.chiefComplaint)}`;
+          renderPreopDetail(c);
+
+          const defRate = Math.round(wt * (sp === 'cat' ? 3 : 5));
+          sim = {
+            species: sp,
+            sec: 0,
+            progress: 0,
+            stableSec: 0,
+            reserve: 100,
+            arrested: false,
+            solvedCount: 0,
+            hr: Number(pe.hr) || (sp === 'cat' ? 145 : 98),
+            rr: Math.max(10, Math.min(18, Number(pe.rr) || 14)),
+            spo2: 99,
+            etco2: 39,
+            fico2: 0,
+            map: c.trueAsa >= 3 ? 72 : 82,
+            sbp: c.trueAsa >= 3 ? 98 : 110,
+            dbp: c.trueAsa >= 3 ? 58 : 66,
+            bt: Math.min(38.1, (Number(pe.bt) || 38.4) - 0.5),
+            pi: 2.3,
+            iso: sp === 'cat' ? 1.8 : 1.5,
+            etIso: sp === 'cat' ? 1.7 : 1.4,
+            o2Flow: 1.0,
+            ventMode: 'spont',
+            pcvRr: 12,
+            pcvPaw: 11,
+            peep: 0,
+            paw: 6,
+            vt: 10.0,
+            fluidRate: cl(defRate, 5, 200),
+            bolusCount: 0,
+            bolusBoost: 0,
+            warm: false,
+            warmFluid: false,
+            fentCri: false,
+            norepiCri: false,
+            dobutCri: false,
+            lidoCri: false,
+            atropineTimer: 0,
+            ephedrineTimer: 0,
+            lidoTimer: 0,
+            fentBolusTimer: 0,
+            hwSensorFault: false,
+            hwSodaFault: false,
+            hwEttFault: false,
+            evHypo: 0, evPain: 0, evApnea: 0, evBrady: 0, evVpc: 0,
+            rhythm: 'NSR',
+            lastDrug: '',
+            lastExam: '',
+            logs: [],
+            events: buildDynamicEvents(c)
+          };
+
+          prefillWaves();
+          addLog(`AI 케이스 시작 — ${c.name} (${c.breed}, ${wt}kg, ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''}). 각 모니터 패널을 눌러 직접 조작하세요.`, 'ok');
+          renderAll();
+
+          tickTimer = setInterval(stepSim, 1000);
+          WF.lastMs = 0;
+          rafId = requestAnimationFrame(animLoop);
+        } catch (err) {
+          console.error('[chapter_prep] loadAiCase failed:', err);
+          sigHeadEl.innerHTML = '<span>케이스 로드 오류 — 다시 시도해 주세요</span>';
+        } finally {
+          loadingEl.classList.add('hidden');
         }
-        currentCase = c;
-
-        sigHeadEl.innerHTML = `<span>${esc(c.name)}</span><span class="ch1-sig-meta">${esc(c.breed)} · ${esc(c.age)} · ${c.weight} kg · ${esc(c.sex)} · ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''} (${esc(c.truePrognosis)})</span>`;
-        ccLineEl.innerHTML = `<strong>주호소 · 수술:</strong> ${esc(c.chiefComplaint)}`;
-        renderPreopDetail(c);
-
-        const defRate = Math.round(c.weight * (sp === 'cat' ? 3 : 5));
-        sim = {
-          species: sp,
-          sec: 0,
-          progress: 0,
-          stableSec: 0,
-          reserve: 100,
-          arrested: false,
-          solvedCount: 0,
-          hr: c.pe.hr,
-          rr: Math.max(10, Math.min(18, c.pe.rr)),
-          spo2: 99,
-          etco2: 39,
-          fico2: 0,
-          map: c.trueAsa >= 3 ? 72 : 82,
-          sbp: c.trueAsa >= 3 ? 98 : 110,
-          dbp: c.trueAsa >= 3 ? 58 : 66,
-          bt: Math.min(38.1, c.pe.bt - 0.5),
-          pi: 2.3,
-          iso: sp === 'cat' ? 1.8 : 1.5,
-          etIso: sp === 'cat' ? 1.7 : 1.4,
-          o2Flow: 1.0,
-          ventMode: 'spont',
-          pcvRr: 12,
-          pcvPaw: 11,
-          peep: 0,
-          paw: 6,
-          vt: 10.0,
-          fluidRate: cl(defRate, 5, 200),
-          bolusCount: 0,
-          bolusBoost: 0,
-          warm: false,
-          warmFluid: false,
-          fentCri: false,
-          norepiCri: false,
-          dobutCri: false,
-          lidoCri: false,
-          atropineTimer: 0,
-          ephedrineTimer: 0,
-          lidoTimer: 0,
-          fentBolusTimer: 0,
-          hwSensorFault: false,
-          hwSodaFault: false,
-          hwEttFault: false,
-          evHypo: 0, evPain: 0, evApnea: 0, evBrady: 0, evVpc: 0,
-          rhythm: 'NSR',
-          lastDrug: '',
-          lastExam: '',
-          logs: [],
-          events: buildDynamicEvents(c)
-        };
-
-        prefillWaves();
-        addLog(`AI 케이스 시작 — ${c.name} (${c.breed}, ${c.weight}kg, ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''}). 각 모니터 패널을 눌러 직접 조작하세요.`, 'ok');
-        renderAll();
-        loadingEl.classList.add('hidden');
-
-        tickTimer = setInterval(stepSim, 1000);
-        WF.lastMs = 0;
-        rafId = requestAnimationFrame(animLoop);
       }
 
       loadAiCase(species);
