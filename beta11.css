@@ -2711,154 +2711,198 @@ body.b11-standalone .app-shell {
 }
 
 /* ==========================================================================
-   Warm Glassmorphism / Liquid Glass Dashboard Layer
-   (Preserves Cream · Ivory · Beige · Dark Brown palette & Clinical Contrast)
+   Minimal Warm Cream & Floating Capsule Design System
+   (Clean off-white #FCFAF5 surfaces, soft sand-beige #E8DAC4 active pills,
+    whisper-thin borders, zero visual clutter)
    ========================================================================== */
 :root {
-  --glass-bg: rgba(251, 247, 240, 0.72);
-  --glass-bg-strong: rgba(251, 247, 240, 0.84);
-  --glass-bg-sub: rgba(243, 234, 220, 0.62);
-  --glass-btn-bg: linear-gradient(180deg, rgba(255, 252, 246, 0.78) 0%, rgba(243, 234, 220, 0.64) 100%);
-  --glass-btn-hover: linear-gradient(180deg, rgba(255, 253, 249, 0.92) 0%, rgba(248, 241, 230, 0.82) 100%);
-  --glass-btn-active: linear-gradient(180deg, rgba(94, 67, 46, 0.94) 0%, rgba(74, 52, 35, 0.97) 100%);
-  --glass-border: rgba(139, 111, 82, 0.18);
-  --glass-border-strong: rgba(139, 111, 82, 0.24);
-  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 10px 30px -8px rgba(74, 55, 40, 0.10);
-  --glass-shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.76), 0 4px 14px -4px rgba(74, 55, 40, 0.07);
-  --glass-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 3px 10px -3px rgba(74, 55, 40, 0.08);
-  --glass-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -4px rgba(74, 52, 35, 0.34);
-  --smoke-glass-bg: rgba(26, 24, 23, 0.90);
+  --min-bg: #F4EFE6;
+  --min-surface: #FCFAF5;
+  --min-card: #FFFFFF;
+  --min-sub: #F6F1E7;
+  --min-pill-active: #E8DAC4;
+  --min-pill-hover: #F2EAE0;
+  --min-border: rgba(139, 111, 82, 0.13);
+  --min-border-strong: rgba(139, 111, 82, 0.22);
+  --min-shadow: 0 4px 18px rgba(74, 55, 40, 0.06);
+  --min-shadow-sm: 0 1px 4px rgba(74, 55, 40, 0.04);
+  --smoke-glass-bg: rgba(26, 24, 23, 0.94);
 }
 
-/* 1. Gentle Ambient Warm Cream Background (soft, low-contrast) */
+/* 1. Clean Minimal Background & Shell */
 html, body {
-  background-color: #f4ede2;
-  background-image:
-    radial-gradient(circle at 22% 18%, rgba(255, 252, 246, 0.55) 0%, rgba(255, 252, 246, 0) 52%),
-    radial-gradient(circle at 80% 82%, rgba(235, 223, 206, 0.42) 0%, rgba(235, 223, 206, 0) 54%),
-    linear-gradient(160deg, #f8f3eb 0%, #f4ede2 55%, #efe6d8 100%);
-  background-attachment: fixed;
+  background: var(--min-bg);
+  background-image: none;
 }
 
 .app-shell {
-  background: rgba(251, 247, 240, 0.60);
-  border-color: var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 20px 52px -12px rgba(74, 55, 40, 0.14);
+  background: #FAF7F1;
+  border-color: var(--min-border);
+  box-shadow: 0 12px 36px rgba(74, 55, 40, 0.08);
 }
 
 .top-bar {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.55);
+  background: rgba(252, 250, 245, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--min-border);
+  box-shadow: none;
 }
 
-/* Major Glass Panels & Modals (20px radius, frosted blur + specular rim) */
+/* Major Panels & Modals */
 .ch1-monitor,
 .ch1-control,
 .modal-card,
 .ch3-ig-modal-card,
 .ch4-qa-popover {
-  background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(140%);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  border: 1px solid var(--glass-border);
-  border-radius: 20px;
-  box-shadow: var(--glass-shadow);
-}
-
-.modal-card,
-.ch3-ig-modal-card,
-.ch4-qa-popover {
-  background: var(--glass-bg-strong);
+  background: var(--min-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--min-border);
+  border-radius: 22px;
+  box-shadow: var(--min-shadow);
 }
 
 .modal-backdrop {
-  background: rgba(44, 32, 22, 0.36);
-  backdrop-filter: blur(8px) saturate(120%);
-  -webkit-backdrop-filter: blur(8px) saturate(120%);
+  background: rgba(44, 32, 22, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-/* Secondary Panels & Sub-cards (14px radius, no nested backdrop-filter for smooth mobile scrolling) */
+/* Inner Cards & Chat Box */
 .ch1-sig-pinned {
-  background: var(--glass-bg-sub);
-  border-bottom: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: var(--min-sub);
+  border-bottom: 1px solid var(--min-border);
+  box-shadow: none;
 }
 
 .mon-sec,
-.b-card {
-  background: rgba(255, 252, 246, 0.74);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  box-shadow: var(--glass-shadow-sm);
-}
-
-.b-card-soft,
-.ch2-help-item,
-.ch3-ig-side,
-.ch3-ig-canvas-box,
+.b-card,
 .ch1-chat-log {
-  background: var(--glass-bg-sub);
-  border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  box-shadow: var(--glass-shadow-sm);
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  border-radius: 16px;
+  box-shadow: var(--min-shadow-sm);
 }
 
 .ch1-chat-log {
   padding: 10px 12px;
 }
 
-.ch3-ig-side {
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
+.b-card-soft,
+.ch2-help-item,
+.ch3-ig-side,
+.ch3-ig-canvas-box {
+  background: var(--min-sub);
+  border: 1px solid var(--min-border);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 .ch3-ig-canvas-box {
-  background: rgba(251, 247, 240, 0.84);
+  background: var(--min-card);
 }
 
 .b-input,
 .b-textarea {
-  background: rgba(255, 252, 246, 0.82);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: inset 0 1px 2px rgba(74, 55, 40, 0.05);
+  background: var(--min-card);
+  border: 1px solid var(--min-border-strong);
+  border-radius: 14px;
+  box-shadow: none;
+  font-size: 16px;
+  line-height: 1.35;
+  padding: 8px 12px;
 }
 
 .b-input:focus,
 .b-textarea:focus {
-  background: rgba(255, 253, 249, 0.96);
+  background: var(--min-card);
   border-color: var(--brown);
-  box-shadow: 0 0 0 3px rgba(74, 52, 35, 0.12);
+  box-shadow: 0 0 0 2px rgba(74, 52, 35, 0.10);
 }
 
-/* 2. Liquid Glass Interactive Controls (Buttons · Tabs · Steppers · Pills) */
-.b-btn,
+/* 2. Floating Capsule Segmented Tabs (Reference Style: White Pill Bar + #E8DAC4 Active Pill) */
+.ch1-ctrl-tabs {
+  margin: 0 10px 8px;
+  padding: 4px;
+  gap: 4px;
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(74, 55, 40, 0.06);
+}
+
+.ch1-ctrl-tabs .ch1-tab-btn,
+.ch1-ctrl-tabs .ch1-tab-btn:not(.active):hover,
+.ch1-ctrl-tabs .ch1-tab-btn:not(.active):focus {
+  height: 36px;
+  border-radius: 999px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  color: var(--brown-soft);
+  font-weight: 600;
+}
+
+.ch1-ctrl-tabs .ch1-tab-btn.active {
+  background: var(--min-pill-active) !important;
+  color: var(--brown) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  font-weight: 700;
+}
+
+.step-tabs {
+  padding: 4px;
+  gap: 4px;
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  border-radius: 999px;
+  box-shadow: 0 3px 12px rgba(74, 55, 40, 0.05);
+}
+
 .step-tab {
-  background: var(--glass-btn-bg);
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--brown-soft);
+  font-weight: 600;
+}
+
+.step-tab.active {
+  background: var(--min-pill-active);
   color: var(--brown);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: var(--glass-btn-shadow);
-  transition: background 0.18s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease, transform 0.14s ease;
+  border-color: transparent;
+  box-shadow: none;
+  font-weight: 700;
+}
+
+/* 3. Minimal Buttons, Control Panel Toggle Pills, & Main Menu */
+.b-btn {
+  background: var(--min-card);
+  color: var(--brown);
+  border: 1px solid var(--min-border-strong);
+  box-shadow: var(--min-shadow-sm);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
 }
 
 .b-btn.active,
-.step-tab.active,
 .ch4-top-pause-btn.is-paused {
-  background: var(--glass-btn-active);
-  color: #fffdf9;
-  border-color: rgba(74, 52, 35, 0.88);
-  box-shadow: var(--glass-active-shadow);
+  background: var(--min-pill-active);
+  color: var(--brown);
+  border-color: rgba(139, 111, 82, 0.36);
+  box-shadow: none;
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .b-btn:hover:not(.active):not(:disabled):not(.prog-btn):not(.asa-btn):not(.ch3-antag-btn):not(.mon-toggle-btn),
+  .b-btn:hover:not(.active):not(:disabled):not(.prog-btn):not(.asa-btn):not(.ch3-antag-btn):not(.mon-toggle-btn):not(.ch1-tab-btn),
   .step-tab:hover:not(.active) {
-    background: var(--glass-btn-hover);
-    border-color: rgba(117, 89, 67, 0.42);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 6px 16px -4px rgba(74, 55, 40, 0.14);
-    transform: translateY(-1px);
+    background: var(--min-pill-hover);
+    border-color: var(--min-border-strong);
+    box-shadow: var(--min-shadow-sm);
+    transform: none;
   }
 }
 
@@ -2866,10 +2910,10 @@ html, body {
   transform: scale(0.985);
 }
 
-/* Preserve instant deselection color revert across all Chapter 1-5 control panels */
-.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn),
-.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn):hover,
-.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn):focus,
+/* Instant deselection color revert across Chapter 1-5 control panels */
+.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn):not(.ch1-tab-btn),
+.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn):not(.ch1-tab-btn):hover,
+.ch1-control .b-btn:not(.active):not(:disabled):not(.exam-loading):not(.exam-done):not(.ch3-antag-btn):not(.ch1-tab-btn):focus,
 .ch4-qa-popover .b-btn:not(.active):not(:disabled),
 .ch4-qa-popover .b-btn:not(.active):not(:disabled):hover,
 .ch4-qa-popover .b-btn:not(.active):not(:disabled):focus,
@@ -2879,92 +2923,98 @@ html, body {
 .b-btn.asa-btn:not(.active):not(:disabled),
 .b-btn.asa-btn:not(.active):not(:disabled):hover,
 .b-btn.asa-btn:not(.active):not(:disabled):focus {
-  background: var(--glass-btn-bg);
+  background: var(--min-card);
   color: var(--brown);
-  border-color: var(--glass-border-strong);
-  box-shadow: var(--glass-btn-shadow);
+  border-color: var(--min-border-strong);
+  box-shadow: var(--min-shadow-sm);
   transform: none;
   outline: none;
 }
 
 .ch1-control .ch3-antag-btn:not(.active):not(:disabled):hover,
 .ch1-control .ch3-antag-btn:not(.active):not(:disabled):focus {
-  border-color: var(--glass-border-strong);
+  border-color: var(--min-border-strong);
   transform: none;
   outline: none;
 }
 
-/* Main Menu Glass Buttons — preserve smooth L->R mask fade-out transition */
+/* Main Menu Minimal Buttons — preserve smooth L->R mask fade-out transition */
 .menu-btn {
-  background: linear-gradient(180deg, rgba(255, 252, 246, 0.80) 0%, rgba(243, 234, 220, 0.68) 100%);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.86), 0 6px 18px -6px rgba(74, 55, 40, 0.12);
-  transition: background 0.18s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease,
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  box-shadow: 0 3px 12px rgba(74, 55, 40, 0.05);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease,
               -webkit-mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
               mask-position 0.42s cubic-bezier(0.4, 0, 0.2, 1),
-              transform 0.14s ease;
+              transform 0.12s ease;
 }
 
-/* Steppers & Status Pills (Capsule Liquid Glass Chips) */
+/* Steppers & Status Pills */
 .ch3-ig-step {
   border-radius: 999px;
-  background: rgba(255, 252, 246, 0.66);
-  border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  box-shadow: none;
 }
 
 .ch3-ig-step.active {
-  background: var(--glass-btn-active);
-  color: #fffdf9;
-  border-color: rgba(74, 52, 35, 0.88);
-  box-shadow: var(--glass-active-shadow);
+  background: var(--min-pill-active);
+  color: var(--brown);
+  border-color: rgba(139, 111, 82, 0.34);
+  box-shadow: none;
+  font-weight: 700;
 }
 
 .ch3-ig-step.done {
-  background: linear-gradient(180deg, rgba(220, 252, 231, 0.88) 0%, rgba(187, 247, 208, 0.78) 100%);
-  color: #166534;
-  border-color: rgba(22, 163, 74, 0.35);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: #E8F5E9;
+  color: #1B5E20;
+  border-color: rgba(27, 94, 32, 0.20);
+  box-shadow: none;
 }
 
 .ch3-ig-pill,
 .ch3-ig-species-badge {
   border-radius: 999px;
-  background: rgba(255, 252, 246, 0.72);
-  border: 1px solid var(--glass-border-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 2px 6px rgba(74, 55, 40, 0.06);
+  background: var(--min-card);
+  border: 1px solid var(--min-border);
+  box-shadow: none;
 }
 
 .ch3-ig-pill.warn {
-  background: rgba(254, 226, 226, 0.86);
-  border-color: rgba(239, 68, 68, 0.55);
-  color: #b91c1c;
+  background: #FEE2E2;
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #B91C1C;
 }
 
 .ch4-badge {
   border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  box-shadow: none;
 }
 
 .prog-track {
-  background: rgba(212, 195, 170, 0.45);
-  box-shadow: inset 0 1px 2px rgba(74, 55, 40, 0.10);
+  background: rgba(139, 111, 82, 0.14);
+  box-shadow: none;
 }
 
 .prog-fill {
-  background: linear-gradient(90deg, #5f432c 0%, #4a3423 100%);
-  box-shadow: 0 0 8px rgba(74, 52, 35, 0.28);
+  background: #7A5D44;
+  box-shadow: none;
 }
 
-/* 3. Dark Smoke Glass Clinical Monitor Areas (100% Clinical Readability & Spotlight Match) */
+.ch1-ctrl-handle-bar {
+  background: rgba(139, 111, 82, 0.28);
+  box-shadow: none;
+}
+
+/* 4. Dark Clinical Monitor Areas (100% Waveform & Spotlight Contrast) */
 .monitor-mock,
 .ch3-ig-etco2-box {
   background: var(--smoke-glass-bg);
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px -8px rgba(15, 20, 28, 0.36);
+  box-shadow: 0 4px 16px rgba(26, 24, 23, 0.14);
 }
 
 .ch4-qa-spotlight {
@@ -2979,19 +3029,7 @@ html, body {
   border-radius: 12px;
 }
 
-.ch1-ctrl-handle-bar {
-  background: rgba(139, 111, 82, 0.38);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
-}
-
-/* 4. Mobile Virtual Keyboard & Repaint Stability (Zero Auto-Zoom, Zero Wobble) */
-.b-input,
-.b-textarea {
-  font-size: 16px;
-  line-height: 1.35;
-  padding: 8px 12px;
-}
-
+/* 5. Mobile Virtual Keyboard & Repaint Stability */
 .ch1-chat-log,
 .chat-bubble {
   backdrop-filter: none !important;
@@ -3005,18 +3043,12 @@ html.b11-kbd-open .ch1-pane {
 }
 
 @media (max-width: 959px) {
-  .top-bar,
-  .ch1-monitor,
-  .ch1-control {
-    background: rgba(251, 247, 240, 0.84);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
   .ch1-monitor,
   .ch1-control {
     transition: none !important;
   }
 }
+
 
 
 
