@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#4A3423" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="마취시뮬" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <title>마취 유지 실전 모니터 (AI) — 테스트</title>
+  <link rel="stylesheet" href="beta11.css?v=20261204c" />
+  <script src="beta11-settings.js?v=20261203l"></script>
+  <script src="beta11-ch1-data.js"></script>
+  <style>
+    /* chapter_prep.html: 조작창 없는 풀-모니터 확장 레이아웃 */
+    .prep-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .prep-monitor-shell {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--min-card, #fff);
+      border-radius: 22px;
+      box-shadow: var(--min-shadow-md, 0 8px 24px rgba(74, 55, 40, 0.08));
+      overflow: hidden;
+    }
+    .prep-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .prep-top-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .prep-seg {
+      display: inline-flex;
+      background: rgba(74, 52, 35, 0.08);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .prep-seg button {
+      border: none;
+      background: transparent;
+      color: var(--brown);
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .prep-seg button.active {
+      background: var(--brown);
+      color: #fff;
+    }
+    .prep-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      border-radius: 14px;
+      background: #141820;
+      color: #e2e8f0;
+      font-size: 12px;
+    }
+    .prep-status-bar.is-caution { background: #2c210d; color: #fde68a; }
+    .prep-status-bar.is-critical { background: #331017; color: #fecdd3; }
+    .prep-status-bar.is-arrest { background: #4c0519; color: #fff1f2; animation: prepPulse 0.9s ease-in-out infinite alternate; }
+    @keyframes prepPulse { from { box-shadow: inset 0 0 0 1px rgba(244,63,94,0.4); } to { box-shadow: inset 0 0 0 2px rgba(251,113,133,0.95); } }
+
+    .prep-alarm-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+    .prep-alarm-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+    .prep-status-bar.is-caution .prep-alarm-dot { background: #fbbf24; }
+    .prep-status-bar.is-critical .prep-alarm-dot,
+    .prep-status-bar.is-arrest .prep-alarm-dot { background: #fb7185; }
+    .prep-alarm-tag {
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(74, 222, 128, 0.18);
+      color: #86efac;
+      flex-shrink: 0;
+    }
+    .prep-status-bar.is-caution .prep-alarm-tag { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .prep-status-bar.is-critical .prep-alarm-tag,
+    .prep-status-bar.is-arrest .prep-alarm-tag { background: rgba(244, 63, 94, 0.28); color: #fda4af; }
+
+    .prep-metrics-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+    }
+    .prep-reserve-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .prep-reserve-track {
+      width: 78px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+    .prep-reserve-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: #4ade80;
+      transition: width 0.3s ease, background 0.3s ease;
+    }
+
+    /* 확장 다크 모니터 */
+    .prep-mon-board {
+      background: #12151c;
+      border-radius: 18px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    .prep-wave-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 900px) {
+      .prep-wave-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .prep-wave-co2-span {
+        grid-column: 1 / -1;
+      }
+    }
+    .prep-wave-card {
+      background: #181c26;
+      border-radius: 14px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 128px;
+      gap: 10px;
+      align-items: stretch;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background 0.16s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+    }
+    @media (min-width: 640px) {
+      .prep-wave-card {
+        grid-template-columns: minmax(0, 1fr) 156px;
+      }
+    }
+    .prep-wave-card:hover {
+      background: #1e2330;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+    }
+    .prep-wave-card:active { transform: scale(0.992); }
+    .prep-wave-card.is-warn { box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.72); }
+    .prep-wave-card.is-crit { box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.85); background: #26141b; }
+
+    .prep-wave-plot {
+      position: relative;
+      min-height: 76px;
+      background: #0d1016;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    @media (min-width: 900px) {
+      .prep-wave-plot { min-height: 92px; }
+    }
+    .prep-wave-cv {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .prep-wave-tag {
+      position: absolute;
+      left: 7px;
+      top: 5px;
+      z-index: 2;
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(226, 232, 240, 0.78);
+      background: rgba(13, 16, 22, 0.68);
+      padding: 1px 6px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .prep-wave-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+    .prep-side-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .prep-side-ref {
+      color: #94a3b8;
+      font-size: 9.5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prep-big-num {
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    @media (min-width: 640px) {
+      .prep-big-num { font-size: 36px; }
+    }
+    .prep-side-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .prep-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1.5px 6px;
+      border-radius: 6px;
+      font-size: 9.5px;
+      font-weight: 800;
+      background: rgba(255,255,255,0.09);
+      color: #e2e8f0;
+      white-space: nowrap;
+    }
+
+    /* 6개 상세 파라미터 카드 그리드 */
+    .prep-param-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 760px) {
+      .prep-param-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .prep-param-card {
+      background: #181c26;
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, box-shadow 0.16s ease;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+      min-height: 92px;
+    }
+    .prep-param-card:hover {
+      background: #1e2330;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16);
+    }
+    .prep-param-card:active { transform: scale(0.988); }
+    .prep-param-card.is-warn { box-shadow: inset 0 0 0 1.5px rgba(251, 191, 36, 0.72); }
+    .prep-param-card.is-crit { box-shadow: inset 0 0 0 1.5px rgba(244, 63, 94, 0.85); background: #26141b; }
+    .prep-param-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .prep-param-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+    .prep-param-meta {
+      font-size: 10.5px;
+      color: #94a3b8;
+      line-height: 1.38;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .prep-tap-hint {
+      font-size: 9.5px;
+      color: rgba(148, 163, 184, 0.78);
+      font-weight: 600;
+    }
+
+    /* 하단 2컬럼 로그 & 상태 요약 */
+    .prep-bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 860px) {
+      .prep-bottom-grid {
+        grid-template-columns: 1.35fr 0.95fr;
+      }
+    }
+    .prep-card-box {
+      background: var(--min-surface, #F7F1E7);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .prep-card-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--brown);
+    }
+    .prep-log-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+    .prep-log-item {
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.75);
+      color: var(--ink);
+    }
+    .prep-log-item.is-event { background: #fef3c7; color: #78350f; font-weight: 600; }
+    .prep-log-item.is-crit { background: #ffe4e6; color: #9f1239; font-weight: 700; }
+    .prep-log-item.is-ok { background: #dcfce7; color: #166534; }
+
+    /* 스포트라이트 조작 팝오버 (Chapter 4 스타일 확장) */
+    .prep-qa-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(15, 18, 25, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .prep-qa-backdrop.hidden { display: none !important; }
+    .prep-qa-spotlight {
+      position: fixed;
+      z-index: 97;
+      border-radius: 14px;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.28), 0 18px 42px rgba(0,0,0,0.55);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .prep-qa-popover {
+      position: fixed;
+      z-index: 98;
+      background: var(--min-card, #fff);
+      border-radius: 20px;
+      padding: 12px 13px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: min(64dvh, 460px);
+      overflow-y: auto;
+    }
+    .prep-qa-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .prep-qa-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--brown);
+    }
+    .prep-qa-tip {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--brown);
+      background: var(--min-surface, #F7F1E7);
+      padding: 8px 10px;
+      border-radius: 12px;
+    }
+    .prep-qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .prep-qa-grid .span-2 { grid-column: 1 / -1; }
+    .prep-qa-slider-box {
+      background: var(--min-surface, #F7F1E7);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 로딩 오버레이 */
+    .prep-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(247, 241, 231, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .prep-loading.hidden { display: none !important; }
+    .prep-loading-card {
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px 24px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(74, 55, 40, 0.16);
+    }
+    .prep-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 3px solid rgba(74, 52, 35, 0.16);
+      border-top-color: var(--brown);
+      animation: prepSpin 0.8s linear infinite;
+    }
+    @keyframes prepSpin { to { transform: rotate(360deg); } }
+
+    .poc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 520px) {
+      .poc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .poc-box {
+      background: var(--min-surface, #F7F1E7);
+      border-radius: 14px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .poc-box.is-abn { background: #ffe4e6; color: #9f1239; }
+  </style>
+</head>
+<body>
+  <div class="app-shell chapter-shell">
+    <header class="top-bar">
+      <div class="top-left" style="gap:6px; flex-wrap:wrap;">
+        <div class="top-title">마취 유지 모니터 (AI 실전)</div>
+        <button type="button" class="b-btn ch4-top-pause-btn" id="prep-pause-btn" aria-label="일시정지" title="일시정지 / 재개">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>
+        </button>
+        <div class="prep-seg" role="group" aria-label="축종 선택">
+          <button type="button" id="prep-sp-dog" class="active">개</button>
+          <button type="button" id="prep-sp-cat">고양이</button>
+        </div>
+        <button type="button" class="b-btn b-btn-sm" id="prep-new-ai-btn">✦ 새 AI 케이스</button>
+      </div>
+      <div class="top-actions" style="gap:5px;">
+        <button type="button" class="b-btn b-btn-sm" id="prep-detail-btn">마취전 검사</button>
+        <button type="button" class="b-btn b-btn-sm" id="prep-poc-btn">POC 혈액검사</button>
+        <button type="button" class="b-btn b-btn-sm" id="prep-finish-btn">유지 종료</button>
+        <button type="button" class="b-btn b-btn-sm" id="prep-home-btn">메인</button>
+      </div>
+    </header>
+
+    <main class="prep-main">
+      <section class="prep-monitor-shell" aria-label="풀스크린 실시간 마취 모니터링창">
+        <!-- 상단 환자 시그널먼트 고정 -->
+        <div class="ch1-sig-pinned">
+          <div class="ch1-sig-head" id="prep-sig-head"><span>AI 환자 생성 대기 중...</span></div>
+          <div class="ch1-cc-line" id="prep-cc-line"></div>
+        </div>
+
+        <div class="prep-scroll">
+          <!-- 실시간 알람 · 생명예비력 · 진행률 바 -->
+          <div class="prep-status-bar" id="prep-alarm-bar">
+            <div class="prep-alarm-left">
+              <span class="prep-alarm-dot"></span>
+              <span class="prep-alarm-tag" id="prep-alarm-tag">NORMAL</span>
+              <span id="prep-alarm-text" style="font-weight:600; line-height:1.35;">안정 상태 — 모든 활력징후가 정상 범위 내에 있습니다. 각 패널을 눌러 직접 조작하세요.</span>
+            </div>
+            <div class="prep-metrics-strip">
+              <div class="prep-reserve-wrap" title="저혈압·저산소·과마취·부정맥 지속 시 감소하며 0%가 되면 심정지가 발생합니다">
+                <span style="opacity:0.8;">생명 예비력</span>
+                <div class="prep-reserve-track"><div class="prep-reserve-fill" id="prep-reserve-fill"></div></div>
+                <strong id="prep-reserve-val" style="font-variant-numeric:tabular-nums;">100%</strong>
+              </div>
+              <div class="ch4-hdr-prog" id="prep-prog-wrap" style="background:rgba(255,255,255,0.09); border-color:rgba(255,255,255,0.12); color:#f8fafc; max-width:210px;">
+                <span class="ch4-hdr-phase" id="prep-phase-lbl" style="color:#fde68a;">피부 절개 · 0%</span>
+                <div class="ch4-hdr-track" style="background:rgba(255,255,255,0.15);"><div class="prog-fill" id="prep-prog-fill" style="width:0%;"></div></div>
+                <span class="ch4-hdr-clock font-maru" id="prep-clock-lbl" style="color:#86efac;">00:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 메인 풀-모니터 보드 (조작창 없음 · 모든 패널 클릭 시 스포트라이트 조작 팝오버) -->
+          <div class="prep-mon-board">
+            <!-- 3채널 확장 실시간 파형 -->
+            <div class="prep-wave-grid">
+              <!-- 1. ECG II -->
+              <div class="prep-wave-card" data-panel="ecg" id="prep-card-ecg">
+                <div class="prep-wave-plot">
+                  <span class="prep-wave-tag" id="prep-tag-ecg">ECG II · 25 mm/s</span>
+                  <canvas id="prep-cv-ecg" class="prep-wave-cv"></canvas>
+                </div>
+                <div class="prep-wave-side">
+                  <div class="prep-side-top">
+                    <span style="color:#4ade80;">ECG II · HR</span>
+                    <span class="prep-side-ref" id="prep-ref-hr">60–120</span>
+                  </div>
+                  <div class="prep-big-num" id="prep-v-hr" style="color:#4ade80;">--</div>
+                  <div class="prep-side-sub">
+                    <span class="prep-badge" id="prep-v-rhythm" style="color:#86efac;">NSR</span>
+                    <span id="prep-v-hrstatus">정상 리듬</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. PLETH / SpO2 -->
+              <div class="prep-wave-card" data-panel="pleth" id="prep-card-pleth">
+                <div class="prep-wave-plot">
+                  <span class="prep-wave-tag" id="prep-tag-pleth">PLETH · 25 mm/s · PI 2.4%</span>
+                  <canvas id="prep-cv-pleth" class="prep-wave-cv"></canvas>
+                </div>
+                <div class="prep-wave-side">
+                  <div class="prep-side-top">
+                    <span style="color:#38bdf8;">PLETH · SpO₂</span>
+                    <span class="prep-side-ref">≥ 95%</span>
+                  </div>
+                  <div class="prep-big-num" id="prep-v-spo2" style="color:#38bdf8;">--%</div>
+                  <div class="prep-side-sub">
+                    <span class="prep-badge" id="prep-v-pi" style="color:#7dd3fc;">PI 2.4%</span>
+                    <span id="prep-v-spo2status">정상 산소화</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. Capnography & Ventilation (전체 폭) -->
+              <div class="prep-wave-card prep-wave-co2-span" data-panel="co2" id="prep-card-co2">
+                <div class="prep-wave-plot">
+                  <span class="prep-wave-tag" id="prep-tag-co2">CO₂ · 4.0 mm/s · FiCO₂ 0 mmHg · Paw 11 / PEEP 0 cmH₂O</span>
+                  <canvas id="prep-cv-co2" class="prep-wave-cv"></canvas>
+                </div>
+                <div class="prep-wave-side">
+                  <div class="prep-side-top">
+                    <span style="color:#facc15;">ETCO₂ · 환기</span>
+                    <span class="prep-side-ref">35–45 mmHg</span>
+                  </div>
+                  <div style="display:flex; align-items:baseline; justify-content:space-between; gap:6px;">
+                    <span class="prep-big-num" id="prep-v-etco2" style="color:#facc15;">--</span>
+                    <span style="font-size:12px; font-weight:800; color:#e2e8f0;">RR <span id="prep-v-rr">--</span></span>
+                  </div>
+                  <div class="prep-side-sub">
+                    <span class="prep-badge" id="prep-v-ventmode" style="color:#fde68a;">자발 호흡</span>
+                    <span id="prep-v-capnonote">정상 사각파</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6개 상세 생체·기기·약물 카드 (클릭 시 동일 스포트라이트 팝오버) -->
+            <div class="prep-param-grid">
+              <!-- 4. 혈압 -->
+              <div class="prep-param-card" data-panel="bp" id="prep-card-bp">
+                <div class="prep-param-hdr">
+                  <span style="color:#fb7185;">혈압 · SBP / DBP (MAP)</span>
+                  <span class="prep-side-ref">MAP ≥ 65</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-bp" style="color:#fda4af;">-- / -- (--)</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-bpstatus">정상 관류압</span>
+                  <span class="prep-tap-hint">탭하여 조절</span>
+                </div>
+              </div>
+
+              <!-- 5. 체온 -->
+              <div class="prep-param-card" data-panel="bt" id="prep-card-bt">
+                <div class="prep-param-hdr">
+                  <span style="color:#c4b5fd;">체온 · BT (°C)</span>
+                  <span class="prep-side-ref">37.5–38.8</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-bt" style="color:#ddd6fe;">--.- °C</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-btstatus">가온 OFF · MAC 보정 0%</span>
+                </div>
+              </div>
+
+              <!-- 6. 기화기 / MAC -->
+              <div class="prep-param-card" data-panel="iso" id="prep-card-iso">
+                <div class="prep-param-hdr">
+                  <span style="color:#f0abfc;">마취기 · ISO % / MAC</span>
+                  <span class="prep-side-ref" id="prep-v-o2flow">O₂ 1.0 L/m</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-iso" style="color:#f5d0fe;">1.5% / 1.15</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-depthstage">적정 수술 심도 · EtIso 1.4%</span>
+                </div>
+              </div>
+
+              <!-- 7. 수액 · 관류 -->
+              <div class="prep-param-card" data-panel="fluid" id="prep-card-fluid">
+                <div class="prep-param-hdr">
+                  <span style="color:#67e8f9;">수액 · 관류 (IV Fluid)</span>
+                  <span class="prep-side-ref" id="prep-v-boluscnt">볼루스 0회</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-fluid" style="color:#a5f3fc;">-- mL/hr</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-fluidmeta">-- mL/kg/hr · 상온 수액</span>
+                </div>
+              </div>
+
+              <!-- 8. 약물 · CRI -->
+              <div class="prep-param-card" data-panel="drug" id="prep-card-drug">
+                <div class="prep-param-hdr">
+                  <span style="color:#fdba74;">약물 · 활성 CRI</span>
+                  <span class="prep-tap-hint">탭하여 투여</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-cri" style="font-size:14.5px; color:#fed7aa;">활성 CRI 없음</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-lastdrug">최근 볼루스: 없음</span>
+                </div>
+              </div>
+
+              <!-- 9. 심도 · 기기 점검 -->
+              <div class="prep-param-card" data-panel="check" id="prep-card-check">
+                <div class="prep-param-hdr">
+                  <span style="color:#86efac;">심도 · 신체 · 기기 점검</span>
+                  <span class="prep-tap-hint">탭하여 점검</span>
+                </div>
+                <div class="prep-param-val" id="prep-v-hw" style="font-size:14.5px; color:#bbf7d0;">회로·센서 정상</div>
+                <div class="prep-param-meta">
+                  <span id="prep-v-exam">심도/신체 평가 미실시</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 하단: 이벤트 로그 + 현재 임상 요약 -->
+          <div class="prep-bottom-grid">
+            <div class="prep-card-box">
+              <div class="prep-card-title">
+                <span>실시간 수술 처치 및 이벤트 로그</span>
+                <span id="prep-log-count" style="font-size:11px; opacity:0.75;">0건</span>
+              </div>
+              <div class="prep-log-list" id="prep-log-list">
+                <div class="mon-empty">AI 케이스 로드 대기 중</div>
+              </div>
+            </div>
+
+            <div class="prep-card-box">
+              <div class="prep-card-title">
+                <span>임상 대응 요약 · 빠른 안내</span>
+                <span id="prep-solved-badge" style="font-size:11px; color:#15803d;">해결 0건</span>
+              </div>
+              <div id="prep-summary-body" style="font-size:11.5px; line-height:1.55; color:var(--ink);">
+                상단 생체 모니터의 각 패널(ECG, SpO₂, CO₂, 혈압, 체온, ISO/MAC, 수액, 약물, 점검)을 터치하면 해당 조작 버튼이 팝업으로 열립니다.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 스포트라이트 조작 팝오버 (조작창 대체) -->
+  <div id="prep-qa-backdrop" class="prep-qa-backdrop hidden" role="dialog" aria-modal="true" aria-label="패널 조작 팝오버">
+    <div id="prep-qa-spotlight" class="prep-qa-spotlight"></div>
+    <div id="prep-qa-popover" class="prep-qa-popover">
+      <div class="prep-qa-hdr">
+        <span class="prep-qa-title" id="prep-qa-title">조작</span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button type="button" class="b-btn ch3-help-q-btn" id="prep-qa-tip-btn" aria-label="임상 참고">?</button>
+          <button type="button" class="b-btn b-btn-sm" id="prep-qa-close" style="padding:3px 9px;">닫기</button>
+        </div>
+      </div>
+      <div class="prep-qa-tip hidden" id="prep-qa-tip"></div>
+      <div id="prep-qa-extra"></div>
+      <div class="prep-qa-grid" id="prep-qa-grid"></div>
+    </div>
+  </div>
+
+  <!-- AI 케이스 생성 로딩 -->
+  <div id="prep-loading" class="prep-loading hidden" role="status" aria-live="polite">
+    <div class="prep-loading-card">
+      <div class="prep-spinner"></div>
+      <h2 class="font-maru" style="font-size:17px; font-weight:800; color:var(--brown); margin-bottom:6px;">AI 케이스 생성 중</h2>
+      <p id="prep-loading-desc" class="muted" style="font-size:12.5px; line-height:1.5;">환자의 병력, 마취 전 검사 결과, 수술 중 돌발 이벤트를 AI로 구성하고 있습니다...</p>
+    </div>
+  </div>
+
+  <!-- 마취 전 검사 전체 결과 팝업 -->
+  <div id="prep-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="backdrop-filter:blur(6px); z-index:115;">
+    <div class="modal-card" style="max-width:480px; max-height:85dvh; display:flex; flex-direction:column;">
+      <h2 class="font-maru" style="font-size:18px; font-weight:700; color:var(--brown); margin-bottom:10px;">마취 전 검사 및 특이사항</h2>
+      <div class="step-tabs" role="tablist" style="margin-bottom:10px; flex-shrink:0;">
+        <button type="button" class="step-tab active" data-dt-tab="hx">특이사항</button>
+        <button type="button" class="step-tab" data-dt-tab="pe">신체검사</button>
+        <button type="button" class="step-tab" data-dt-tab="lab">혈액검사</button>
+        <button type="button" class="step-tab" data-dt-tab="img">영상검사</button>
+      </div>
+      <div style="flex:1 1 auto; overflow-y:auto; min-height:200px;">
+        <div id="prep-dt-hx" data-dt-pane="hx"></div>
+        <div id="prep-dt-pe" data-dt-pane="pe" class="pane-hidden"></div>
+        <div id="prep-dt-lab" data-dt-pane="lab" class="pane-hidden"></div>
+        <div id="prep-dt-img" data-dt-pane="img" class="pane-hidden"></div>
+      </div>
+      <div class="modal-close-wrap" style="margin-top:12px;">
+        <button id="prep-detail-close" type="button" class="b-btn modal-close-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수술 중 POC 혈액검사 팝업 -->
+  <div id="prep-poc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="backdrop-filter:blur(6px); z-index:115;">
+    <div class="modal-card" style="max-width:460px;">
+      <h2 class="font-maru" style="font-size:18px; font-weight:700; color:var(--brown); margin-bottom:6px;">수술 중 현장 혈액검사 (POC Lab)</h2>
+      <p class="muted" style="font-size:11.5px; margin-bottom:10px;">현재 시점의 혈액가스 · 전해질 · 관류 지표 스냅샷입니다.</p>
+      <div class="poc-grid" id="prep-poc-grid"></div>
+      <div class="modal-close-wrap" style="margin-top:14px;">
+        <button id="prep-poc-close" type="button" class="b-btn modal-close-btn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 평가 / 해설 / AI 분석 / SOAP 팝업 -->
+  <div id="prep-review-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" style="backdrop-filter:blur(6px); z-index:118;">
+    <div class="modal-card" style="max-width:460px; max-height:85dvh; display:flex; flex-direction:column;">
+      <h2 class="font-maru" style="font-size:19px; font-weight:700; color:var(--brown); margin-bottom:10px;">마취 유지 결과 및 분석</h2>
+      <div class="step-tabs" role="tablist" style="margin-bottom:10px; flex-shrink:0;">
+        <button type="button" class="step-tab active" data-rv-tab="wrong">평가 · 오답노트</button>
+        <button type="button" class="step-tab" data-rv-tab="ai">AI 로그 분석</button>
+        <button type="button" class="step-tab" data-rv-tab="soap">SOAP 기록</button>
+      </div>
+      <div style="flex:1 1 auto; overflow-y:auto; min-height:200px;">
+        <div id="prep-rv-wrong" data-rv-pane="wrong"></div>
+        <div id="prep-rv-ai" data-rv-pane="ai" class="pane-hidden"></div>
+        <div id="prep-rv-soap" data-rv-pane="soap" class="pane-hidden"></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button id="prep-rv-new" type="button" class="b-btn" style="flex:1; height:40px; border-radius:14px;">✦ 새 AI 케이스</button>
+        <button id="prep-rv-close" type="button" class="b-btn" style="flex:1; height:40px; border-radius:14px;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const Data = window.Beta11Ch1Data;
+      const Settings = window.Beta11Settings;
+      if (!Data || !Settings) return;
+
+      const $ = (id) => document.getElementById(id);
+      const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const fmtClock = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+      const sigHeadEl = $('prep-sig-head');
+      const ccLineEl = $('prep-cc-line');
+      const alarmBarEl = $('prep-alarm-bar');
+      const alarmTagEl = $('prep-alarm-tag');
+      const alarmTextEl = $('prep-alarm-text');
+      const reserveFillEl = $('prep-reserve-fill');
+      const reserveValEl = $('prep-reserve-val');
+      const phaseLblEl = $('prep-phase-lbl');
+      const progFillEl = $('prep-prog-fill');
+      const clockLblEl = $('prep-clock-lbl');
+      const logListEl = $('prep-log-list');
+      const logCountEl = $('prep-log-count');
+      const solvedBadgeEl = $('prep-solved-badge');
+      const summaryBodyEl = $('prep-summary-body');
+      const loadingEl = $('prep-loading');
+      const loadingDescEl = $('prep-loading-desc');
+
+      const qaBackdropEl = $('prep-qa-backdrop');
+      const qaSpotlightEl = $('prep-qa-spotlight');
+      const qaPopoverEl = $('prep-qa-popover');
+      const qaTitleEl = $('prep-qa-title');
+      const qaTipBtn = $('prep-qa-tip-btn');
+      const qaTipEl = $('prep-qa-tip');
+      const qaExtraEl = $('prep-qa-extra');
+      const qaGridEl = $('prep-qa-grid');
+
+      const detailModalEl = $('prep-detail-modal');
+      const pocModalEl = $('prep-poc-modal');
+      const reviewModalEl = $('prep-review-modal');
+      const pauseBtn = $('prep-pause-btn');
+
+      const SURGERY_SEC = 120;
+      let species = 'dog';
+      let recentNames = [];
+      let currentCase = null;
+      let sim = null;
+      let paused = false;
+      let evaluated = false;
+      let tickTimer = null;
+      let rafId = null;
+      let qaState = null;
+      let lastReport = null;
+      let aiDebriefText = null;
+      let soapText = null;
+
+      // 3채널 파형 버퍼
+      const WF = {
+        ecg: new Float32Array(220),
+        pleth: new Float32Array(220),
+        co2: new Float32Array(320),
+        t: 0,
+        lastMs: 0,
+        co2Acc: 0
+      };
+
+      function stopAll() {
+        if (tickTimer) { clearInterval(tickTimer); tickTimer = null; }
+        if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+      }
+      window.__b11Cleanup = stopAll;
+
+      function addLog(text, kind = 'normal') {
+        if (!sim) return;
+        const ts = fmtClock(sim.sec);
+        sim.logs.unshift({ ts, text, kind });
+        if (sim.logs.length > 60) sim.logs.pop();
+        logCountEl.textContent = `${sim.logs.length}건`;
+        logListEl.innerHTML = sim.logs.map((l) => {
+          const cls = l.kind === 'event' ? ' is-event' : l.kind === 'crit' ? ' is-crit' : l.kind === 'ok' ? ' is-ok' : '';
+          return `<div class="prep-log-item${cls}"><strong>[${l.ts}]</strong> ${esc(l.text)}</div>`;
+        }).join('');
+      }
+
+      // 종별 정상 범위
+      function normRange(sp) {
+        return sp === 'cat'
+          ? { hrLo: 110, hrHi: 185, rrLo: 8, rrHi: 22, mapLo: 65, btLo: 37.2, macBase: 1.63 }
+          : { hrLo: 60, hrHi: 130, rrLo: 8, rrHi: 20, mapLo: 65, btLo: 37.2, macBase: 1.28 };
+      }
+
+      // AI 환자 케이스에 맞춘 동적 수술 중 돌발 이벤트 시퀀스 생성
+      function buildDynamicEvents(c) {
+        const pool = [
+          {
+            id: 'hypotension',
+            title: '수술 중 저혈압 발생',
+            msg: '복강 조작 및 흡입마취 혈관확장으로 혈압이 급격히 하락했습니다 (MAP↓).',
+            apply: (s) => { s.evHypo = 24; s.map = Math.max(46, s.map - 24); },
+            checkSolved: (s) => s.map >= 68
+          },
+          {
+            id: 'pain_tachy',
+            title: '강한 통증 자극 (빈맥 · 혈압 상승)',
+            msg: '인대·골막 견인 중 통증성 빈맥과 얕은 마취 반응이 나타났습니다.',
+            apply: (s) => { s.evPain = 26; s.hr = Math.min(225, s.hr + 46); s.map = Math.min(132, s.map + 18); },
+            checkSolved: (s) => s.fentCri || s.fentBolusTimer > 0 || s.iso >= 2.0
+          },
+          {
+            id: 'hypercapnia',
+            title: '저환기 · 고탄산혈증 (ETCO₂↑)',
+            msg: '자발 호흡이 억제되며 ETCO₂가 60 mmHg 이상으로 상승하고 SpO₂가 저하됩니다.',
+            apply: (s) => { s.evApnea = 26; if (s.ventMode === 'spont') { s.rr = 4; s.etco2 = Math.max(s.etco2, 62); } },
+            checkSolved: (s) => s.ventMode === 'pcv' || s.etco2 <= 46
+          },
+          {
+            id: 'bradycardia',
+            title: '미주신경 반사성 서맥',
+            msg: '내장 견인에 의한 미주신경 반사로 심박수가 급감하고 혈압이 떨어집니다.',
+            apply: (s) => { s.evBrady = 24; s.hr = Math.max(36, s.hr - 42); s.map = Math.max(48, s.map - 16); },
+            checkSolved: (s) => s.hr >= (s.species === 'cat' ? 105 : 62)
+          },
+          {
+            id: 'vpc',
+            title: '심실조기수축 (VPC) 발생',
+            msg: 'ECG에 다발성 심실조기수축(VPC)이 출현하며 관류가 불안정해집니다.',
+            apply: (s) => { s.evVpc = 26; s.rhythm = 'VPC'; s.map = Math.max(52, s.map - 12); },
+            checkSolved: (s) => s.lidoTimer > 0 || s.lidoCri
+          },
+          {
+            id: 'sodalime',
+            title: '소다라임 고갈 / 호기밸브 이상',
+            msg: '캡노그래피 기저선이 상승하며 FiCO₂ ≥ 6 mmHg 재호흡 패턴이 관찰됩니다.',
+            apply: (s) => { s.hwSodaFault = true; s.fico2 = 7; s.etco2 = Math.min(72, s.etco2 + 12); },
+            checkSolved: (s) => !s.hwSodaFault
+          },
+          {
+            id: 'sensor_art',
+            title: 'SpO₂ 센서 이탈 아티팩트',
+            msg: '말초 프로브 접촉 불량으로 Pleth 파형이 깨지고 SpO₂가 급락 표시됩니다.',
+            apply: (s) => { s.hwSensorFault = true; },
+            checkSolved: (s) => !s.hwSensorFault
+          },
+          {
+            id: 'ett_kink',
+            title: '기관튜브 꺾임 (기도 폐색)',
+            msg: '캡노그래피가 상어지느러미 형태로 변하며 Paw 상승·ETCO₂ 상승·SpO₂ 저하가 발생합니다.',
+            apply: (s) => { s.hwEttFault = true; s.paw = 24; },
+            checkSolved: (s) => !s.hwEttFault
+          }
+        ];
+
+        // ASA 및 질환 특성에 따라 우선순위 섞기
+        const shuffled = pool.slice().sort(() => Math.random() - 0.5);
+        const picked = [];
+        if (c.trueAsa >= 3) {
+          const hypo = pool.find((e) => e.id === 'hypotension');
+          picked.push(hypo);
+        }
+        for (const ev of shuffled) {
+          if (picked.length >= 4) break;
+          if (!picked.some((p) => p.id === ev.id)) picked.push(ev);
+        }
+        const times = [14, 40, 68, 94];
+        return picked.map((ev, idx) => ({ ...ev, triggerSec: times[idx], triggered: false, solved: false }));
+      }
+
+      function computeEffectiveMac(s) {
+        const ref = normRange(s.species);
+        const tempFactor = Math.max(0.55, 1 - Math.max(0, 38.0 - s.bt) * 0.055);
+        const fentReduction = (s.fentCri ? 0.30 : 0) + (s.fentBolusTimer > 0 ? 0.15 : 0);
+        const lidoReduction = s.lidoCri ? 0.12 : 0;
+        const adjMac = ref.macBase * tempFactor * Math.max(0.5, 1 - fentReduction - lidoReduction);
+        return s.etIso / adjMac;
+      }
+
+      function stepSim() {
+        if (!sim || paused || evaluated) return;
+        sim.sec += 1;
+        sim.progress = cl((sim.sec / SURGERY_SEC) * 100, 0, 100);
+
+        // 예약 이벤트 트리거
+        sim.events.forEach((ev) => {
+          if (!ev.triggered && sim.sec >= ev.triggerSec) {
+            ev.triggered = true;
+            ev.apply(sim);
+            addLog(`⚠ 돌발 이벤트: ${ev.title} — ${ev.msg}`, 'event');
+            Settings.playTone(740, 0.08, 0.04);
+          }
+          if (ev.triggered && !ev.solved && ev.checkSolved(sim)) {
+            ev.solved = true;
+            sim.solvedCount += 1;
+            addLog(`✓ 대응 완료: ${ev.title} 안정화`, 'ok');
+            Settings.playTone(620, 0.05, 0.03);
+          }
+        });
+
+        // 타이머 감소
+        if (sim.evHypo > 0) sim.evHypo -= 1;
+        if (sim.evPain > 0) sim.evPain -= 1;
+        if (sim.evApnea > 0) sim.evApnea -= 1;
+        if (sim.evBrady > 0) sim.evBrady -= 1;
+        if (sim.evVpc > 0) sim.evVpc -= 1;
+        if (sim.atropineTimer > 0) sim.atropineTimer -= 1;
+        if (sim.ephedrineTimer > 0) sim.ephedrineTimer -= 1;
+        if (sim.lidoTimer > 0) sim.lidoTimer -= 1;
+        if (sim.fentBolusTimer > 0) sim.fentBolusTimer -= 1;
+
+        if (sim.arrested) {
+          sim.hr = 0; sim.map = 0; sim.sbp = 0; sim.dbp = 0; sim.spo2 = 62; sim.etco2 = 8;
+          renderAll();
+          return;
+        }
+
+        const ref = normRange(sim.species);
+
+        // EtIso가 설정 Iso를 추적
+        sim.etIso += (sim.iso - sim.etIso) * (sim.o2Flow >= 3 ? 0.28 : 0.16);
+        const effMac = computeEffectiveMac(sim);
+
+        // 체온 변화 (능동 가온/가온 수액 없으면 서서히 하강)
+        const btDelta = (sim.warm ? 0.032 : -0.022) + (sim.warmFluid ? 0.01 : 0);
+        sim.bt = cl(sim.bt + btDelta, 33.8, 39.2);
+
+        // 환기 & ETCO2
+        let targetRr = sim.ventMode === 'pcv' ? sim.pcvRr : cl(14 - (effMac - 1.0) * 5 - (sim.evApnea > 0 ? 8 : 0) + (sim.evPain > 0 ? 7 : 0), 3, 28);
+        if (sim.fentCri && sim.ventMode === 'spont') targetRr = Math.max(4, targetRr - 3);
+        sim.rr += (targetRr - sim.rr) * 0.35;
+
+        const minVent = sim.ventMode === 'pcv' ? (sim.pcvRr * (sim.pcvPaw / 11)) : (sim.rr * 0.9);
+        let targetEtco2 = cl(40 * (12 / Math.max(3.5, minVent)), 24, 78);
+        if (sim.hwSodaFault) targetEtco2 += 12;
+        if (sim.hwEttFault) targetEtco2 += 14;
+        sim.etco2 += (targetEtco2 - sim.etco2) * 0.24;
+        sim.fico2 = sim.hwSodaFault ? 7 : 0;
+        sim.paw = sim.hwEttFault ? 24 : (sim.ventMode === 'pcv' ? sim.pcvPaw : 6);
+        sim.vt = sim.hwEttFault ? 4.2 : cl((sim.ventMode === 'pcv' ? sim.pcvPaw * 0.92 : 9.5 - Math.max(0, effMac - 1.3) * 2.5), 3.5, 16.0);
+
+        // SpO2
+        let targetSpo2 = 99;
+        if (sim.rr < 6 && sim.ventMode === 'spont') targetSpo2 -= (6 - sim.rr) * 2.6;
+        if (sim.hwEttFault) targetSpo2 -= 11;
+        if (sim.map < 55) targetSpo2 -= 4;
+        if (sim.peep >= 4) targetSpo2 += 1.5;
+        targetSpo2 = cl(targetSpo2, 72, 100);
+        sim.spo2 += (targetSpo2 - sim.spo2) * 0.25;
+
+        // HR
+        const baseHr = sim.species === 'cat' ? 142 : 96;
+        let targetHr = baseHr;
+        if (sim.evPain > 0 && !sim.fentCri && sim.fentBolusTimer <= 0) targetHr += 48;
+        if (sim.evBrady > 0 && sim.atropineTimer <= 0) targetHr -= 46;
+        if (effMac > 1.55) targetHr -= (effMac - 1.55) * 28;
+        if (effMac < 0.85) targetHr += (0.85 - effMac) * 40;
+        if (sim.atropineTimer > 0) targetHr += 32;
+        if (sim.dobutCri) targetHr += 14;
+        if (sim.fentCri) targetHr -= 12;
+        if (sim.bt < 36.2) targetHr -= (36.2 - sim.bt) * 9;
+        targetHr = cl(targetHr, 32, 235);
+        sim.hr += (targetHr - sim.hr) * 0.28;
+
+        // 리듬 판정
+        if (sim.evVpc > 0 && sim.lidoTimer <= 0 && !sim.lidoCri) sim.rhythm = 'VPC';
+        else if (sim.hr < ref.hrLo) sim.rhythm = 'Sinus Brady';
+        else if (sim.hr > ref.hrHi) sim.rhythm = 'Sinus Tachy';
+        else sim.rhythm = 'NSR';
+
+        // 혈압 (MAP / SBP / DBP)
+        let targetMap = 82;
+        targetMap -= Math.max(0, effMac - 1.15) * 26;
+        if (sim.evHypo > 0) targetMap -= 24;
+        if (sim.evBrady > 0 && sim.hr < 55) targetMap -= 16;
+        if (sim.evPain > 0 && !sim.fentCri) targetMap += 14;
+        if (sim.rhythm === 'VPC') targetMap -= 10;
+        const fluidKg = sim.fluidRate / Math.max(1, currentCase.weight);
+        targetMap += cl((fluidKg - (sim.species === 'cat' ? 3 : 5)) * 1.1, -6, 10);
+        targetMap += Math.min(18, sim.bolusBoost);
+        sim.bolusBoost = Math.max(0, sim.bolusBoost - 0.18);
+        if (sim.ephedrineTimer > 0) targetMap += 16;
+        if (sim.norepiCri) targetMap += 22;
+        if (sim.dobutCri) targetMap += 14;
+        if (sim.peep >= 6) targetMap -= 4;
+        targetMap = cl(targetMap, 34, 145);
+        sim.map += (targetMap - sim.map) * 0.25;
+        sim.sbp = Math.round(sim.map * 1.34);
+        sim.dbp = Math.round(sim.map * 0.80);
+
+        // 관류지수 (PI)
+        sim.pi = cl((sim.map - 38) / 22, 0.3, 4.5);
+
+        // 생명 예비력 & 안정률 계산
+        const isStable = (
+          sim.map >= 65 && sim.spo2 >= 94 && sim.etco2 >= 30 && sim.etco2 <= 50 &&
+          sim.hr >= ref.hrLo && sim.hr <= ref.hrHi && sim.bt >= 36.5 && sim.rhythm === 'NSR'
+        );
+        if (isStable) {
+          sim.stableSec += 1;
+          sim.reserve = cl(sim.reserve + 0.65, 0, 100);
+        } else {
+          let drain = 0;
+          if (sim.map < 55) drain += 2.2;
+          else if (sim.map < 65) drain += 0.6;
+          if (!sim.hwSensorFault && sim.spo2 < 88) drain += 2.8;
+          else if (!sim.hwSensorFault && sim.spo2 < 93) drain += 0.8;
+          if (sim.etco2 > 65) drain += 1.4;
+          if (sim.rhythm === 'VPC') drain += 1.2;
+          if (effMac > 2.0) drain += 1.5;
+          sim.reserve = cl(sim.reserve - drain, 0, 100);
+        }
+
+        if (sim.reserve <= 0 && !sim.arrested) {
+          sim.arrested = true;
+          sim.rhythm = 'Asystole';
+          addLog('🚨 심정지 (CARDIAC ARREST) 발생! ECG 패널을 눌러 CPR·Epinephrine을 시행하거나 종료하세요.', 'crit');
+          Settings.playTone(210, 0.4, 0.08);
+        }
+
+        // 수술 100% 도달
+        if (sim.sec >= SURGERY_SEC && !evaluated) {
+          addLog('수술이 100% 완료되었습니다. 상단 [유지 종료]를 눌러 최종 평가와 AI 분석을 확인하세요.', 'ok');
+          Settings.playTone(660, 0.09, 0.04);
+          paused = true;
+          updatePauseIcon();
+        }
+
+        renderAll();
+      }
+
+      // 3채널 파형 렌더링
+      function genEcgSample(phase, rhythm, arrested) {
+        if (arrested) return (Math.random() - 0.5) * 0.04;
+        if (rhythm === 'VPC' && Math.floor(WF.t * 1.4) % 3 === 0) {
+          if (phase > 0.25 && phase < 0.52) return Math.sin(((phase - 0.25) / 0.27) * Math.PI * 2) * 0.85;
+          return 0;
+        }
+        if (phase > 0.10 && phase < 0.18) return Math.sin(((phase - 0.10) / 0.08) * Math.PI) * 0.16;
+        if (phase >= 0.22 && phase < 0.25) return -0.18;
+        if (phase >= 0.25 && phase < 0.30) return Math.sin(((phase - 0.25) / 0.05) * Math.PI) * 0.95;
+        if (phase >= 0.30 && phase < 0.34) return -0.26;
+        if (phase > 0.46 && phase < 0.62) return Math.sin(((phase - 0.46) / 0.16) * Math.PI) * 0.26;
+        return 0;
+      }
+
+      function genPlethSample(phase, s) {
+        if (s.arrested) return 0;
+        if (s.hwSensorFault) return (Math.random() - 0.5) * 0.6;
+        const amp = cl(s.pi / 2.6, 0.22, 1.0);
+        const main = Math.exp(-Math.pow((phase - 0.28) / 0.11, 2));
+        const dicrotic = 0.36 * Math.exp(-Math.pow((phase - 0.54) / 0.12, 2));
+        return (main + dicrotic) * amp;
+      }
+
+      function genCo2Sample(phase, s) {
+        if (s.arrested) return 0.05;
+        const base = s.hwSodaFault ? 0.16 : 0.02;
+        const peak = cl(s.etco2 / 65, 0.25, 0.96);
+        if (phase < 0.12) return base;
+        if (phase < 0.22) {
+          const u = (phase - 0.12) / 0.10;
+          return base + (peak - base) * (s.hwEttFault ? Math.pow(u, 1.9) : Math.pow(u, 0.55));
+        }
+        if (phase < 0.62) {
+          const u = (phase - 0.22) / 0.40;
+          return s.hwEttFault ? (base + (peak - base) * (0.45 + 0.55 * u)) : (peak * (0.94 + 0.06 * u));
+        }
+        if (phase < 0.70) return base + (peak - base) * (1 - (phase - 0.62) / 0.08);
+        return base;
+      }
+
+      function drawWave(cv, buf, color, fillUnder = false) {
+        if (!cv) return;
+        const rect = cv.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        const ctx = cv.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        // 미세 그리드
+        ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += Math.round(24 * dpr)) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += Math.round(20 * dpr)) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        ctx.beginPath();
+        for (let i = 0; i < buf.length; i++) {
+          const x = (i / (buf.length - 1)) * w;
+          const y = h * (0.84 - buf[i] * 0.68);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2 * dpr;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        if (fillUnder) {
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fillStyle = color.replace('1)', '0.16)');
+          ctx.fill();
+        }
+      }
+
+      function prefillWaves() {
+        if (!sim) return;
+        for (let i = 0; i < WF.co2.length; i++) {
+          const p = (i * 0.045 * (sim.rr / 12)) % 1;
+          WF.co2[i] = genCo2Sample(p, sim);
+        }
+        for (let i = 0; i < WF.ecg.length; i++) {
+          const p = (i * 0.03 * (sim.hr / 90)) % 1;
+          WF.ecg[i] = (genEcgSample(p, sim.rhythm, sim.arrested) + 0.32) * 0.72;
+          WF.pleth[i] = genPlethSample(p, sim);
+        }
+      }
+
+      function animLoop(now) {
+        rafId = requestAnimationFrame(animLoop);
+        if (!sim) return;
+        if (!WF.lastMs) WF.lastMs = now;
+        const dt = Math.min(0.05, (now - WF.lastMs) / 1000);
+        WF.lastMs = now;
+        if (!paused) {
+          WF.t += dt;
+          const hrHz = Math.max(0.4, sim.hr / 60);
+          const ecgPhase = (WF.t * hrHz) % 1;
+          const ecgVal = (genEcgSample(ecgPhase, sim.rhythm, sim.arrested) + 0.32) * 0.72;
+          const plethVal = genPlethSample(ecgPhase, sim);
+
+          WF.ecg.copyWithin(0, 1);
+          WF.ecg[WF.ecg.length - 1] = ecgVal;
+          WF.pleth.copyWithin(0, 1);
+          WF.pleth[WF.pleth.length - 1] = plethVal;
+
+          WF.co2Acc += dt;
+          if (WF.co2Acc >= 0.065) {
+            WF.co2Acc = 0;
+            const rrHz = Math.max(0.06, sim.rr / 60);
+            const co2Phase = (WF.t * rrHz) % 1;
+            WF.co2.copyWithin(0, 1);
+            WF.co2[WF.co2.length - 1] = genCo2Sample(co2Phase, sim);
+          }
+        }
+        drawWave($('prep-cv-ecg'), WF.ecg, '#4ade80', false);
+        drawWave($('prep-cv-pleth'), WF.pleth, '#38bdf8', false);
+        drawWave($('prep-cv-co2'), WF.co2, 'rgba(250,204,21,1)', true);
+
+        // 스포트라이트 팝오버가 열려있으면 캔버스 실시간 미러링
+        if (qaState && qaState.sourceEl) {
+          const srcCv = qaState.sourceEl.querySelector('canvas');
+          const dstCv = qaSpotlightEl.querySelector('canvas');
+          if (srcCv && dstCv && srcCv.width > 0 && srcCv.height > 0) {
+            if (dstCv.width !== srcCv.width || dstCv.height !== srcCv.height) {
+              dstCv.width = srcCv.width; dstCv.height = srcCv.height;
+            }
+            dstCv.getContext('2d').drawImage(srcCv, 0, 0);
+          }
+        }
+      }
+
+      function setCardAlert(id, level) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.toggle('is-warn', level === 'warn');
+        el.classList.toggle('is-crit', level === 'crit');
+      }
+
+      function renderAll() {
+        if (!sim || !currentCase) return;
+        const ref = normRange(sim.species);
+        const effMac = computeEffectiveMac(sim);
+
+        // 진행률 & 생명예비력
+        const phase = sim.progress < 25 ? '피부 절개' : sim.progress < 70 ? '본 처치 진행' : sim.progress < 98 ? '지혈 · 봉합' : '수술 종료';
+        phaseLblEl.textContent = `${phase} · ${Math.round(sim.progress)}%`;
+        progFillEl.style.width = `${sim.progress.toFixed(1)}%`;
+        clockLblEl.textContent = fmtClock(sim.sec);
+        const resPct = Math.round(sim.reserve);
+        reserveValEl.textContent = `${resPct}%`;
+        reserveFillEl.style.width = `${resPct}%`;
+        reserveFillEl.style.background = resPct >= 70 ? '#4ade80' : resPct >= 40 ? '#fbbf24' : '#fb7185';
+        solvedBadgeEl.textContent = `해결 ${sim.solvedCount}/${sim.events.length}건`;
+
+        // 1. ECG
+        $('prep-ref-hr').textContent = `${ref.hrLo}–${ref.hrHi}`;
+        $('prep-v-hr').textContent = sim.arrested ? '0' : Math.round(sim.hr);
+        $('prep-v-rhythm').textContent = sim.rhythm;
+        $('prep-v-hrstatus').textContent = sim.arrested ? '심정지!' : sim.rhythm === 'VPC' ? '심실부정맥' : sim.hr < ref.hrLo ? '서맥' : sim.hr > ref.hrHi ? '빈맥' : '정상 리듬';
+        setCardAlert('prep-card-ecg', sim.arrested || sim.rhythm === 'VPC' || sim.hr < 50 ? 'crit' : (sim.hr < ref.hrLo || sim.hr > ref.hrHi) ? 'warn' : 'ok');
+
+        // 2. SpO2
+        const dispSpo2 = sim.hwSensorFault ? Math.round(78 + Math.sin(WF.t * 4) * 5) : Math.round(sim.spo2);
+        $('prep-v-spo2').textContent = `${dispSpo2}%`;
+        $('prep-v-pi').textContent = `PI ${sim.pi.toFixed(1)}%`;
+        $('prep-tag-pleth').textContent = `PLETH · 25 mm/s · PI ${sim.pi.toFixed(1)}%`;
+        $('prep-v-spo2status').textContent = sim.hwSensorFault ? '센서 이탈 의심' : dispSpo2 < 90 ? '심한 저산소' : dispSpo2 < 95 ? '저산소 주의' : '정상 산소화';
+        setCardAlert('prep-card-pleth', dispSpo2 < 90 ? 'crit' : (dispSpo2 < 95 || sim.hwSensorFault) ? 'warn' : 'ok');
+
+        // 3. CO2 / Vent
+        $('prep-v-etco2').textContent = Math.round(sim.etco2);
+        $('prep-v-rr').textContent = Math.round(sim.rr);
+        $('prep-v-ventmode').textContent = sim.ventMode === 'pcv' ? `PCV ${sim.pcvRr}회` : '자발 호흡';
+        $('prep-v-capnonote').textContent = sim.hwEttFault ? '상어지느러미 (폐색)' : sim.hwSodaFault ? '재호흡 (FiCO₂↑)' : sim.etco2 > 50 ? '고탄산혈증' : sim.etco2 < 32 ? '과환기' : '정상 사각파';
+        $('prep-tag-co2').textContent = `CO₂ · 4.0 mm/s · FiCO₂ ${sim.fico2} mmHg · Vt ${sim.vt.toFixed(1)} mL/kg · Paw ${sim.paw} / PEEP ${sim.peep}`;
+        setCardAlert('prep-card-co2', sim.etco2 >= 60 || sim.hwEttFault ? 'crit' : (sim.etco2 > 48 || sim.etco2 < 32 || sim.hwSodaFault) ? 'warn' : 'ok');
+
+        // 4. BP
+        $('prep-v-bp').textContent = `${sim.sbp} / ${sim.dbp} (${Math.round(sim.map)})`;
+        $('prep-v-bpstatus').textContent = sim.arrested ? '무맥박' : sim.map < 55 ? '심한 저혈압!' : sim.map < 65 ? '저혈압 주의' : sim.map > 120 ? '고혈압 (통증/얕음)' : '정상 관류압';
+        setCardAlert('prep-card-bp', sim.map < 55 ? 'crit' : (sim.map < 65 || sim.map > 120) ? 'warn' : 'ok');
+
+        // 5. BT
+        const macTempPct = Math.round(Math.max(0, 38.0 - sim.bt) * 5.5);
+        $('prep-v-bt').textContent = `${sim.bt.toFixed(1)} °C`;
+        $('prep-v-btstatus').textContent = `${sim.warm ? '가온 ON' : '가온 OFF'} · MAC 보정 -${macTempPct}%`;
+        setCardAlert('prep-card-bt', sim.bt < 35.5 ? 'crit' : sim.bt < 36.8 ? 'warn' : 'ok');
+
+        // 6. ISO / MAC
+        const depthTxt = effMac < 0.85 ? '얕은 마취' : effMac > 1.65 ? '과마취 위험' : '적정 수술 심도';
+        $('prep-v-iso').textContent = `${sim.iso.toFixed(1)}% / ${effMac.toFixed(2)} MAC`;
+        $('prep-v-o2flow').textContent = `O₂ ${sim.o2Flow.toFixed(1)} L/m`;
+        $('prep-v-depthstage').textContent = `${depthTxt} · EtIso ${sim.etIso.toFixed(2)}%${sim.fentCri ? ' · Fent MAC↓' : ''}`;
+        setCardAlert('prep-card-iso', effMac > 1.85 ? 'crit' : (effMac < 0.85 || effMac > 1.6) ? 'warn' : 'ok');
+
+        // 7. Fluid
+        const rateKg = sim.fluidRate / Math.max(1, currentCase.weight);
+        $('prep-v-fluid').textContent = `${sim.fluidRate} mL/hr`;
+        $('prep-v-boluscnt').textContent = `볼루스 ${sim.bolusCount}회`;
+        $('prep-v-fluidmeta').textContent = `${rateKg.toFixed(1)} mL/kg/hr · ${sim.warmFluid ? '가온 수액' : '상온 수액'}`;
+
+        // 8. Drugs / CRI
+        const activeCris = [];
+        if (sim.fentCri) activeCris.push('Fentanyl');
+        if (sim.norepiCri) activeCris.push('Norepi');
+        if (sim.dobutCri) activeCris.push('Dobutamine');
+        if (sim.lidoCri) activeCris.push('Lidocaine');
+        $('prep-v-cri').textContent = activeCris.length ? activeCris.join(' · ') + ' CRI' : '활성 CRI 없음';
+        $('prep-v-lastdrug').textContent = `최근 볼루스: ${sim.lastDrug || '없음'}`;
+
+        // 9. Check / HW
+        const hwIssues = [];
+        if (sim.hwSensorFault) hwIssues.push('센서 이상');
+        if (sim.hwSodaFault) hwIssues.push('소다라임 고갈');
+        if (sim.hwEttFault) hwIssues.push('기관튜브 폐색');
+        $('prep-v-hw').textContent = hwIssues.length ? hwIssues.join(' · ') : '회로·센서 정상';
+        $('prep-v-exam').textContent = sim.lastExam || '심도/신체 평가 미실시';
+        setCardAlert('prep-card-check', hwIssues.length ? 'warn' : 'ok');
+
+        // 상단 알람 배너 갱신
+        const alerts = [];
+        let sev = 'normal';
+        if (sim.arrested) { sev = 'arrest'; alerts.push('심정지 발생 — ECG 패널에서 CPR 및 Epinephrine을 즉시 시행하세요!'); }
+        else {
+          if (sim.map < 55) { sev = 'critical'; alerts.push(`심한 저혈압 (MAP ${Math.round(sim.map)})`); }
+          else if (sim.map < 65) { sev = sev === 'normal' ? 'caution' : sev; alerts.push(`저혈압 (MAP ${Math.round(sim.map)})`); }
+          if (sim.rhythm === 'VPC') { sev = 'critical'; alerts.push('심실조기수축 (VPC)'); }
+          if (sim.hwEttFault) { sev = 'critical'; alerts.push('기도 폐색 의심 (Paw↑ · 상어지느러미)'); }
+          if (!sim.hwSensorFault && sim.spo2 < 90) { sev = 'critical'; alerts.push(`심한 저산소 (SpO₂ ${Math.round(sim.spo2)}%)`); }
+          else if (sim.hwSensorFault) { sev = sev === 'normal' ? 'caution' : sev; alerts.push('SpO₂ 파형 잡음 (센서 확인 필요)'); }
+          if (sim.etco2 > 55) { sev = sev === 'normal' ? 'caution' : sev; alerts.push(`고탄산혈증 (ETCO₂ ${Math.round(sim.etco2)})`); }
+          if (sim.hwSodaFault) { sev = sev === 'normal' ? 'caution' : sev; alerts.push('FiCO₂ 상승 (소다라임·밸브 점검)'); }
+          if (sim.bt < 36.2) { sev = sev === 'normal' ? 'caution' : sev; alerts.push(`저체온 (${sim.bt.toFixed(1)}°C)`); }
+          if (sim.hr < ref.hrLo) { sev = sev === 'normal' ? 'caution' : sev; alerts.push(`서맥 (HR ${Math.round(sim.hr)})`); }
+          if (sim.hr > ref.hrHi) { sev = sev === 'normal' ? 'caution' : sev; alerts.push(`빈맥 (HR ${Math.round(sim.hr)})`); }
+        }
+        alarmBarEl.classList.remove('is-caution', 'is-critical', 'is-arrest');
+        if (sev !== 'normal') alarmBarEl.classList.add(`is-${sev}`);
+        alarmTagEl.textContent = sev === 'arrest' ? 'ARREST' : sev === 'critical' ? 'CRITICAL' : sev === 'caution' ? 'CAUTION' : 'NORMAL';
+        alarmTextEl.textContent = alerts.length ? alerts.join(' · ') : '안정 상태 — 모든 활력징후가 정상 범위 내에 있습니다. 각 모니터 패널을 눌러 직접 조작하세요.';
+
+        // 요약 카드
+        const stablePct = sim.sec > 0 ? Math.round((sim.stableSec / sim.sec) * 100) : 100;
+        summaryBodyEl.innerHTML = `
+          <div>• <strong>바이탈 안정 유지율:</strong> ${stablePct}% &nbsp;|&nbsp; <strong>현재 유효 MAC:</strong> ${effMac.toFixed(2)}</div>
+          <div>• <strong>환기 · 수액:</strong> ${sim.ventMode === 'pcv' ? `PCV (RR ${sim.pcvRr}, Paw ${sim.pcvPaw}, PEEP ${sim.peep})` : '자발 호흡'} · 수액 ${sim.fluidRate} mL/hr (${sim.bolusCount}회 볼루스)</div>
+          <div>• <strong>활성 처치:</strong> ${activeCris.length ? activeCris.join(', ') + ' CRI' : 'CRI 없음'} · ${sim.warm ? '능동 가온 ON' : '가온 OFF'}</div>
+        `;
+
+        // 열린 팝오버 실시간 동기화
+        if (qaState) syncSpotlightValues();
+      }
+
+      // ─────────── 처치 액션 핸들러 ───────────
+      function act(type, val) {
+        if (!sim || evaluated) return;
+        if (type === 'iso') {
+          sim.iso = cl(Math.round((sim.iso + val) * 10) / 10, 0, 4.0);
+          addLog(`기화기 조절: Isoflurane ${sim.iso.toFixed(1)}%`);
+        } else if (type === 'iso_off') {
+          sim.iso = 0;
+          addLog('기화기 OFF (Isoflurane 0%)');
+        } else if (type === 'o2_flush') {
+          sim.o2Flow = sim.o2Flow >= 3.0 ? 1.0 : 3.5;
+          addLog(`O₂ 고유량 유량 ${sim.o2Flow >= 3.0 ? '증가 (3.5 L/min)' : '표준 복귀 (1.0 L/min)'}`);
+        } else if (type === 'vent_toggle') {
+          sim.ventMode = sim.ventMode === 'pcv' ? 'spont' : 'pcv';
+          addLog(`환기 모드 전환: ${sim.ventMode === 'pcv' ? 'PCV 기계환기 ON' : '자발 호흡'}`);
+        } else if (type === 'rr_adj') {
+          sim.ventMode = 'pcv';
+          sim.pcvRr = cl(sim.pcvRr + val, 6, 26);
+          addLog(`PCV 호흡수 조절: ${sim.pcvRr} bpm`);
+        } else if (type === 'paw_adj') {
+          sim.ventMode = 'pcv';
+          sim.pcvPaw = cl(sim.pcvPaw + val, 8, 20);
+          addLog(`PCV 흡기압(Paw) 조절: ${sim.pcvPaw} cmH₂O`);
+        } else if (type === 'peep_cycle') {
+          sim.peep = sim.peep === 0 ? 4 : sim.peep === 4 ? 6 : 0;
+          addLog(`PEEP 설정: ${sim.peep} cmH₂O`);
+        } else if (type === 'manual_bag') {
+          sim.etco2 = Math.max(28, sim.etco2 - 6);
+          sim.spo2 = Math.min(100, sim.spo2 + 3);
+          addLog('수동 환기 (1회) 실시 — 일시적 환기·산소화 보조');
+        } else if (type === 'warm_toggle') {
+          sim.warm = !sim.warm;
+          addLog(`능동 가온 (Warm Air) ${sim.warm ? 'ON' : 'OFF'}`);
+        } else if (type === 'warm_fluid') {
+          sim.warmFluid = !sim.warmFluid;
+          addLog(`가온 수액 ${sim.warmFluid ? '적용' : '해제'}`);
+        } else if (type === 'bolus_cryst') {
+          sim.bolusCount += 1;
+          sim.bolusBoost = Math.min(20, sim.bolusBoost + 11);
+          addLog(`결정질 수액 볼루스 (10 mL/kg) 투여 — 누적 ${sim.bolusCount}회`);
+        } else if (type === 'bolus_hes') {
+          sim.bolusCount += 1;
+          sim.bolusBoost = Math.min(22, sim.bolusBoost + 14);
+          addLog(`교질(HES) 볼루스 (5 mL/kg) 투여 — 혈관내 용적 보충`);
+        } else if (type === 'atropine') {
+          sim.atropineTimer = 35;
+          sim.evBrady = 0;
+          sim.lastDrug = 'Atropine';
+          addLog('Atropine (0.02 mg/kg IV) 투여 — 미주신경 차단·심박수 회복');
+        } else if (type === 'glyco') {
+          sim.atropineTimer = 45;
+          sim.evBrady = 0;
+          sim.lastDrug = 'Glycopyrrolate';
+          addLog('Glycopyrrolate (0.01 mg/kg IV) 투여 — 완만한 서맥 교정');
+        } else if (type === 'ephedrine') {
+          sim.ephedrineTimer = 35;
+          sim.lastDrug = 'Ephedrine';
+          addLog('Ephedrine (0.1 mg/kg IV) 투여 — 혈압 상승');
+        } else if (type === 'lidocaine') {
+          sim.lidoTimer = 35;
+          sim.evVpc = 0;
+          sim.lastDrug = 'Lidocaine';
+          addLog('Lidocaine (2 mg/kg IV) 투여 — 심실부정맥(VPC) 억제');
+        } else if (type === 'fent_bolus') {
+          sim.fentBolusTimer = 30;
+          sim.evPain = 0;
+          sim.lastDrug = 'Fentanyl Bolus';
+          addLog('Fentanyl 볼루스 (2 µg/kg IV) 투여 — 급성 통증 차단');
+        } else if (type === 'cri_fent') {
+          sim.fentCri = !sim.fentCri;
+          if (sim.fentCri) sim.evPain = 0;
+          addLog(`Fentanyl CRI ${sim.fentCri ? '시작 (MAC 절감 · 진통)' : '중단'}`);
+        } else if (type === 'cri_norepi') {
+          sim.norepiCri = !sim.norepiCri;
+          addLog(`Norepinephrine CRI ${sim.norepiCri ? '시작 (혈압 유지)' : '중단'}`);
+        } else if (type === 'cri_dobut') {
+          sim.dobutCri = !sim.dobutCri;
+          addLog(`Dobutamine CRI ${sim.dobutCri ? '시작 (심근수축력 보조)' : '중단'}`);
+        } else if (type === 'cri_lido') {
+          sim.lidoCri = !sim.lidoCri;
+          if (sim.lidoCri) sim.evVpc = 0;
+          addLog(`Lidocaine CRI ${sim.lidoCri ? '시작 (항부정맥·진통)' : '중단'}`);
+        } else if (type === 'chk_sensor') {
+          sim.hwSensorFault = false;
+          addLog('센서 재부착 완료 (ECG·SpO₂·CO₂ 접촉 확인)', 'ok');
+        } else if (type === 'chk_soda') {
+          sim.hwSodaFault = false;
+          sim.fico2 = 0;
+          addLog('소다라임 교체 및 일방향 밸브 점검 완료', 'ok');
+        } else if (type === 'chk_ett') {
+          sim.hwEttFault = false;
+          addLog('기관튜브 개통성·위치 확인 및 꺾임 교정 완료', 'ok');
+        } else if (type === 'eval_depth') {
+          const mac = computeEffectiveMac(sim);
+          const res = mac < 0.85 ? '안구 중앙·안검반사 양성·턱긴장 강함 (얕음)' : mac > 1.65 ? '안구 중앙·각막반사 저하·턱완전 이완 (과마취)' : '안구 복내측 회전·안검반사 소실·턱이완 적정 (수술심도)';
+          sim.lastExam = `심도: ${res}`;
+          addLog(`마취 심도 평가 — ${res}`);
+        } else if (type === 'eval_phys') {
+          const mm = sim.map < 60 ? '창백·CRT 3초↑' : sim.spo2 < 90 ? '청색증·CRT 2.5초' : '분홍·CRT <2초';
+          const pulse = sim.map < 60 ? '약한 대퇴맥박' : '강하고 규칙적 대퇴맥박';
+          sim.lastExam = `신체: 점막 ${mm}, ${pulse}`;
+          addLog(`신체 평가 — 점막 ${mm}, ${pulse}`);
+        } else if (type === 'cpr') {
+          if (sim.arrested) {
+            sim.arrested = false;
+            sim.reserve = 32;
+            sim.hr = sim.species === 'cat' ? 120 : 88;
+            sim.map = 62;
+            sim.spo2 = 92;
+            sim.etco2 = 34;
+            sim.rhythm = 'NSR';
+            addLog('★ CPR 및 Epinephrine 투여로 자발순환(ROSC) 회복!', 'ok');
+          }
+        }
+        Settings.playTone(580, 0.045, 0.028);
+        renderAll();
+        if (qaState) buildPopoverButtons(qaState.key);
+      }
+
+      // 패널별 조작 버튼 구성
+      const PANEL_CFG = {
+        ecg: {
+          title: 'ECG II · 심박수 · 부정맥 조작',
+          tip: '서맥(미주신경 반사)에는 Atropine/Glycopyrrolate, 심실조기수축(VPC)에는 Lidocaine, 통증성 빈맥에는 Fentanyl을 고려합니다.',
+          actions: () => sim.arrested ? [
+            { label: '★ CPR + Epinephrine (ROSC 시도)', fn: () => act('cpr'), span2: true }
+          ] : [
+            { label: 'Atropine (서맥)', fn: () => act('atropine') },
+            { label: 'Glycopyrrolate', fn: () => act('glyco') },
+            { label: 'Lidocaine 볼루스', fn: () => act('lidocaine') },
+            { label: 'Lidocaine CRI', fn: () => act('cri_lido'), active: () => sim.lidoCri },
+            { label: 'Fentanyl CRI', fn: () => act('cri_fent'), active: () => sim.fentCri },
+            { label: '센서 재부착', fn: () => act('chk_sensor') },
+            { label: '마취 심도 평가', fn: () => act('eval_depth') },
+            { label: '신체 평가', fn: () => act('eval_phys') }
+          ]
+        },
+        pleth: {
+          title: 'PLETH · SpO₂ · 산소화 조작',
+          tip: 'SpO₂ 급락 시 파형 잡음(센서 이탈) 여부를 먼저 확인하고, 실제 저산소 시 환기(IPPV/수동)·기관튜브·PEEP·O₂ 유량을 점검합니다.',
+          actions: () => [
+            { label: '센서 재부착', fn: () => act('chk_sensor') },
+            { label: '기관튜브 확인', fn: () => act('chk_ett') },
+            { label: 'PCV 기계환기', fn: () => act('vent_toggle'), active: () => sim.ventMode === 'pcv' },
+            { label: '수동 환기 (1회)', fn: () => act('manual_bag') },
+            { label: `PEEP (${sim.peep} → 변경)`, fn: () => act('peep_cycle') },
+            { label: `O₂ 고유량 (${sim.o2Flow >= 3 ? 'ON' : 'OFF'})`, fn: () => act('o2_flush'), active: () => sim.o2Flow >= 3 }
+          ]
+        },
+        co2: {
+          title: 'Capnography · ETCO₂ · 환기 조작',
+          tip: 'ETCO₂ 상승은 환기량 부족(PCV 전환/RR↑/Paw↑), FiCO₂ 상승은 소다라임·밸브 이상, 상어지느러미 파형은 기관튜브 폐색을 의심합니다.',
+          actions: () => [
+            { label: sim.ventMode === 'pcv' ? 'PCV 기계환기 ON' : 'PCV 기계환기 전환', fn: () => act('vent_toggle'), active: () => sim.ventMode === 'pcv', span2: true },
+            { label: `RR -2 (${sim.pcvRr})`, fn: () => act('rr_adj', -2) },
+            { label: `RR +2 (${sim.pcvRr})`, fn: () => act('rr_adj', +2) },
+            { label: `Paw -2 (${sim.pcvPaw})`, fn: () => act('paw_adj', -2) },
+            { label: `Paw +2 (${sim.pcvPaw})`, fn: () => act('paw_adj', +2) },
+            { label: `PEEP (${sim.peep} cmH₂O)`, fn: () => act('peep_cycle') },
+            { label: '수동 환기 (1회)', fn: () => act('manual_bag') },
+            { label: '소다라임·밸브 점검', fn: () => act('chk_soda') },
+            { label: '기관튜브 확인', fn: () => act('chk_ett') }
+          ]
+        },
+        bp: {
+          title: '혈압 (SBP / DBP / MAP) 조작',
+          tip: '저혈압(MAP < 65) 시 ① 과도한 Isoflurane 감량 ② 수액 볼루스 ③ 승압제(Ephedrine / Norepinephrine) 또는 강심제(Dobutamine)를 단계적으로 적용합니다.',
+          actions: () => [
+            { label: 'Iso -0.5%', fn: () => act('iso', -0.5) },
+            { label: '기화기 OFF (0%)', fn: () => act('iso_off') },
+            { label: '결정질 Bolus (10 mL/kg)', fn: () => act('bolus_cryst') },
+            { label: '교질 HES Bolus (5 mL/kg)', fn: () => act('bolus_hes') },
+            { label: 'Ephedrine 볼루스', fn: () => act('ephedrine') },
+            { label: 'Norepinephrine CRI', fn: () => act('cri_norepi'), active: () => sim.norepiCri },
+            { label: 'Dobutamine CRI', fn: () => act('cri_dobut'), active: () => sim.dobutCri },
+            { label: '신체 평가 (MM·CRT)', fn: () => act('eval_phys') }
+          ]
+        },
+        bt: {
+          title: '체온 (BT) · 보온 조작',
+          tip: '체온이 1°C 하강할 때마다 흡입마취제 MAC이 약 5% 감소하여 같은 Iso %에서도 과마취·서맥·저혈압이 악화됩니다.',
+          actions: () => [
+            { label: '능동 가온 (Warm Air)', fn: () => act('warm_toggle'), active: () => sim.warm },
+            { label: '가온 수액 전환', fn: () => act('warm_fluid'), active: () => sim.warmFluid },
+            { label: '신체 평가', fn: () => act('eval_phys'), span2: true }
+          ]
+        },
+        iso: {
+          title: '기화기 (ISO % / MAC) · 심도 조작',
+          tip: 'Fentanyl CRI를 병용하면 Isoflurane MAC 요구량이 약 30% 절감되어 혈압을 안정적으로 유지하면서 수술 심도를 확보할 수 있습니다.',
+          actions: () => [
+            { label: 'Iso -0.5%', fn: () => act('iso', -0.5) },
+            { label: 'Iso +0.5%', fn: () => act('iso', +0.5) },
+            { label: 'Iso -0.2%', fn: () => act('iso', -0.2) },
+            { label: 'Iso +0.2%', fn: () => act('iso', +0.2) },
+            { label: '기화기 OFF (0%)', fn: () => act('iso_off') },
+            { label: `O₂ 고유량 (${sim.o2Flow >= 3 ? 'ON' : 'OFF'})`, fn: () => act('o2_flush'), active: () => sim.o2Flow >= 3 },
+            { label: 'Fentanyl CRI', fn: () => act('cri_fent'), active: () => sim.fentCri },
+            { label: '마취 심도 평가', fn: () => act('eval_depth') }
+          ]
+        },
+        fluid: {
+          title: '수액 · 관류 조절',
+          tip: '유지 수액은 개 5 mL/kg/hr, 고양이 3 mL/kg/hr를 기본으로 하며 저혈압·출혈 시 결정질/교질 볼루스를 병행합니다.',
+          hasFluidSlider: true,
+          actions: () => [
+            { label: '결정질 Bolus (10 mL/kg)', fn: () => act('bolus_cryst') },
+            { label: '교질 HES Bolus (5 mL/kg)', fn: () => act('bolus_hes') },
+            { label: '가온 수액 전환', fn: () => act('warm_fluid'), active: () => sim.warmFluid, span2: true }
+          ]
+        },
+        drug: {
+          title: '응급 약물 · CRI 통합 투여',
+          tip: '볼루스 약물은 즉각적 교정에, CRI는 지속적인 진통(Fentanyl)·혈압 유지(Norepinephrine/Dobutamine)·항부정맥(Lidocaine)에 사용합니다.',
+          actions: () => [
+            { label: 'Atropine', fn: () => act('atropine') },
+            { label: 'Glycopyrrolate', fn: () => act('glyco') },
+            { label: 'Ephedrine', fn: () => act('ephedrine') },
+            { label: 'Lidocaine 볼루스', fn: () => act('lidocaine') },
+            { label: 'Fentanyl 볼루스', fn: () => act('fent_bolus') },
+            { label: 'Fentanyl CRI', fn: () => act('cri_fent'), active: () => sim.fentCri },
+            { label: 'Norepinephrine CRI', fn: () => act('cri_norepi'), active: () => sim.norepiCri },
+            { label: 'Dobutamine CRI', fn: () => act('cri_dobut'), active: () => sim.dobutCri },
+            { label: 'Lidocaine CRI', fn: () => act('cri_lido'), active: () => sim.lidoCri, span2: true }
+          ]
+        },
+        check: {
+          title: '마취 심도 · 신체 · 기기 점검',
+          tip: '모니터 이상 수치 발생 시 기기 오류(센서 이탈, 소다라임 고갈, 기관튜브 꺾임)와 실제 환자 변화를 반드시 감별하세요.',
+          actions: () => [
+            { label: '마취 심도 평가', fn: () => act('eval_depth') },
+            { label: '신체 평가 (MM·CRT)', fn: () => act('eval_phys') },
+            { label: '현장 혈액검사 (POC)', fn: () => { closeQuickPanel(); openPocModal(); }, span2: true },
+            { label: '센서 재부착', fn: () => act('chk_sensor') },
+            { label: '소다라임·밸브 점검', fn: () => act('chk_soda') },
+            { label: '기관튜브 개통성 확인', fn: () => act('chk_ett'), span2: true }
+          ]
+        }
+      };
+
+      function syncSpotlightValues() {
+        if (!qaState || !qaState.sourceEl) return;
+        const clone = qaState.sourceEl.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+        qaSpotlightEl.innerHTML = '';
+        qaSpotlightEl.appendChild(clone);
+        const srcCv = qaState.sourceEl.querySelector('canvas');
+        const dstCv = clone.querySelector('canvas');
+        if (srcCv && dstCv && srcCv.width > 0 && srcCv.height > 0) {
+          dstCv.width = srcCv.width; dstCv.height = srcCv.height;
+          dstCv.getContext('2d').drawImage(srcCv, 0, 0);
+        }
+      }
+
+      function buildPopoverButtons(key) {
+        const cfg = PANEL_CFG[key];
+        if (!cfg) return;
+        qaTitleEl.textContent = cfg.title;
+        qaTipEl.textContent = cfg.tip;
+        qaExtraEl.innerHTML = '';
+
+        if (cfg.hasFluidSlider && sim && currentCase) {
+          const box = document.createElement('div');
+          box.className = 'prep-qa-slider-box';
+          const rateKg = (sim.fluidRate / Math.max(1, currentCase.weight)).toFixed(1);
+          box.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; font-weight:700; color:var(--brown);">
+              <span>유지 수액 속도</span>
+              <span id="prep-qa-fl-val">${sim.fluidRate} mL/hr (${rateKg} mL/kg/hr)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <button type="button" class="b-btn b-btn-sm" id="prep-qa-fl-m" style="min-width:48px;">-5</button>
+              <input type="range" class="b-range" id="prep-qa-fl-r" min="0" max="200" step="1" value="${sim.fluidRate}" style="flex:1;" />
+              <button type="button" class="b-btn b-btn-sm" id="prep-qa-fl-p" style="min-width:48px;">+5</button>
+            </div>
+          `;
+          qaExtraEl.appendChild(box);
+          const updFluid = (v) => {
+            sim.fluidRate = cl(Math.round(v), 0, 200);
+            const r = $('prep-qa-fl-r'); if (r) r.value = sim.fluidRate;
+            const l = $('prep-qa-fl-val'); if (l) l.textContent = `${sim.fluidRate} mL/hr (${(sim.fluidRate / Math.max(1, currentCase.weight)).toFixed(1)} mL/kg/hr)`;
+            renderAll();
+          };
+          $('prep-qa-fl-r').addEventListener('input', (e) => updFluid(Number(e.target.value)));
+          $('prep-qa-fl-m').addEventListener('click', () => { updFluid(sim.fluidRate - 5); addLog(`수액 속도 조절: ${sim.fluidRate} mL/hr`); });
+          $('prep-qa-fl-p').addEventListener('click', () => { updFluid(sim.fluidRate + 5); addLog(`수액 속도 조절: ${sim.fluidRate} mL/hr`); });
+        }
+
+        qaGridEl.innerHTML = '';
+        cfg.actions().forEach((a) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `b-btn prog-btn${a.span2 ? ' span-2' : ''}${a.active && a.active() ? ' active' : ''}`;
+          btn.textContent = a.label;
+          btn.addEventListener('click', (e) => { e.stopPropagation(); a.fn(); });
+          qaGridEl.appendChild(btn);
+        });
+      }
+
+      function openQuickPanel(key, sourceEl) {
+        if (!sim || evaluated || !PANEL_CFG[key]) return;
+        qaState = { key, sourceEl };
+        qaTipEl.classList.add('hidden');
+        const rect = sourceEl.getBoundingClientRect();
+        qaSpotlightEl.style.left = `${Math.round(rect.left)}px`;
+        qaSpotlightEl.style.top = `${Math.round(rect.top)}px`;
+        qaSpotlightEl.style.width = `${Math.round(rect.width)}px`;
+        qaSpotlightEl.style.height = `${Math.round(rect.height)}px`;
+
+        syncSpotlightValues();
+        buildPopoverButtons(key);
+        qaBackdropEl.classList.remove('hidden');
+
+        const popW = Math.min(360, window.innerWidth - 20);
+        const popLeft = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.left + (rect.width - popW) / 2));
+        qaPopoverEl.style.width = `${Math.round(popW)}px`;
+        qaPopoverEl.style.left = `${Math.round(popLeft)}px`;
+        const popH = qaPopoverEl.offsetHeight || 220;
+        let popTop = rect.bottom + 10;
+        if (popTop + popH > window.innerHeight - 12) popTop = Math.max(12, rect.top - popH - 10);
+        qaPopoverEl.style.top = `${Math.round(popTop)}px`;
+        Settings.playTone(540, 0.04, 0.025);
+      }
+
+      function closeQuickPanel() {
+        qaState = null;
+        qaBackdropEl.classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-panel]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openQuickPanel(el.dataset.panel, el);
+        });
+      });
+      qaBackdropEl.addEventListener('click', (e) => { if (e.target === qaBackdropEl) closeQuickPanel(); });
+      $('prep-qa-close').addEventListener('click', closeQuickPanel);
+      qaTipBtn.addEventListener('click', () => qaTipEl.classList.toggle('hidden'));
+
+      // 마취 전 검사 상세 팝업
+      function renderLabTable(rows, panel) {
+        return `<table class="lab-tbl"><tbody>${rows.map(([label, key, val, unit]) => {
+          const fl = key ? panel.flagOf(key, Number(val)) : '';
+          const cls = fl === 'H' ? 'lab-high' : fl === 'L' ? 'lab-low' : '';
+          const r = key && panel.ref[key] ? `${panel.ref[key][0]}–${panel.ref[key][1]}` : '';
+          return `<tr><td>${label}</td><td class="lab-val ${cls}">${val}${unit ? ' ' + unit : ''}${fl ? ' ' + fl : ''}</td><td class="lab-ref">${r}</td></tr>`;
+        }).join('')}</tbody></table>`;
+      }
+
+      function renderPreopDetail(c) {
+        const P = Data.buildLabPanel(c);
+        $('prep-dt-hx').innerHTML = `<div class="img-list"><div class="img-row"><strong>주호소</strong><br/>${esc(c.chiefComplaint)}</div>${(c.history || []).map((h) => `<div class="img-row"><strong>${esc(h.label)}</strong><br/>${esc(h.text)}</div>`).join('')}</div>`;
+        $('prep-dt-pe').innerHTML = `<div class="img-list"><div class="img-row"><strong>활력징후:</strong> HR ${c.pe.hr} bpm · RR ${c.pe.rr} bpm · BT ${c.pe.bt}°C · SBP ${c.pe.sbp} mmHg</div><div class="img-row"><strong>청진 · 점막:</strong> ${esc(c.pe.ausc)} / ${esc(c.pe.mm)}</div></div>`;
+        $('prep-dt-lab').innerHTML = `<div class="lab-grp-title">CBC</div>${renderLabTable(P.cbc, P)}<div class="lab-grp-title">혈청화학</div>${renderLabTable(P.chem, P)}`;
+        $('prep-dt-img').innerHTML = `<div class="img-list">${(c.img || []).map((im) => `<div class="img-row"><strong>${esc(im.title)}</strong><br/>${esc(im.text)}</div>`).join('') || '<div class="mon-empty">영상 특이사항 없음</div>'}</div>`;
+      }
+
+      document.querySelectorAll('[data-dt-tab]').forEach((b) => b.addEventListener('click', () => {
+        document.querySelectorAll('[data-dt-tab]').forEach((x) => x.classList.toggle('active', x === b));
+        document.querySelectorAll('[data-dt-pane]').forEach((p) => p.classList.toggle('pane-hidden', p.dataset.dtPane !== b.dataset.dtTab));
+      }));
+      $('prep-detail-btn').addEventListener('click', () => detailModalEl.classList.remove('hidden'));
+      $('prep-detail-close').addEventListener('click', () => detailModalEl.classList.add('hidden'));
+      detailModalEl.addEventListener('click', (e) => { if (e.target === detailModalEl) detailModalEl.classList.add('hidden'); });
+
+      // POC 혈액검사 팝업
+      function openPocModal() {
+        if (!sim || !currentCase) return;
+        const pH = cl(7.40 - (sim.etco2 - 40) * 0.008 - Math.max(0, 65 - sim.map) * 0.004, 7.05, 7.56);
+        const lac = cl(1.1 + Math.max(0, 68 - sim.map) * 0.14 + (sim.spo2 < 92 ? 1.5 : 0), 0.7, 9.5);
+        const pcv = cl((currentCase.lab && currentCase.lab.pcv ? currentCase.lab.pcv : 42) - sim.bolusCount * 2.2, 18, 60);
+        const bg = cl(105 + (sim.evPain > 0 ? 35 : 0) - (sim.bt < 36 ? 18 : 0), 55, 240);
+        const kVal = cl(4.2 + (pH < 7.25 ? 0.9 : 0), 3.1, 6.8);
+        const items = [
+          { k: 'pH', v: pH.toFixed(2), ref: '7.35–7.45', abn: pH < 7.30 || pH > 7.50 },
+          { k: 'PaCO₂ (추정)', v: `${Math.round(sim.etco2 + 3)} mmHg`, ref: '35–45', abn: sim.etco2 > 50 || sim.etco2 < 30 },
+          { k: 'Lactate', v: `${lac.toFixed(1)} mmol/L`, ref: '< 2.0', abn: lac >= 2.5 },
+          { k: 'PCV', v: `${Math.round(pcv)} %`, ref: '35–55', abn: pcv < 28 },
+          { k: 'Glucose', v: `${Math.round(bg)} mg/dL`, ref: '70–140', abn: bg < 65 || bg > 180 },
+          { k: 'K⁺', v: `${kVal.toFixed(1)} mEq/L`, ref: '3.5–5.2', abn: kVal >= 5.5 || kVal < 3.3 }
+        ];
+        $('prep-poc-grid').innerHTML = items.map((it) => `
+          <div class="poc-box${it.abn ? ' is-abn' : ''}">
+            <span style="font-size:10.5px; font-weight:700; opacity:0.8;">${it.k}</span>
+            <strong style="font-family:var(--font-display); font-size:17px;">${it.v}</strong>
+            <span style="font-size:10px; opacity:0.7;">참고 ${it.ref}</span>
+          </div>
+        `).join('');
+        addLog(`현장 혈액검사(POC) 실시 — pH ${pH.toFixed(2)}, Lac ${lac.toFixed(1)}, PCV ${Math.round(pcv)}%`);
+        pocModalEl.classList.remove('hidden');
+      }
+      $('prep-poc-btn').addEventListener('click', openPocModal);
+      $('prep-poc-close').addEventListener('click', () => pocModalEl.classList.add('hidden'));
+      pocModalEl.addEventListener('click', (e) => { if (e.target === pocModalEl) pocModalEl.classList.add('hidden'); });
+
+      // 평가 / AI 로그 분석 / SOAP
+      function setReviewTab(k) {
+        document.querySelectorAll('[data-rv-tab]').forEach((b) => b.classList.toggle('active', b.dataset.rvTab === k));
+        document.querySelectorAll('[data-rv-pane]').forEach((p) => p.classList.toggle('pane-hidden', p.dataset.rvPane !== k));
+        if (k === 'ai' && !aiDebriefText) runAiDebrief();
+        if (k === 'soap' && !soapText) runSoap();
+      }
+      document.querySelectorAll('[data-rv-tab]').forEach((b) => b.addEventListener('click', () => setReviewTab(b.dataset.rvTab)));
+
+      function buildAiPayload(task) {
+        return {
+          task,
+          phase: 'chapter4',
+          chapterLabel: '마취 유지 실전 모니터 (AI)',
+          species: species === 'cat' ? '고양이' : '개',
+          scenario: `${currentCase.name} (${currentCase.breed}, ${currentCase.weight}kg) - ${currentCase.chiefComplaint}`,
+          examSummary: `경과 ${fmtClock(sim.sec)}, 생명예비력 ${Math.round(sim.reserve)}%, 해결 ${sim.solvedCount}/${sim.events.length}, 최종 HR ${Math.round(sim.hr)}, MAP ${Math.round(sim.map)}, SpO₂ ${Math.round(sim.spo2)}%, ETCO₂ ${Math.round(sim.etco2)}, BT ${sim.bt.toFixed(1)}°C`,
+          studentEval: `최종 ${lastReport.score}점 (${lastReport.grade})`,
+          trueEval: '실시간 다중 파라미터 감시 및 돌발 합병증 즉각 교정',
+          recentLogs: sim.logs.slice(0, 12).map((l) => `[${l.ts}] ${l.text}`)
+        };
+      }
+
+      async function runAiDebrief() {
+        $('prep-rv-ai').innerHTML = '<div class="b-card-soft" style="padding:14px; text-align:center;">AI 로그 분석 중...</div>';
+        let t = '';
+        try {
+          const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(buildAiPayload('debrief')) });
+          if (r.ok) { const d = await r.json(); t = (d.analysis || d.text || '').trim(); }
+        } catch {}
+        if (!t) t = `[오프라인 분석]\n최종 점수 ${lastReport.score}점 (${lastReport.grade}), 돌발 이벤트 ${sim.solvedCount}/${sim.events.length}건 해결, 생명 예비력 ${Math.round(sim.reserve)}% 유지.`;
+        aiDebriefText = t;
+        $('prep-rv-ai').innerHTML = `<div class="b-card" style="padding:12px; white-space:pre-line; line-height:1.6;">${esc(t)}</div>`;
+      }
+
+      async function runSoap() {
+        $('prep-rv-soap').innerHTML = '<div class="b-card-soft" style="padding:14px; text-align:center;">AI SOAP 기록 생성 중...</div>';
+        let t = '';
+        try {
+          const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(buildAiPayload('soap_record')) });
+          if (r.ok) { const d = await r.json(); t = (d.text || d.analysis || '').trim(); }
+        } catch {}
+        if (!t) t = `S: ${currentCase.name} (${currentCase.breed}, ${currentCase.weight}kg) — ${currentCase.chiefComplaint}\nO: 경과 ${fmtClock(sim.sec)}, HR ${Math.round(sim.hr)}, MAP ${Math.round(sim.map)}, SpO₂ ${Math.round(sim.spo2)}%, ETCO₂ ${Math.round(sim.etco2)}, BT ${sim.bt.toFixed(1)}°C\nA: 마취 유지 실전 평가 ${lastReport.score}점 (${lastReport.grade})\nP: 회복실 이동 및 마취 각성 모니터링`;
+        soapText = t;
+        $('prep-rv-soap').innerHTML = `<div class="b-card" style="padding:12px; white-space:pre-line; line-height:1.6;">${esc(t)}</div>`;
+      }
+
+      $('prep-finish-btn').addEventListener('click', () => {
+        if (!sim || !currentCase) return;
+        closeQuickPanel();
+        evaluated = true;
+        paused = true;
+        updatePauseIcon();
+
+        const deductions = [];
+        const stablePct = sim.sec > 0 ? Math.round((sim.stableSec / sim.sec) * 100) : 100;
+        if (sim.arrested) deductions.push({ text: '수술 중 심정지 발생', pts: 60 });
+        if (stablePct < 80) deductions.push({ text: `바이탈 안정 유지율 부족 (${stablePct}%)`, pts: Math.min(25, Math.round((80 - stablePct) * 0.45)) });
+        sim.events.forEach((ev) => {
+          if (ev.triggered && !ev.solved) deductions.push({ text: `돌발 이벤트 미해결: ${ev.title}`, pts: 12 });
+        });
+        if (sim.bt < 36.5 && !sim.warm) deductions.push({ text: `저체온 방치 (최종 BT ${sim.bt.toFixed(1)}°C)`, pts: 8 });
+
+        const totalDed = deductions.reduce((s, d) => s + d.pts, 0);
+        const score = cl(100 - totalDed, 0, 100);
+        const grade = score >= 95 ? 'S' : score >= 90 ? 'A' : score >= 80 ? 'B' : score >= 70 ? 'C' : score >= 50 ? 'D' : 'F';
+        lastReport = { score, grade, deductions };
+        aiDebriefText = null; soapText = null;
+
+        $('prep-rv-wrong').innerHTML = `
+          <div class="b-card-soft" style="padding:12px; display:flex; flex-direction:column; gap:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-family:var(--font-display); font-size:15px;">실전 마취 유지 평가</strong>
+              <strong style="font-family:var(--font-display); font-size:18px; color:#dc2626;">${score}점 (${grade})</strong>
+            </div>
+            <div class="modal-row"><span class="muted">수술 경과 / 안정률</span><strong>${fmtClock(sim.sec)} / ${stablePct}%</strong></div>
+            <div class="modal-row"><span class="muted">생명 예비력 / 해결 이벤트</span><strong>${Math.round(sim.reserve)}% / ${sim.solvedCount}건</strong></div>
+          </div>
+          <div class="b-card" style="padding:12px; margin-top:8px; line-height:1.55;">
+            <div class="b-label"><span>오답노트${totalDed ? ` (총 -${totalDed}점)` : ''}</span></div>
+            ${deductions.length ? deductions.map((d) => `<p style="color:#b91c1c;">• ${esc(d.text)} <strong>(-${d.pts}점)</strong></p>`).join('') : '<p>• 모든 돌발 상황에 안정적으로 대응했습니다!</p>'}
+          </div>
+        `;
+        setReviewTab('wrong');
+        reviewModalEl.classList.remove('hidden');
+      });
+
+      $('prep-rv-close').addEventListener('click', () => reviewModalEl.classList.add('hidden'));
+      $('prep-rv-new').addEventListener('click', () => { reviewModalEl.classList.add('hidden'); loadAiCase(species); });
+      reviewModalEl.addEventListener('click', (e) => { if (e.target === reviewModalEl) reviewModalEl.classList.add('hidden'); });
+
+      function updatePauseIcon() {
+        pauseBtn.innerHTML = paused
+          ? '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><polygon points="4,2.5 13.5,8 4,13.5"/></svg>'
+          : '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>';
+      }
+
+      pauseBtn.addEventListener('click', () => {
+        if (!sim || evaluated) return;
+        paused = !paused;
+        updatePauseIcon();
+        Settings.playTone(paused ? 440 : 580, 0.04, 0.025);
+      });
+
+      $('prep-sp-dog').addEventListener('click', () => {
+        if (species === 'dog' && currentCase) return;
+        species = 'dog';
+        $('prep-sp-dog').classList.add('active');
+        $('prep-sp-cat').classList.remove('active');
+        loadAiCase('dog');
+      });
+      $('prep-sp-cat').addEventListener('click', () => {
+        if (species === 'cat' && currentCase) return;
+        species = 'cat';
+        $('prep-sp-cat').classList.add('active');
+        $('prep-sp-dog').classList.remove('active');
+        loadAiCase('cat');
+      });
+      $('prep-new-ai-btn').addEventListener('click', () => loadAiCase(species));
+      $('prep-home-btn').addEventListener('click', () => { window.location.href = 'index.html'; });
+
+      // ─────────── AI 전용 케이스 생성 및 시작 ───────────
+      async function loadAiCase(sp) {
+        stopAll();
+        closeQuickPanel();
+        evaluated = false;
+        paused = false;
+        updatePauseIcon();
+        loadingDescEl.textContent = `${sp === 'cat' ? '고양이' : '개'} 환자의 병력·검사·수술 중 돌발 이벤트를 AI로 생성 중입니다...`;
+        loadingEl.classList.remove('hidden');
+
+        const c = await Data.generatePracticeCase(sp, recentNames);
+        if (c && c.name) {
+          recentNames.push(c.name);
+          if (recentNames.length > 8) recentNames.shift();
+        }
+        currentCase = c;
+
+        sigHeadEl.innerHTML = `<span>${esc(c.name)}</span><span class="ch1-sig-meta">${esc(c.breed)} · ${esc(c.age)} · ${c.weight} kg · ${esc(c.sex)} · ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''} (${esc(c.truePrognosis)})</span>`;
+        ccLineEl.innerHTML = `<strong>주호소 · 수술:</strong> ${esc(c.chiefComplaint)}`;
+        renderPreopDetail(c);
+
+        const defRate = Math.round(c.weight * (sp === 'cat' ? 3 : 5));
+        sim = {
+          species: sp,
+          sec: 0,
+          progress: 0,
+          stableSec: 0,
+          reserve: 100,
+          arrested: false,
+          solvedCount: 0,
+          hr: c.pe.hr,
+          rr: Math.max(10, Math.min(18, c.pe.rr)),
+          spo2: 99,
+          etco2: 39,
+          fico2: 0,
+          map: c.trueAsa >= 3 ? 72 : 82,
+          sbp: c.trueAsa >= 3 ? 98 : 110,
+          dbp: c.trueAsa >= 3 ? 58 : 66,
+          bt: Math.min(38.1, c.pe.bt - 0.5),
+          pi: 2.3,
+          iso: sp === 'cat' ? 1.8 : 1.5,
+          etIso: sp === 'cat' ? 1.7 : 1.4,
+          o2Flow: 1.0,
+          ventMode: 'spont',
+          pcvRr: 12,
+          pcvPaw: 11,
+          peep: 0,
+          paw: 6,
+          vt: 10.0,
+          fluidRate: cl(defRate, 5, 200),
+          bolusCount: 0,
+          bolusBoost: 0,
+          warm: false,
+          warmFluid: false,
+          fentCri: false,
+          norepiCri: false,
+          dobutCri: false,
+          lidoCri: false,
+          atropineTimer: 0,
+          ephedrineTimer: 0,
+          lidoTimer: 0,
+          fentBolusTimer: 0,
+          hwSensorFault: false,
+          hwSodaFault: false,
+          hwEttFault: false,
+          evHypo: 0, evPain: 0, evApnea: 0, evBrady: 0, evVpc: 0,
+          rhythm: 'NSR',
+          lastDrug: '',
+          lastExam: '',
+          logs: [],
+          events: buildDynamicEvents(c)
+        };
+
+        prefillWaves();
+        addLog(`AI 케이스 시작 — ${c.name} (${c.breed}, ${c.weight}kg, ASA ${c.trueAsa}${c.trueEmergency ? 'E' : ''}). 각 모니터 패널을 눌러 직접 조작하세요.`, 'ok');
+        renderAll();
+        loadingEl.classList.add('hidden');
+
+        tickTimer = setInterval(stepSim, 1000);
+        WF.lastMs = 0;
+        rafId = requestAnimationFrame(animLoop);
+      }
+
+      loadAiCase(species);
+    })();
+  </script>
+</body>
+</html>
