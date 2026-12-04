@@ -2529,6 +2529,13 @@ body.b11-standalone .app-shell {
   margin: 0 4px;
   white-space: nowrap;
   overflow: hidden;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 999px;
+  transition: background-color 0.14s ease;
+}
+.ch4-hdr-prog:active {
+  background: rgba(139, 111, 82, 0.12);
 }
 .ch4-hdr-phase {
   font-size: 10px;
@@ -2556,6 +2563,40 @@ body.b11-standalone .app-shell {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
+}
+.ch4-prog-toast {
+  position: fixed;
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(360px, calc(100vw - 24px));
+  background: var(--min-surface, #F7F1E7);
+  color: var(--brown);
+  border-radius: 20px;
+  padding: 11px 14px;
+  box-shadow: 0 10px 28px rgba(74, 55, 40, 0.18);
+  z-index: 155;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  animation: ch4QaIn 0.16s ease-out;
+}
+.ch4-prog-toast.hidden {
+  display: none;
+}
+.ch4-prog-toast-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--brown-soft);
+  text-align: center;
+}
+.ch4-prog-toast-steps span.is-cur {
+  color: #3B2718;
+  font-weight: 800;
 }
 .ch4-cd-backdrop {
   position: fixed;

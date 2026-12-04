@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>Chapter 4. 마취 유지 — 베타 1.1</title>
-  <link rel="stylesheet" href="beta11.css?v=20261204a" />
+  <link rel="stylesheet" href="beta11.css?v=20261204b" />
   <script src="beta11-settings.js?v=20261203l"></script>
   <script src="beta11-ch1-data.js"></script>
 </head>
@@ -39,7 +39,7 @@
             <div class="mon-sec" id="ch4-sec-vitals">
               <div class="mon-sec-title" style="flex-wrap:nowrap; gap:4px;">
                 <span style="white-space:nowrap; flex-shrink:0;">1. 생체 모니터링</span>
-                <div class="ch4-hdr-prog" aria-label="수술 진행 상태">
+                <div class="ch4-hdr-prog" id="ch4-hdr-prog-btn" role="button" tabindex="0" aria-label="수술 진행 상태 팝업 토글" title="진행 상태 자세히 보기">
                   <span class="ch4-hdr-phase" id="ch4-phase-lbl">피부 절개 · 0%</span>
                   <div class="ch4-hdr-track"><div class="prog-fill" id="ch4-prog-fill" style="width:0%;"></div></div>
                   <span class="ch4-hdr-clock font-maru" id="ch4-clock-lbl">00:00</span>
@@ -286,6 +286,21 @@
         </section>
       </div>
     </main>
+
+    <!-- 진행률바 토글형 최상단 토스트 팝업 -->
+    <div id="ch4-prog-toast" class="ch4-prog-toast hidden" role="status" aria-live="polite" title="눌러서 닫기">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong id="ch4-pt-phase" class="font-maru" style="font-size:13px;">피부 절개 · 0%</strong>
+        <span id="ch4-pt-clock" class="font-maru" style="font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;">00:00 / 01:30</span>
+      </div>
+      <div class="prog-track" style="height:8px;"><div class="prog-fill" id="ch4-pt-fill" style="width:0%;"></div></div>
+      <div class="ch4-prog-toast-steps" id="ch4-pt-steps">
+        <span data-pt-step="0" class="is-cur">피부 절개</span>
+        <span data-pt-step="1">본 처치 진행</span>
+        <span data-pt-step="2">지혈 · 봉합</span>
+        <span data-pt-step="3">수술 종료</span>
+      </div>
+    </div>
   </div>
 
   <!-- 실패 팝업 (F 등급 또는 심정지 발생 시 — 외부 클릭으로 닫히지 않음) -->
@@ -1069,6 +1084,25 @@
         return '적정 수술 심도 (안구 복내측 회전 · 안검반사 소실 · 턱 이완)';
       }
 
+      const progToastEl = document.getElementById('ch4-prog-toast');
+      const progToastBtnEl = document.getElementById('ch4-hdr-prog-btn');
+      function toggleProgToast() {
+        if (!progToastEl) return;
+        const willShow = progToastEl.classList.contains('hidden');
+        progToastEl.classList.toggle('hidden', !willShow);
+        Settings.playTone(willShow ? 560 : 460, 0.04, 0.025);
+        if (willShow && sim) renderUI();
+      }
+      if (progToastBtnEl) {
+        progToastBtnEl.addEventListener('click', (e) => { e.stopPropagation(); toggleProgToast(); });
+        progToastBtnEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleProgToast(); }
+        });
+      }
+      if (progToastEl) {
+        progToastEl.addEventListener('click', (e) => { e.stopPropagation(); toggleProgToast(); });
+      }
+
       function renderUI() {
         if (!sim) return;
         const pct = Math.min(100, Math.round(sim.prog));
@@ -1078,6 +1112,16 @@
         const ss = String(sim.sec % 60).padStart(2, '0');
         clockLblEl.textContent = `${mm}:${ss}`;
         progFillEl.style.width = `${pct}%`;
+
+        if (progToastEl && !progToastEl.classList.contains('hidden')) {
+          document.getElementById('ch4-pt-phase').textContent = `${phase} · ${pct}%`;
+          document.getElementById('ch4-pt-clock').textContent = `${mm}:${ss} / 01:30`;
+          document.getElementById('ch4-pt-fill').style.width = `${pct}%`;
+          const stepIdx = pct < 20 ? 0 : pct < 70 ? 1 : pct < 100 ? 2 : 3;
+          progToastEl.querySelectorAll('[data-pt-step]').forEach((el) => {
+            el.classList.toggle('is-cur', Number(el.dataset.ptStep) === stepIdx);
+          });
+        }
 
         const dispSpo2 = sim.artifact === 'spo2_probe' ? 78 : Math.round(sim.spo2);
         const dispEtco2 = sim.artifact === 'circuit_disconnect' ? 0 : Math.round(sim.etco2);
