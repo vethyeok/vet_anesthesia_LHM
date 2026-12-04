@@ -3058,6 +3058,10 @@ footer {
   box-shadow: none;
 }
 
+.ch1-ctrl-handle {
+  background: transparent;
+}
+
 .ch1-ctrl-handle-bar {
   background: rgba(139, 111, 82, 0.30);
   box-shadow: none;
