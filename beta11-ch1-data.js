@@ -141,36 +141,51 @@
     return { sp, ref: REF[sp], vbgM, vbgC, cbc, chem, flagOf: (k, v) => flagOf(sp, k, v) };
   }
 
-  /* 11 Fixed Scenarios: Tutorial + 5 Dog Cases + 5 Cat Cases */
+  /* 11 Fixed Scenarios: Tutorial + 5 Dog Cases + 5 Cat Cases (final_anesthesia_scenarios.md) */
   const FIXED_CASES = {
     tutorial: {
       id: 'tutorial',
       species: 'dog',
       name: '코코',
       breed: '말티즈',
-      age: '2세',
+      age: '1Y 8M',
       weight: 3.4,
-      sex: '미중성화 암컷 (IF)',
-      chiefComplaint: '예방적 난소자궁적출술(중성화) 및 스케일링 예정',
+      sex: 'Female (F)',
+      chiefComplaint: '예방적 난소자궁적출술 (OHE)',
+      patientTemperament: '얌전',
       ownerPersonality: 'neutral',
-      ownerLevel: 2,
-      ownerGreeting: '안녕하세요 선생님, 오늘 코코 중성화 수술 전에 검사 받으러 왔습니다.',
-      ownerClue: '예방적 중성화 수술 내원. 12시간 금식 완료, 수술·알러지 이력 없고 평소 활력과 식욕 매우 양호함.',
+      ownerLevel: 3,
+      ownerGreeting: '안녕하세요 선생님, 오늘 코코 예방적 중성화 수술 전에 검사 받으러 왔습니다.',
+      ownerClue: '예방적 OHE 내원. 사료 6시간 금식 완료 · 물 자유급여. 식욕·활력 매우 양호, 수술·기왕력·알러지 없음. 환자 성향: 얌전.',
       history: [
         { key: 'hx_surg', label: '수술 이력', text: '이전 마취 및 수술 이력 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
         { key: 'hx_allergy', label: '알러지', text: '약물 및 식이 알러지 특이사항 없음', keywords: ['알러지', '과민', '부작용', '두드러기'] },
-        { key: 'hx_fast', label: '금식 / 특이사항', text: '12시간 금식 완료, 복용 약물 없음, 활력·식욕 정상', keywords: ['금식', '밥', '먹', '약', '복용', '증상', '특이'] }
+        { key: 'hx_fast', label: '금식 / 특이사항', text: '사료 6시간 금식 완료 · 물 자유급여, 식욕·활력 매우 양호, 기왕력 없음 (환자 성향: 얌전)', keywords: ['금식', '밥', '물', '먹', '약', '복용', '증상', '특이', '성격', '성향'] }
       ],
-      pe: { bt: 38.4, bpSys: 122, bpDia: 76, bpMap: 91, cuff: 2, hr: 112, rr: 24, crt: 1.5, mmc: 'wet - pink', auscHeart: '심잡음 없음 (정상 심음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음' },
+      pe: { bt: 38.4, bpSys: 122, bpDia: 76, bpMap: 91, cuff: 2, hr: 112, rr: 24, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (심잡음 없음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR (정상 동리듬)' },
       lab: { pH: 7.40, pCO2: 39, pO2: 43, Na: 146, K: 4.3, Cl: 113, iCa: 1.26, Hct: 44, WBC: 9.2, PLT: 310, ALP: 58, ALT: 36, BUN: 14, Crea: 0.8, Glu: 98, TP: 6.4, ALB: 3.4 },
+      labOmitted: ['special'],
+      labNote: '특수검사(T4·Cortisol·cPL·proBNP·SDMA) 생략 / 전 항목 정상',
       imaging: {
-        thoracic: { vhs: '9.6v', vlas: '1.9v (RLAD 1.4v)', trachea: '5.8 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (특이 침윤 없음)', extra: '흉강 내 특이 소견 없음' },
+        thoracic: { vhs: '9.6v', vlas: '1.9v (RLAD 1.4v)', trachea: '5.8 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (특이 침윤 없음)', extra: '복부·심초음파 생략' },
         abdominal: null,
-        ultrasound: null
+        ultrasound: null,
+        echo: null
       },
       trueAsa: 1,
       trueEmergency: false,
-      truePrognosis: 'Good'
+      truePrognosis: 'Good',
+      surgeryScenario: {
+        durationSec: 90,
+        randomEventRange: [1, 1],
+        events: [
+          { sec: 15, type: 'incision', label: '피부 절개 및 복강 진입' },
+          { sec: 45, type: 'pain_tachy', label: '난소 걸이인대 견인 — 통증성 빈맥·혈압 경도 상승' },
+          { sec: 75, type: 'hypothermia', label: '복벽·피부 봉합 및 체온 경도 하강' }
+        ]
+      },
+      hospitalization: '당일 퇴원 (각성·자발 보행 확인 후 귀가)',
+      aftercare: '귀가 4~6시간 후 소량 음수 → 구토 없으면 1/3량 부드러운 사료 / 경구 진통제 3~5일(청정 수술로 루틴 항생제 생략) + 넥카라 10일 / 10일간 목욕·격한 운동 금지 / 구토·창상 출혈·호흡곤란 시 즉시 내원'
     },
 
     asymp_dog: {
@@ -178,119 +193,92 @@
       species: 'dog',
       name: '보리',
       breed: '토이 푸들',
-      age: '1세 6개월',
-      weight: 4.2,
-      sex: '미중성화 수컷 (IM)',
-      chiefComplaint: '정기 중성화 수술(거세) 및 유치 발치',
+      age: '1Y 2M',
+      weight: 3.8,
+      sex: 'Male (M)',
+      chiefComplaint: '정기 거세술(Orchiectomy) 및 상악 잔존 유치 발치',
+      patientTemperament: '흥분',
       ownerPersonality: 'optimistic',
-      ownerLevel: 2,
-      ownerGreeting: '선생님 안녕하세요! 보리 오늘 중성화랑 유치 빼러 왔어요. 평소 워낙 튼튼해서 금방 끝나겠죠?',
-      ownerClue: '건강한 어린 수컷 푸들. 어젯밤 10시부터 금식, 예방접종 완료, 수술·알러지·기저질환 전혀 없음.',
+      ownerLevel: 4,
+      ownerGreeting: '선생님 안녕하세요! 보리 정기 거세술이랑 상악 잔존 유치 발치하러 왔어요. 평소 튼튼해서 문제없겠죠?',
+      ownerClue: '건강한 어린 수컷 푸들. 사료 6시간 금식 완료 · 물 자유급여. 식욕·활력 왕성, 수술·기왕력·알러지 없음. 환자 성향: 흥분.',
       history: [
         { key: 'hx_surg', label: '수술 이력', text: '없음 (첫 전신마취)', keywords: ['수술', '마취', '이전', '경험', '이력'] },
         { key: 'hx_allergy', label: '알러지', text: '알려진 약물·음식 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_fast', label: '금식 / 복용약', text: '10시간 금식 완료, 복용 약물 없음, 심장사상충 예방 중', keywords: ['금식', '밥', '먹', '약', '복용', '예방', '특이'] }
+        { key: 'hx_fast', label: '금식 / 복용약', text: '사료 6시간 금식 완료 · 물 자유급여, 식욕·활력 왕성, 기왕력 없음 (환자 성향: 흥분)', keywords: ['금식', '밥', '물', '먹', '약', '복용', '예방', '특이', '성격', '성향'] }
       ],
-      pe: { bt: 38.5, bpSys: 126, bpDia: 78, bpMap: 94, cuff: 2, hr: 108, rr: 22, crt: 1.5, mmc: 'wet - pink', auscHeart: '심잡음 없음 (정상 심음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음' },
+      pe: { bt: 38.5, bpSys: 128, bpDia: 80, bpMap: 96, cuff: 2, hr: 124, rr: 26, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (심잡음 없음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR (경도 동성부정맥)' },
       lab: { pH: 7.41, pCO2: 38, pO2: 44, Na: 147, K: 4.4, Cl: 112, iCa: 1.27, Hct: 46, WBC: 8.9, PLT: 295, ALP: 64, ALT: 34, BUN: 15, Crea: 0.9, Glu: 101, TP: 6.5, ALB: 3.5 },
+      labOmitted: ['special'],
+      labNote: '특수검사 생략 / 전 항목 정상',
       imaging: {
-        thoracic: { vhs: '9.8v', vlas: '2.0v (RLAD 1.5v)', trachea: '6.4 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (침윤 및 종괴 없음)', extra: '특이사항 없음' },
+        thoracic: { vhs: '9.8v', vlas: '2.0v (RLAD 1.5v)', trachea: '6.2 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (침윤 및 종괴 없음)', extra: '특이사항 없음' },
         abdominal: null,
-        ultrasound: null
+        ultrasound: null,
+        echo: null
       },
       trueAsa: 1,
       trueEmergency: false,
-      truePrognosis: 'Good'
-    },
-
-    asymp_cat: {
-      id: 'asymp_cat',
-      species: 'cat',
-      name: '치즈',
-      breed: '코리안 숏헤어',
-      age: '1세',
-      weight: 3.8,
-      sex: '미중성화 암컷 (IF)',
-      chiefComplaint: '예방적 중성화 수술(OHE) 내원',
-      ownerPersonality: 'indifferent',
-      ownerLevel: 1,
-      ownerGreeting: '네, 치즈 중성화 예약하고 왔어요. 검사하고 알아서 잘 진행해 주세요.',
-      ownerClue: '실내 생활 중인 1세 건강한 암컷 고양이. 어젯밤부터 사료 치워 둠. 수술·알러지 이력 없고 기침·구토 없음.',
-      history: [
-        { key: 'hx_surg', label: '수술 이력', text: '이전 수술 및 마취 이력 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '특이 알러지 이력 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_fast', label: '금식 / 특이사항', text: '10시간 금식 완료, 실내 사육, 복용 약물 및 이상 증상 없음', keywords: ['금식', '밥', '먹', '사료', '약', '복용', '증상', '특이'] }
-      ],
-      pe: { bt: 38.6, bpSys: 132, bpDia: 82, bpMap: 99, cuff: 2, hr: 168, rr: 28, crt: 1.5, mmc: 'wet - pink', auscHeart: '심잡음 없음 (정상 심음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음' },
-      lab: { pH: 7.37, pCO2: 36, pO2: 43, Na: 151, K: 4.1, Cl: 120, iCa: 1.23, Hct: 39, WBC: 9.6, PLT: 320, ALP: 42, ALT: 40, BUN: 21, Crea: 1.1, Glu: 118, TP: 6.8, ALB: 3.3, proBNP: 38, SAA: 1.2 },
-      imaging: {
-        thoracic: { vhs: '7.4v', vlas: '1.6v (RLAD 1.2v)', trachea: '5.6 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (폐수종·흉수 없음)', extra: '심장 음영 정상' },
-        abdominal: null,
-        ultrasound: null
+      truePrognosis: 'Good',
+      surgeryScenario: {
+        durationSec: 90,
+        randomEventRange: [1, 2],
+        events: [
+          { sec: 12, type: 'incision', label: '음낭 전방 피부 절개' },
+          { sec: 32, type: 'vagal_brady', label: '정삭 견인 — 일시적 미주신경 서맥 또는 통증 반응' },
+          { sec: 56, type: 'pain_tachy', label: '상악 잔존 유치 발치 — 구강 자극 빈맥' },
+          { sec: 78, type: 'hypothermia', label: '봉합 및 소형견 체온 하강' }
+        ]
       },
-      trueAsa: 1,
-      trueEmergency: false,
-      truePrognosis: 'Good'
+      hospitalization: '당일 퇴원',
+      aftercare: '당일 저녁 소량 음수 후 불린 사료 급여(발치 부위 보호) / 진통제 3~5일(구강 염증 소견 시 항생제 선별 처방) + 넥카라 7~10일 / 딱딱한 간식·격한 산책 제한 / 출혈·과도한 핥기·구토 시 내원'
     },
 
     mild_dog: {
       id: 'mild_dog',
       species: 'dog',
-      name: '몽이',
-      breed: '비숑 프리제',
-      age: '6세',
-      weight: 6.1,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '좌측 슬개골 탈구(MPL 2기) 교정술 예정',
-      ownerPersonality: 'neutral',
-      ownerLevel: 3,
-      ownerGreeting: '안녕하세요 선생님. 몽이 왼쪽 뒷다리 슬개골 수술 전에 검사 받으러 왔습니다.',
-      ownerClue: '2년 전 중성화 마취 무탈함. 아토피로 아포퀠 복용 중. 닭고기 알러지 있음. 어젯밤부터 금식했고 간헐적 파행 외 전신 상태 양호.',
-      history: [
-        { key: 'hx_surg', label: '수술 이력', text: '4세 때 중성화 수술 (마취 합병증 없음)', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '닭고기 식이 알러지 및 경도 아토피 피부염', keywords: ['알러지', '과민', '피부', '부작용'] },
-        { key: 'hx_med', label: '복용약 / 금식', text: 'Oclacitinib(아포퀠) 복용 중, 12시간 금식 완료', keywords: ['약', '복용', '금식', '밥', '먹', '병력', '특이'] }
-      ],
-      pe: { bt: 38.6, bpSys: 134, bpDia: 84, bpMap: 101, cuff: 3, hr: 116, rr: 26, crt: 1.5, mmc: 'wet - pink', auscHeart: '심잡음 없음 (정상 심음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음' },
-      lab: { pH: 7.39, pCO2: 39, pO2: 42, Na: 146, K: 4.3, Cl: 113, iCa: 1.25, Hct: 45, WBC: 10.6, PLT: 315, ALP: 162, ALT: 68, BUN: 17, Crea: 1.0, Glu: 104, TP: 6.8, ALB: 3.3, CRP: 6.5 },
-      imaging: {
-        thoracic: { vhs: '10.1v', vlas: '2.1v (RLAD 1.6v)', trachea: '7.8 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (경미한 기관지 패턴)', extra: '심폐 특이 이상 없음' },
-        abdominal: '간 크기 정상, 위장 내 가스 소량, 신장 크기 정상, 좌측 슬개골 내측 변위 소견',
-        ultrasound: null
-      },
-      trueAsa: 2,
-      trueEmergency: false,
-      truePrognosis: 'Good'
-    },
-
-    mild_cat: {
-      id: 'mild_cat',
-      species: 'cat',
-      name: '루나',
-      breed: '브리티시 숏헤어',
-      age: '5세',
-      weight: 5.8,
-      sex: '중성화 암컷 (SF)',
-      chiefComplaint: '치아흡수병변(FORL) 및 치은염 발치 예정',
+      name: '뭉치',
+      breed: '프렌치 불독',
+      age: '3Y 6M',
+      weight: 11.2,
+      sex: 'Castrated male (CM)',
+      chiefComplaint: '좌측 슬개골 내측 탈구(MPL 2기) 교정술 (활차구 성형 + 경골조면 이식)',
+      patientTemperament: '흥분',
       ownerPersonality: 'anxious',
       ownerLevel: 3,
-      ownerGreeting: '선생님, 루나가 요즘 사료를 씹다가 떨어뜨려서 치과 수술을 해야 한다는데 마취가 괜찮을까요?',
-      ownerClue: '1세 때 중성화 마취 무탈. 약간 과체중(BCS 7/9)이고 병원 오면 긴장을 많이 함. 약물 알러지 없고 10시간 금식 완료.',
+      ownerGreeting: '선생님, 뭉치 왼쪽 슬개골 수술하러 왔는데 단두종이라 마취할 때 숨쉬기 힘들어할까 봐 너무 걱정돼요.',
+      ownerClue: '프렌치 불독(단두종·Barrel chest). 사료 6시간 금식 완료 · 물 자유급여. 평소 코골이·흥분 시 거친 상부기도음(경도 BOAS). 중성화 이력 1회(특이사항 없음). 식이 아토피 경도. 환자 성향: 흥분.',
       history: [
-        { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술 (특이 합병증 없음)', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '특이사항 / 금식', text: '경도 비만(BCS 7/9), 병원 스트레스 심함, 10시간 금식 완료', keywords: ['약', '복용', '금식', '밥', '먹', '증상', '체중', '비만', '특이'] }
+        { key: 'hx_surg', label: '수술 이력', text: '중성화 수술 이력 1회 (특이사항 없음)', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '식이 아토피 경도 (약물 알러지 없음)', keywords: ['알러지', '과민', '부작용', '아토피', '피부'] },
+        { key: 'hx_med', label: '기왕력 / 기도 특성', text: '평소 코골이·흥분 시 거친 상부기도음(경도 BOAS), 식욕·활력 양호', keywords: ['코골이', '호흡', '기도', '단두', '병력', '질환', '증상'] },
+        { key: 'hx_fast', label: '금식 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여 (환자 성향: 흥분)', keywords: ['금식', '밥', '물', '먹', '성격', '성향'] }
       ],
-      pe: { bt: 38.7, bpSys: 148, bpDia: 92, bpMap: 111, cuff: 2, hr: 186, rr: 34, crt: 1.5, mmc: 'wet - pink', auscHeart: '심잡음 없음 (스트레스성 빈맥)', auscLung: '정상 폐포음 (경도 빠른 호흡)', auscBowel: '정상 복명음' },
-      lab: { pH: 7.36, pCO2: 35, pO2: 43, Na: 152, K: 4.2, Cl: 120, iCa: 1.24, Hct: 40, WBC: 12.1, PLT: 305, ALP: 52, ALT: 54, BUN: 24, Crea: 1.4, Glu: 178, TP: 7.3, ALB: 3.4, proBNP: 58, SAA: 4.2 },
+      pe: { bt: 38.6, bpSys: 132, bpDia: 82, bpMap: 99, cuff: 3, hr: 116, rr: 32, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (심잡음 없음)', auscLung: '상부기도 협착음(Stertor) 전도', auscBowel: '정상 복명음', ecg: 'NSR (호흡성 동성부정맥 뚜렷)' },
+      lab: { pH: 7.38, pCO2: 47, pO2: 40, Na: 147, K: 4.3, Cl: 112, iCa: 1.25, Hct: 56, HCT: 56, WBC: 10.6, PLT: 285, ALP: 76, ALT: 48, BUN: 17, Crea: 1.0, Glu: 102, TP: 6.7, ALB: 3.4 },
+      labOmitted: ['T4', 'Cortisol'],
+      labNote: '특수검사 중 T4·Cortisol 생략 / 단두종 만성 경도 상부기도 저항 보상(pCO₂↑, cHCO₃⁻↑, HCT↑)',
       imaging: {
-        thoracic: { vhs: '7.6v', vlas: '1.7v (RLAD 1.3v)', trachea: '6.2 mm (정상 주행 및 내경 유지)', lung: '정상 폐야 (흉벽 지방 침착 경도)', extra: '심비대 소견 없음' },
+        thoracic: { vhs: '11.4v (Barrel chest · 품종 정상 상한)', vlas: '2.1v', trachea: '협소 (TD/TI 0.14 · 저형성 기관)', lung: '정상 폐야 (폐수종·침윤 없음)', extra: '단두종·Barrel chest 특성으로 삽관 튜브 사이즈 한 단계 하향 및 발관 후 기도 폐색 주의' },
         abdominal: null,
-        ultrasound: '심장 초음파: LA/Ao 1.25, IVSd 4.8 mm, LVPWd 4.6 mm (비대성 심근병증 소견 없음)'
+        ultrasound: null,
+        echo: null
       },
       trueAsa: 2,
       trueEmergency: false,
-      truePrognosis: 'Fair'
+      truePrognosis: 'Good',
+      surgeryScenario: {
+        durationSec: 90,
+        randomEventRange: [1, 2],
+        events: [
+          { sec: 14, type: 'hypercapnia', label: '슬관절 절개 및 단두종 자발환기 저하 — ETCO₂↑' },
+          { sec: 36, type: 'pain_tachy', label: '활차구 절골 — 강한 골막 통증 빈맥' },
+          { sec: 60, type: 'hypotension', label: '경골조면 고정 — 일시적 혈압 변동' },
+          { sec: 80, type: 'ett_kink', label: '관절낭 봉합 및 기도 분비물 증가' }
+        ]
+      },
+      hospitalization: '1일 입원 (정형외과 통증 관리 및 단두종 발관 후 기도 모니터링)',
+      aftercare: '퇴원 당일 소량 음수·사료 / 경구 진통제·항생제 7~10일 + 넥카라 2주 / 4주간 케이지 안정·점프·계단 금지 / 호흡곤란·청색증·창상 부종·파행 악화 시 즉시 내원'
     },
 
     geriatric_dog: {
@@ -298,123 +286,95 @@
       species: 'dog',
       name: '초코',
       breed: '말티즈',
-      age: '13세',
-      weight: 4.6,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '중등도 치주염 다발 발치 및 스케일링 예정',
+      age: '12Y 4M',
+      weight: 4.1,
+      sex: 'Female spayed (FS)',
+      chiefComplaint: '우측 제4~5 유선종양(MGT, 직경 2.5 cm) 부분 유선절제술',
+      patientTemperament: '불안',
       ownerPersonality: 'anxious',
-      ownerLevel: 4,
-      ownerGreeting: '선생님, 초코가 나이가 많고 심장약도 먹고 있어서 치과 마취가 너무 걱정돼요. 꼼꼼히 봐주세요.',
-      ownerClue: '1년 전 MMVD Stage B2 진단, 피모벤단(베트메딘) BID 복용 중. 아침 심장약은 소량 물과 복용했고 사료는 10시간 금식. 가끔 흥분 시 켁켁거리는 기침 있음.',
+      ownerLevel: 5,
+      ownerGreeting: '선생님, 초코가 MMVD Stage B2로 Pimobendan 복용 중인데 유선종양 수술 마취 시 수액 과부하나 혈압 저하가 괜찮을까요?',
+      ownerClue: '12세 노령 말티즈. 사료 6시간 금식 완료 · 물 자유급여. 식욕 양호, 야간 간헐적 마른기침. 6년 전 중성화. MMVD Stage B2로 Pimobendan 0.25 mg/kg BID 복용 중(당일 아침 정상 투여 완료, 폐수종 이력 없음). 알러지 없음. 환자 성향: 불안.',
       history: [
-        { key: 'hx_surg', label: '수술 이력', text: '2세 중성화 수술 이후 전신마취 이력 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_surg', label: '수술 이력', text: '6년 전 중성화 수술 이력', keywords: ['수술', '마취', '이전', '경험', '이력'] },
         { key: 'hx_allergy', label: '알러지', text: '알려진 약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '기저질환 / 복용약', text: 'MMVD Stage B2 진단, Pimobendan BID 복용 중 (아침 약 투여함)', keywords: ['심장', '약', '복용', '질환', '병력', '피모벤단', '베트메딘'] },
-        { key: 'hx_fast', label: '금식 / 최근 증상', text: '10시간 금식 완료, 흥분 시 간헐적 마른 기침 동반', keywords: ['금식', '밥', '기침', '호흡', '증상', '특이'] }
+        { key: 'hx_med', label: '기왕력 / 복용약', text: 'MMVD Stage B2 — Pimobendan 0.25 mg/kg BID 복용 중(마취 당일 정상 유지), 폐수종 이력 없음, 야간 간헐적 마른기침', keywords: ['심장', '기침', '약', '복용', '피모벤단', '질환', '병력', '잡음'] },
+        { key: 'hx_fast', label: '금식 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여, 식욕 양호 (환자 성향: 불안)', keywords: ['금식', '밥', '물', '먹', '성격', '성향'] }
       ],
-      pe: { bt: 38.2, bpSys: 138, bpDia: 84, bpMap: 102, cuff: 2, hr: 134, rr: 32, crt: 2.0, mmc: 'wet - pink', auscHeart: '좌측 심첨부 수축기 심잡음 Grade 3/6', auscLung: '전반적 거친 폐음 (수포음 없음)', auscBowel: '정상 복명음' },
-      lab: { pH: 7.38, pCO2: 38, pO2: 41, Na: 145, K: 4.5, Cl: 112, iCa: 1.24, Hct: 41, WBC: 11.4, PLT: 340, ALP: 196, ALT: 88, BUN: 29, Crea: 1.3, Glu: 102, TP: 6.9, ALB: 3.1, proBNP: 1420, SDMA: 13, CRP: 8.5 },
+      pe: { bt: 38.2, bpSys: 138, bpDia: 84, bpMap: 102, cuff: 2, hr: 132, rr: 28, crt: 1.5, mmc: 'wet - pink', auscHeart: '좌측 심첨부 수축기 심잡음 Grade 3/6', auscLung: '정상 폐포음 (수포음 없음)', auscBowel: '정상 복명음', ecg: 'NSR (P파 경도 확장)' },
+      lab: { pH: 7.39, pCO2: 39, pO2: 41, Na: 146, K: 4.5, Cl: 113, iCa: 1.24, Hct: 42, WBC: 10.2, PLT: 325, ALP: 218, ALT: 68, BUN: 31, Crea: 1.2, Glu: 104, TP: 6.8, ALB: 3.3, proBNP: 1380, SDMA: 12 },
+      labOmitted: [],
+      labNote: '전 항목 시행 / ALP↑, BUN 경도↑, proBNP↑ (MMVD B2)',
       imaging: {
-        thoracic: { vhs: '11.3v (경도~중등도 심비대)', vlas: '2.6v (RLAD 2.0v · 좌심방 확장)', trachea: '6.2 mm (기관 원위부 경도 등쪽 변위)', lung: '폐정맥 경도 확장, 명확한 폐수종 침윤 없음', extra: 'MMVD Stage B2 부합' },
-        abdominal: '간 실질 경도 종대, 신장 크기 정상 범위',
-        ultrasound: '심장 초음파: LA/Ao 1.72, LVIDDn 1.78, 승모판 역류(MR) 중등도, 폐고혈압 소견 없음'
+        thoracic: { vhs: '11.2v (H · 좌심방·좌심실 경도 확장)', vlas: '2.5v (H)', trachea: '5.5 mm (경도 등쪽 거상)', lung: '정상 폐야 (폐수종·폐 전이 결절 없음)', extra: '수술 중 수액 속도 제한(3~5 mL/kg/hr) 권장' },
+        abdominal: null,
+        ultrasound: '복부 초음파: 간 경도 비대, 전이 소견 없음 | 심장 초음파: LA:Ao 1.68, LVIDDn 1.76, E peak 0.92 m/s, LV wall 정상 (MMVD Stage B2 보상 상태)',
+        echo: 'LA:Ao 1.68 · LVIDDn 1.76 · E peak 0.92 m/s · LV wall 정상 (MMVD Stage B2 보상 상태)'
       },
       trueAsa: 3,
       trueEmergency: false,
-      truePrognosis: 'Fair'
-    },
-
-    geriatric_cat: {
-      id: 'geriatric_cat',
-      species: 'cat',
-      name: '나비',
-      breed: '페르시안',
-      age: '14세',
-      weight: 3.4,
-      sex: '중성화 암컷 (SF)',
-      chiefComplaint: '만성 구내염 및 치주염 전발치 예정',
-      ownerPersonality: 'neutral',
-      ownerLevel: 4,
-      ownerGreeting: '안녕하세요. 나비가 14살인데 구내염 때문에 밥을 잘 못 먹어서 발치 상담하러 왔습니다.',
-      ownerClue: '만성신장병 IRIS Stage 2 관리 중(신장 처방식, 텔미사르탄 복용). 최근 2개월간 물을 많이 마시고 체중이 0.4kg 빠짐. 8시간 금식함.',
-      history: [
-        { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술 외 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '특이 약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '기저질환 / 복용약', text: '만성신장병(CKD IRIS 2기), Telmisartan(세민트라) 복용 중', keywords: ['신장', '약', '복용', '질환', '병력', '세민트라', '혈압'] },
-        { key: 'hx_fast', label: '금식 / 최근 증상', text: '8시간 금식 완료, 최근 다음다뇨 및 0.4kg 체중 감소', keywords: ['금식', '밥', '물', '체중', '증상', '구토', '특이'] }
-      ],
-      pe: { bt: 37.9, bpSys: 162, bpDia: 96, bpMap: 118, cuff: 2, hr: 196, rr: 32, crt: 2.0, mmc: 'slightly dry - pale pink', auscHeart: '흉골연 수축기 심잡음 Grade 2/6', auscLung: '정상 폐포음 (경도 거친 호흡음)', auscBowel: '경도 감소된 복명음' },
-      lab: { pH: 7.30, pCO2: 34, pO2: 41, Na: 153, K: 3.4, Cl: 121, iCa: 1.21, Hct: 28, WBC: 12.8, PLT: 260, ALP: 74, ALT: 98, BUN: 48, Crea: 2.6, Phos: 6.4, Glu: 132, TP: 7.8, ALB: 3.1, proBNP: 135, T4: 5.4, SDMA: 19, SAA: 6.4 },
-      imaging: {
-        thoracic: { vhs: '7.9v (경계성 심비대)', vlas: '1.8v (RLAD 1.4v)', trachea: '5.4 mm (정상 주행 및 내경 유지)', lung: '노령성 경도 기관지 패턴, 폐수종 없음', extra: '경계성 좌심실 비대 의심' },
-        abdominal: '양측 신장 크기 경도 감소 및 변연 불규칙(만성신장병 변화)',
-        ultrasound: '복부 초음파: 양측 신피질 에코 증가, 피수질 경계 불명확 / 심초음파: IVSd 5.8mm 경도 비대'
+      truePrognosis: 'Fair',
+      surgeryScenario: {
+        durationSec: 120,
+        randomEventRange: [1, 3],
+        events: [
+          { sec: 16, type: 'incision', label: '피부·피하 광범위 박리' },
+          { sec: 38, type: 'hypotension', label: '유선 혈관 결찰 중 출혈 — MAP 하강' },
+          { sec: 62, type: 'hypothermia', label: '노령·소형견 체온 하강 및 MAC 민감도 상승' },
+          { sec: 86, type: 'pain_tachy', label: '심부 조직 봉합 — 통증성 빈맥' },
+          { sec: 108, type: 'fluid_caution', label: '피부 봉합 — MMVD B2 수액 과부하 주의' }
+        ]
       },
-      trueAsa: 3,
-      trueEmergency: false,
-      truePrognosis: 'Guarded'
+      hospitalization: '2일 입원 (수액 속도 제한 관리, 진통 및 심폐 안정 관찰)',
+      aftercare: '퇴원 후 기존 심장약(Pimobendan) 즉시 유지 + 경구 진통제 5~7일(감염 소견 시 항생제 선별 처방) + 넥카라 2주 / 소량 분할 식이 / 안정 시 호흡수(SRR) 30회/분 초과·기침 악화·창상 벌어짐 시 즉시 내원'
     },
 
     severe_dog: {
       id: 'severe_dog',
       species: 'dog',
-      name: '똘이',
+      name: '해피',
       breed: '시츄',
-      age: '11세',
-      weight: 6.8,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '2일간 지속된 구토·황달·복통으로 담낭절제술 의뢰',
-      ownerPersonality: 'urgent',
-      ownerLevel: 3,
-      ownerGreeting: '선생님, 똘이가 이틀 전부터 계속 토하고 눈 흰자가 노랗게 변해서 큰 병원으로 가보래요! 수술해야 하나요?',
-      ownerClue: '이전 병원에서 담낭점액종 의심 소견 듣고 전원됨. 이틀째 절식 및 구토 반복, 기력 극심 저하. 쿠싱 의심 이력 있으나 투약 전.',
-      history: [
-        { key: 'hx_surg', label: '수술 이력', text: '3세 중성화 외 수술 이력 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '병력 / 최근 증상', text: '이틀간 반복 구토·식욕부진·황달·복부 통증, 이전 병원 담낭점액종 의심', keywords: ['구토', '황달', '담낭', '복통', '증상', '약', '병력', '질환'] },
-        { key: 'hx_fast', label: '금식 상태', text: '48시간 이상 자발적 절식 (물 소량 섭취 후 구토)', keywords: ['금식', '밥', '먹', '물', '특이'] }
-      ],
-      pe: { bt: 39.4, bpSys: 92, bpDia: 54, bpMap: 67, cuff: 3, hr: 152, rr: 38, crt: 2.5, mmc: 'dry - yellow (icteric)', auscHeart: '심잡음 없음 (빈맥 · 약한 맥박)', auscLung: '얕고 빠른 호흡음 (수포음 없음)', auscBowel: '복명음 현저히 감소 (전복부 압통)' },
-      lab: { pH: 7.26, pCO2: 33, pO2: 38, Na: 139, K: 3.5, Cl: 103, iCa: 1.11, Hct: 34, WBC: 26.4, neuP: 84, lymP: 7, PLT: 168, ALP: 1840, ALT: 620, AST: 215, GGT: 64, BUN: 34, Crea: 1.5, Tchol: 388, Glu: 78, TP: 5.4, ALB: 2.1, CRP: 118, cPL: 480 },
-      imaging: {
-        thoracic: { vhs: '10.0v', vlas: '2.0v (RLAD 1.5v)', trachea: '7.9 mm (정상 주행 및 내경 유지)', lung: '특이 폐침윤 없음', extra: '횡격막 전방 특이 소견 없음' },
-        abdominal: '전복부 장막 디테일 감소(복수/복막염 의심), 간 종대, 담낭 영역 연부조직 음영 증가',
-        ultrasound: '복부 초음파: 담낭 내 전형적 키위 패턴(담낭점액종), 담낭벽 비후 및 연속성 소실 의심, 담낭 주위 고에코 지방 및 소량 복수(담즙성 복막염 의심)'
-      },
-      trueAsa: 4,
-      trueEmergency: true,
-      truePrognosis: 'Poor'
-    },
-
-    severe_cat: {
-      id: 'severe_cat',
-      species: 'cat',
-      name: '까미',
-      breed: '러시안 블루',
-      age: '9세',
-      weight: 5.2,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '36시간 무뇨 및 잦은 화장실 들락거림, 기력 저하로 응급 내원',
+      age: '10Y 6M',
+      weight: 6.4,
+      sex: 'Female (F)',
+      chiefComplaint: '폐쇄성 자궁축농증(Closed Pyometra) 응급 난소자궁적출술',
+      patientTemperament: '얌전(무기력)',
       ownerPersonality: 'urgent',
       ownerLevel: 2,
-      ownerGreeting: '선생님 빨리 좀 봐주세요! 까미가 어제 아침부터 소변을 한 방울도 못 누고 지금 축 늘어졌어요!',
-      ownerClue: '36시간째 배뇨 불가, 어제저녁부터 3회 구토, 오늘 아침부터 옆으로 누워 기력 없음. 과거 방광염 1회 앓은 적 있음.',
+      ownerGreeting: '선생님 해피가 이틀째 밥도 못 먹고 토하면서 축 처져 있어요! 심장약이랑 신장 사료 먹던 아이인데 바로 수술해야 하나요?',
+      ownerClue: '시츄(단두종). 24시간 이상 절식(금식 상태). 2일간 식욕 절폐·구토 3회·다음다뇨·심한 무기력. MMVD Stage B2(MINE score severe — Pimobendan + 예방적 Furosemide 복용 중) + CKD Stage 2(신장 처방식). 알러지 없음. 환자 성향: 얌전(무기력).',
       history: [
-        { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술', keywords: ['수술', '마취', '이전', '경험', '이력'] },
-        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '병력 / 증상', text: '36시간 무뇨(요도폐색 의심), 구토 3회, 과거 하부요로계질환(FLUTD) 이력', keywords: ['소변', '배뇨', '무뇨', '요도', '방광', '구토', '증상', '병력', '약'] },
-        { key: 'hx_fast', label: '금식 상태', text: '24시간 이상 식욕 전무', keywords: ['금식', '밥', '먹', '특이'] }
+        { key: 'hx_surg', label: '수술 이력', text: '이전 수술 이력 없음 (미중성화 암컷)', keywords: ['수술', '마취', '이전', '경험', '이력', '중성화'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_med', label: '기왕력 / 복용약', text: 'MMVD Stage B2 (MINE score severe: Pimobendan + 예방적 Furosemide 복용 중) + CKD Stage 2 (신장 처방식)', keywords: ['심장', '신장', '약', '복용', '이뇨제', '질환', '병력', '피모벤단'] },
+        { key: 'hx_fast', label: '급성 증상 / 금식', text: '24시간 이상 절식, 2일간 식욕 절폐·구토 3회·다음다뇨·심한 무기력 (환자 성향: 얌전/무기력)', keywords: ['금식', '밥', '토', '구토', '물', '음수', '증상', '무기력', '성향'] }
       ],
-      pe: { bt: 36.6, bpSys: 88, bpDia: 52, bpMap: 64, cuff: 2, hr: 118, rr: 36, crt: 2.8, mmc: 'dry - pale pink', auscHeart: '서맥 및 부정맥 의심 (심잡음 없음)', auscLung: '정상 폐포음 (빠른 얕은 호흡)', auscBowel: '복명음 감소 (하복부 방광 극심 팽만·경직)' },
-      lab: { pH: 7.18, pCO2: 31, pO2: 36, Na: 144, K: 7.4, Cl: 114, iCa: 0.96, Hct: 47, WBC: 16.2, PLT: 245, ALP: 46, ALT: 62, BUN: 112, Crea: 7.8, Phos: 9.8, Glu: 164, TP: 8.2, ALB: 3.6, SDMA: 42, SAA: 18 },
+      pe: { bt: 39.6, bpSys: 94, bpDia: 54, bpMap: 67, cuff: 2, hr: 156, rr: 38, crt: 2.5, mmc: 'dry - congested (탈수 7%)', auscHeart: '좌측 수축기 심잡음 Grade 3/6', auscLung: '거친 상부기도음 (수포음 없음)', auscBowel: '복부 팽만 및 압통 · 복명음 감소', ecg: 'Sinus Tachycardia' },
+      lab: { pH: 7.31, pCO2: 33, pO2: 40, Na: 144, K: 3.5, Cl: 112, iCa: 1.18, Hct: 34, HCT: 34, WBC: 34.2, neuP: 84, PLT: 148, ALP: 295, ALT: 74, BUN: 44, Crea: 2.2, Glu: 108, TP: 6.2, ALB: 2.2, CRP: 142, SDMA: 19, proBNP: 1520 },
+      labOmitted: [],
+      labNote: '전 항목 시행 / 대사성 산증·저칼륨·백혈구 좌방이동·빈혈·혈소판↓·고질소혈증·저알부민·CRP↑·SDMA↑·proBNP↑',
       imaging: {
-        thoracic: { vhs: '7.5v', vlas: '1.6v (RLAD 1.2v)', trachea: '6.0 mm (정상 주행 및 내경 유지)', lung: '정상 폐야', extra: 'ECG: 서맥 및 Tenting T파, P파 소실 의심(고칼륨혈증)' },
-        abdominal: '방광 극심 팽만, 음경 요도 부위 방사선 비투과성 미세 결석/슬러지 의심',
-        ultrasound: '복부 초음파: 방광 내 다량 에코성 침전물, 양측 신우 경도 확장(수신증 초기)'
+        thoracic: { vhs: '11.1v (H)', vlas: '2.4v (H)', trachea: '단두종 경도 협소', lung: '폐수종 없음 (거친 상부기도음)', extra: '심장(MINE severe B2)과 패혈성 탈수 균형 수액 필수' },
+        abdominal: '복부 X-ray: 후복강 연부조직 관상 구조물 팽만(자궁 종대)',
+        ultrasound: '복부 초음파: 직경 4.2 cm 액체 저류 팽만 자궁각(자궁축농증 확진), 소량 복강 유리액, 양측 신장 피질 에코 증가 | 심장 초음파: LA:Ao 1.95, LVIDDn 2.12, E peak 1.45 m/s (MINE severe B2)',
+        echo: 'LA:Ao 1.95 · LVIDDn 2.12 · E peak 1.45 m/s (MMVD B2, MINE score severe)'
       },
       trueAsa: 4,
       trueEmergency: true,
-      truePrognosis: 'Poor'
+      truePrognosis: 'Poor',
+      surgeryScenario: {
+        durationSec: 120,
+        randomEventRange: [2, 3],
+        events: [
+          { sec: 15, type: 'hypotension', label: '개복 및 패혈성 혈관확장 저혈압 — MAP↓' },
+          { sec: 38, type: 'vagal_brady', label: '팽만 자궁각 견인 — 미주신경 서맥 및 복강 감압 저혈압' },
+          { sec: 64, type: 'hypotension', label: '자궁동맥 결찰 — 출혈 및 관류 저하' },
+          { sec: 88, type: 'hypothermia', label: '복강 세척 — 급격한 저체온' },
+          { sec: 110, type: 'hypercapnia', label: '복벽 봉합 — 잔여 대사성 산증·호흡억제' }
+        ]
+      },
+      hospitalization: '3~4일 집중 입원 (항생제 IV, 심장·신장 균형 수액, 혈압·전해질 모니터링)',
+      aftercare: '입원 중 과수화 여부, 식욕·신수치(BUN/Crea) 회복 확인 후 퇴원 / 경구 항생제·진통제 10~14일 + 기존 심장약 유지 + 넥카라 2주 / 구토·발열·무기력·호흡수 증가 시 즉시 재내원'
     },
 
     emerg_dog: {
@@ -422,30 +382,236 @@
       species: 'dog',
       name: '맥스',
       breed: '저먼 셰퍼드',
-      age: '9세',
-      weight: 34.0,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '식후 2시간 뒤 급성 복부 팽만, 헛구역질 및 허탈로 초응급 내원',
+      age: '8Y 2M',
+      weight: 34.5,
+      sex: 'Castrated male (CM)',
+      chiefComplaint: '급성 위확장염전(GDV) 응급 감압·정복 및 우측 위고정술(Gastropexy)',
+      patientTemperament: '불안(허탈)',
       ownerPersonality: 'urgent',
-      ownerLevel: 5,
-      ownerGreeting: '선생님, 맥스가 저녁 먹고 2시간 만에 배가 북처럼 부풀고 헛구역질하다가 쓰러졌습니다! GDV 같은데 바로 수술 들어가야 하죠?',
-      ownerClue: '저녁 식사 후 급성 복부 팽만 및 비생산성 헛구역질, 20분 전 허탈 발생. 심한 빈맥·창백 점막. 금식 안 됨(식후 2시간).',
+      ownerLevel: 1,
+      ownerGreeting: '선생님 제발 살려주세요!! 밥 먹은 지 두 시간 됐는데 배가 풍선처럼 부풀고 헛구역질하다가 쓰러졌어요!',
+      ownerClue: '대형견(저먼 셰퍼드). 비금식(식후 2시간 뒤 급성 복부 팽만·비생산적 헛구역질·유연·허탈). 중성화 외 수술·기왕력·알러지 없음. 환자 성향: 불안(허탈).',
       history: [
-        { key: 'hx_surg', label: '수술 이력', text: '2세 중성화 수술 (위고정술 미실시)', keywords: ['수술', '마취', '이전', '경험', '이력', '위고정'] },
-        { key: 'hx_allergy', label: '알러지', text: '약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '급성 증상 / 병력', text: '급성 복부 팽만, 비생산성 헛구역질, 허탈(GDV 강력 의심), 기저질환 없음', keywords: ['복부', '팽만', '헛구역질', '구토', '허탈', '쓰러', '증상', '병력', '약'] },
-        { key: 'hx_fast', label: '금식 상태', text: '미금식 (2시간 전 사료 다량 급여 및 음수)', keywords: ['금식', '밥', '먹', '사료', '식사', '특이'] }
+        { key: 'hx_surg', label: '수술 이력', text: '어릴 때 중성화 수술 외 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_fast', label: '급성 증상 / 비금식', text: '비금식(식후 2시간), 급성 복부 팽만·비생산적 헛구역질·유연·허탈로 초응급 내원 (환자 성향: 불안/허탈)', keywords: ['금식', '밥', '먹', '배', '팽만', '헛구역', '허탈', '증상', '성향'] }
       ],
-      pe: { bt: 37.1, bpSys: 72, bpDia: 40, bpMap: 51, cuff: 5, hr: 184, rr: 48, crt: 3.5, mmc: 'dry - pale / muddy', auscHeart: '심한 빈맥 및 부정맥(맥박 결손 동반)', auscLung: '얕고 매우 빠른 호흡음', auscBowel: '복명음 소실 (위 고창 · 타진 시 고음)' },
-      lab: { pH: 7.14, pCO2: 29, pO2: 33, Na: 141, K: 3.3, Cl: 102, iCa: 1.04, Hct: 56, WBC: 21.8, neuP: 86, lymP: 5, PLT: 118, ALP: 185, ALT: 142, BUN: 44, Crea: 2.3, Glu: 66, TP: 5.8, ALB: 2.4, CRP: 94 },
+      pe: { bt: 37.4, bpSys: 78, bpDia: 42, bpMap: 54, cuff: 4, hr: 178, rr: 44, crt: 3.0, mmc: 'dry - pale / muddy', auscHeart: '심음 빠르고 약함 (빈맥)', auscLung: '흉강 압박으로 폐음 감소', auscBowel: '복부 고창(북소리) · 복명음 소실', ecg: 'Sinus Tachycardia + 간헐적 단형성 VPC' },
+      lab: { pH: 7.24, pCO2: 34, pO2: 36, Na: 147, K: 3.4, Cl: 108, iCa: 1.14, Hct: 58, HCT: 58, WBC: 15.8, PLT: 142, ALP: 112, ALT: 168, BUN: 36, Crea: 1.9, Glu: 168, TP: 6.4, ALB: 3.0 },
+      labOmitted: ['special'],
+      labNote: '응급 신속 패널 시행 (VBG + 기본 CBC/Chemi · 특수 마커 생략) / 젖산성 대사성 산증·고음이온차·저칼륨·혈액농축·혈소판↓ (POC Lactate↑ 동반)',
       imaging: {
-        thoracic: { vhs: '8.9v (소심증 · 저혈량 쇼크)', vlas: '1.7v', trachea: '18.5 mm (정상 주행 및 내경 유지)', lung: '저관류 폐야, 후대정맥(CVC) 직경 현저히 감소', extra: 'ECG: 다발성 심실조기수축(VPCs) 관찰' },
-        abdominal: '우측 횡와위 X-ray: 전형적 Double Bubble (Popeye arm / Smurf hat) 징후 — 위확장염전(GDV) 확진, 비장 종대·변위',
-        ultrasound: '응급 FAST: 비장 울혈, 위벽 부종 및 소량 복강 내 유리액'
+        thoracic: { vhs: '9.0v (소심증 Microcardia · 저혈량)', vlas: '1.8v', trachea: '정상', lung: '후대정맥 허탈 및 횡격막 전방 압박', extra: '저혈량·폐쇄성 쇼크 즉각 소생술 필수' },
+        abdominal: '복부 X-ray (Right lateral): 전형적 Double-bubble (Smurf hat) 소견, 유문부 등쪽·앞쪽 전위, 심한 위 가스 팽만',
+        ultrasound: null,
+        echo: null
       },
       trueAsa: 5,
       trueEmergency: true,
-      truePrognosis: 'Grave'
+      truePrognosis: 'Grave',
+      surgeryScenario: {
+        durationSec: 150,
+        randomEventRange: [2, 3],
+        events: [
+          { sec: 16, type: 'hypercapnia', label: '개복·횡격막 압박에 의한 고탄산혈증·저산소' },
+          { sec: 40, type: 'hypotension', label: '위 감압 및 염전 정복 — 재관류 저혈압 폭락' },
+          { sec: 66, type: 'vpc', label: '심근 허혈 — 다발성 VPC 부정맥' },
+          { sec: 92, type: 'hypotension', label: '비장 혈관 점검 및 출혈 — 빈맥·저혈압' },
+          { sec: 118, type: 'pain_tachy', label: '우측 위고정술(Gastropexy) — 강한 통증 자극' },
+          { sec: 138, type: 'hypothermia', label: '복강 세척 — 저체온 및 대사성 산증' }
+        ]
+      },
+      hospitalization: '5일 이상 ICU 입원 (술후 48~72시간 지속 ECG 부정맥 모니터링 필수)',
+      aftercare: '퇴원 후 소량 다회 급여(1일 3~4회), 식전후 2시간 격한 운동 절대 금지 / 위장관 보호제·항생제·진통제 + 넥카라 2주 / 재팽만·헛구역질·실신·잇몸 창백 시 초응급 내원'
+    },
+
+    asymp_cat: {
+      id: 'asymp_cat',
+      species: 'cat',
+      name: '치즈',
+      breed: '코리안 숏헤어',
+      age: '0Y 10M',
+      weight: 3.6,
+      sex: 'Female (F)',
+      chiefComplaint: '예방적 난소자궁적출술 (OHE)',
+      patientTemperament: '불안(예민)',
+      ownerPersonality: 'optimistic',
+      ownerLevel: 2,
+      ownerGreeting: '안녕하세요 선생님! 치즈 중성화 수술하러 왔어요. 어리고 건강해서 금방 끝나겠죠?',
+      ownerClue: '어린 암컷 코숏. 사료 6시간 금식 완료 · 물 자유급여. 식욕·활력 매우 양호, 수술·기왕력·알러지 없음. 환자 성향: 불안(예민).',
+      history: [
+        { key: 'hx_surg', label: '수술 이력', text: '이전 수술 및 마취 이력 없음', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_fast', label: '금식 / 특이사항', text: '사료 6시간 금식 완료 · 물 자유급여, 식욕·활력 매우 양호, 기왕력 없음 (환자 성향: 불안/예민)', keywords: ['금식', '밥', '물', '먹', '약', '증상', '특이', '성격', '성향'] }
+      ],
+      pe: { bt: 38.6, bpSys: 134, bpDia: 82, bpMap: 99, cuff: 2, hr: 178, rr: 34, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (잡음·분마음 없음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR' },
+      lab: { pH: 7.36, pCO2: 36, pO2: 42, Na: 151, K: 4.1, Cl: 120, iCa: 1.24, Hct: 38, WBC: 9.8, PLT: 310, ALP: 42, ALT: 38, BUN: 22, Crea: 1.2, Glu: 162, TP: 6.7, ALB: 3.2 },
+      labOmitted: ['special'],
+      labNote: '특수검사 생략 / 고양이 스트레스성 일과성 고혈당(Glu 162) 외 전 항목 정상',
+      imaging: {
+        thoracic: { vhs: '7.4v', vlas: '1.6v', trachea: '4.6 mm (정상)', lung: '정상 폐야', extra: '특이사항 없음' },
+        abdominal: null,
+        ultrasound: null,
+        echo: null
+      },
+      trueAsa: 1,
+      trueEmergency: false,
+      truePrognosis: 'Good',
+      surgeryScenario: {
+        durationSec: 90,
+        randomEventRange: [1, 2],
+        events: [
+          { sec: 14, type: 'hypercapnia', label: '피부 절개 및 고양이 자발환기 억제 — ETCO₂↑' },
+          { sec: 36, type: 'pain_tachy', label: '난소인대 견인 — 통증성 빈맥' },
+          { sec: 60, type: 'hypothermia', label: '자궁체부 결찰 — 소형 체구 체온 하강' },
+          { sec: 80, type: 'light_depth', label: '봉합 및 얕은 각성 반응' }
+        ]
+      },
+      hospitalization: '당일 퇴원',
+      aftercare: '조용하고 따뜻한 공간에서 안정 / 4~6시간 뒤 소량 음수·습식 급여 / 경구 진통제 3~5일(청정 수술로 루틴 항생제 생략) + 넥카라/환묘복 10일 / 24시간 이상 절식·구토·호흡곤란 시 즉시 내원'
+    },
+
+    mild_cat: {
+      id: 'mild_cat',
+      species: 'cat',
+      name: '루나',
+      breed: '브리티시 숏헤어',
+      age: '4Y 3M',
+      weight: 5.1,
+      sex: 'Female spayed (FS)',
+      chiefComplaint: '치아흡수병변(FORL) 4개 치아 발치 및 전악 스케일링',
+      patientTemperament: '얌전',
+      ownerPersonality: 'neutral',
+      ownerLevel: 4,
+      ownerGreeting: '안녕하세요 선생님, 루나가 건사료 씹을 때 아파하고 침을 흘려서 치아흡수병변 발치랑 스케일링 예약했습니다. 브리티시 숏헤어라 심장 선별검사도 같이 부탁드립니다.',
+      ownerClue: '브리티시 숏헤어(품종 HCM 선별 대상). 사료 6시간 금식 완료 · 물 자유급여. 건사료 저작 시 통증·침흘림, 습식 식욕 양호. 중성화 1회, 경도 비만(BCS 6/9). 알러지 없음. 환자 성향: 얌전.',
+      history: [
+        { key: 'hx_surg', label: '수술 이력', text: '중성화 수술 이력 1회 (특이사항 없음)', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_med', label: '기왕력 / 증상', text: '경도 비만(BCS 6/9), 건사료 저작 시 통증·침흘림, 습식 식욕 양호', keywords: ['치아', '침', '비만', '체중', '증상', '질환', '병력'] },
+        { key: 'hx_fast', label: '금식 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여 (환자 성향: 얌전)', keywords: ['금식', '밥', '물', '먹', '성격', '성향'] }
+      ],
+      pe: { bt: 38.4, bpSys: 132, bpDia: 80, bpMap: 97, cuff: 2, hr: 168, rr: 30, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (잡음·분마음 없음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR' },
+      lab: { pH: 7.36, pCO2: 37, pO2: 42, Na: 151, K: 4.2, Cl: 120, iCa: 1.24, Hct: 39, WBC: 18.4, PLT: 305, ALP: 44, ALT: 48, BUN: 24, Crea: 1.3, Glu: 126, TP: 7.1, ALB: 3.3, SAA: 9.2, proBNP: 58 },
+      labOmitted: ['T4', 'Cortisol'],
+      labNote: 'T4·Cortisol 생략 / 구강 염증(WBC 18.4, SAA 9.2↑), proBNP 58 정상',
+      imaging: {
+        thoracic: { vhs: '7.8v', vlas: '1.7v', trachea: '4.8 mm (정상)', lung: '정상 폐야', extra: '특이사항 없음' },
+        abdominal: null,
+        ultrasound: '심장 초음파 (품종 선별): LA:Ao 1.28, LV wall (IVSd/LVPWd) 4.8 mm (정상), E peak 0.75 m/s — HCM 배제',
+        echo: 'LA:Ao 1.28 · LV wall 4.8 mm (정상) · E peak 0.75 m/s (HCM 배제)'
+      },
+      trueAsa: 2,
+      trueEmergency: false,
+      truePrognosis: 'Good',
+      surgeryScenario: {
+        durationSec: 90,
+        randomEventRange: [1, 2],
+        events: [
+          { sec: 15, type: 'hypothermia', label: '스케일링 세척수 냉각 — 체온 하강' },
+          { sec: 38, type: 'pain_tachy', label: '하악 치아 발치 — 강한 삼차신경 통증 빈맥' },
+          { sec: 62, type: 'ett_kink', label: '구강 조작 중 기관튜브 압박·경도 저환기' },
+          { sec: 80, type: 'bleeding', label: '치은 봉합 및 지혈' }
+        ]
+      },
+      hospitalization: '당일 퇴원',
+      aftercare: '1주일간 부드러운 습식 사료만 급여(건사료 금지) / 항생제·진통제 5~7일 + 넥카라 / 구강 출혈 지속·심한 침흘림·24시간 절식 시 재내원'
+    },
+
+    geriatric_cat: {
+      id: 'geriatric_cat',
+      species: 'cat',
+      name: '나비',
+      breed: '페르시안',
+      age: '13Y 2M',
+      weight: 3.5,
+      sex: 'Castrated male (CM)',
+      chiefComplaint: '만성 치은구내염(FCGS) 전발치술',
+      patientTemperament: '공격성(스트레스 민감)',
+      ownerPersonality: 'anxious',
+      ownerLevel: 5,
+      ownerGreeting: '선생님, 나비가 CKD Stage 2로 Telmisartan 복용 중이라 오늘 아침 약은 지시대로 보류하고 왔어요. 나이가 많고 예민한데 신장 수치가 안 나빠지게 잘 부탁드립니다.',
+      ownerClue: '13세 노령 페르시안(단두종). 사료 6시간 금식 완료 · 물 자유급여. 구강 통증으로 식욕 저하·6개월간 0.5 kg 감소. CKD Stage 2(신장 처방식 · Telmisartan 복용 중, 마취 당일 아침 보류 완료), 경도 좌심실 비대 추적 중. 알러지 없음. 환자 성향: 공격성(스트레스 민감).',
+      history: [
+        { key: 'hx_surg', label: '수술 이력', text: '어릴 때 중성화 수술 이력', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_med', label: '기왕력 / 복용약', text: 'CKD Stage 2 (신장 처방식 · Telmisartan 복용 중 — 마취 당일 아침 보류 완료), 경도 좌심실 비대 추적 중', keywords: ['신장', 'CKD', '혈압', '약', '복용', '텔미사르탄', '심장', '질환', '병력'] },
+        { key: 'hx_fast', label: '금식 / 증상 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여, 구강 통증·6개월간 0.5 kg 체중 감소 (환자 성향: 공격성/스트레스 민감)', keywords: ['금식', '밥', '물', '체중', '구내염', '성격', '성향', '공격'] }
+      ],
+      pe: { bt: 38.0, bpSys: 158, bpDia: 96, bpMap: 117, cuff: 2, hr: 184, rr: 36, crt: 1.5, mmc: 'slightly dry - pink', auscHeart: '흉골연 수축기 심잡음 Grade 2/6', auscLung: '정상 폐포음 (상부기도 콧소리)', auscBowel: '정상 복명음', ecg: 'NSR' },
+      lab: { pH: 7.34, pCO2: 36, pO2: 41, Na: 151, K: 4.3, Cl: 121, iCa: 1.22, Hct: 28.5, HCT: 28.5, WBC: 21.8, PLT: 275, ALP: 48, ALT: 52, BUN: 44, Crea: 2.4, Phos: 5.4, Glu: 132, TP: 9.2, ALB: 3.4, Glob: 5.8, SDMA: 18, SAA: 16.5, proBNP: 165, T4: 2.4 },
+      labOmitted: [],
+      labNote: '전 항목 시행 / 경도 비재생성 빈혈·구강염증·CKD 2기(BUN/Crea/SDMA↑)·고글로불린·proBNP 경도↑',
+      imaging: {
+        thoracic: { vhs: '7.9v', vlas: '1.8v', trachea: '단두종 경도 협소', lung: '정상 폐야 (폐수종 없음)', extra: '신장 관류 유지(MAP ≥ 65) 및 저체온 예방 필수' },
+        abdominal: null,
+        ultrasound: '심장 초음파: LA:Ao 1.38, LV wall (IVSd/LVPWd) 5.8 mm (경계성 비대), E peak 0.78 m/s | 복부 초음파: 양측 신장 크기 경도 감소, 피질-수질 경계 불명확 (CKD 2기)',
+        echo: 'LA:Ao 1.38 · LV wall 5.8 mm (경계성 비대) · E peak 0.78 m/s'
+      },
+      trueAsa: 3,
+      trueEmergency: false,
+      truePrognosis: 'Guarded',
+      surgeryScenario: {
+        durationSec: 120,
+        randomEventRange: [1, 3],
+        events: [
+          { sec: 16, type: 'hypotension', label: '전발치 시작 — 신장 관류 위협하는 마취 유발 저혈압 MAP↓' },
+          { sec: 40, type: 'pain_tachy', label: '구치부 발치 — 강한 구강 통증 빈맥' },
+          { sec: 64, type: 'hypothermia', label: '세척수·노령 저체중 급격한 저체온' },
+          { sec: 88, type: 'hypercapnia', label: '단두종 기도 저항 — ETCO₂ 상승' },
+          { sec: 110, type: 'bleeding', label: '전악 치은 봉합 및 출혈 관리' }
+        ]
+      },
+      hospitalization: '2일 입원 (술후 신장 보호 수액, 다중 진통, 자발 섭식 확인)',
+      aftercare: '부드러운 신장 처방 습식/유동식 급여 / 신독성 적은 진통제(Opioid/Gabapentin)·항생제 + 퇴원 후 혈압 안정 확인 뒤 기존 Telmisartan 재개 + 넥카라 / 식욕 부진 지속·구토·호흡수 증가 시 즉시 내원'
+    },
+
+    severe_cat: {
+      id: 'severe_cat',
+      species: 'cat',
+      name: '까미',
+      breed: '러시안 블루',
+      age: '9Y 5M',
+      weight: 4.3,
+      sex: 'Castrated male (CM)',
+      chiefComplaint: '선형 이물(실/끈)에 의한 소장 폐색 및 장중첩 의심 응급 개복·장절개술',
+      patientTemperament: '불안',
+      ownerPersonality: 'indifferent',
+      ownerLevel: 1,
+      ownerGreeting: '어제부터 계속 토하고 밥을 안 먹길래 데려왔어요. 실 같은 걸 삼킨 것 같긴 한데 꼭 수술까지 해야 하나요?',
+      ownerClue: '러시안 블루. 36시간 지속 담즙성 구토·완전 절식(금식 상태)·복부 압통·무기력. 중성화 이력. 1년 전 건강검진에서 잠재적 HCM Stage B1 진단(보호자가 별도 추적검사 없이 방치 중). 알러지 없음. 환자 성향: 불안.',
+      history: [
+        { key: 'hx_surg', label: '수술 이력', text: '어릴 때 중성화 수술 이력', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+        { key: 'hx_med', label: '기왕력', text: '1년 전 건강검진에서 잠재적 HCM Stage B1 진단 (별도 추적검사·투약 없이 방치 중)', keywords: ['심장', 'HCM', '질환', '병력', '검진', '약'] },
+        { key: 'hx_fast', label: '급성 증상 / 금식', text: '36시간 지속 담즙성 구토·완전 절식·복부 압통·무기력, 실/끈 섭식 의심 (환자 성향: 불안)', keywords: ['구토', '토', '실', '끈', '이물', '금식', '밥', '증상', '성향'] }
+      ],
+      pe: { bt: 37.6, bpSys: 92, bpDia: 54, bpMap: 67, cuff: 2, hr: 208, rr: 40, crt: 2.5, mmc: 'dry - pale pink (탈수 7%)', auscHeart: '간헐적 분마음(Gallop sound) 의심 · 빈맥', auscLung: '정상 폐포음', auscBowel: '복부 압통 및 장관 뭉침 촉진 · 복명음 감소', ecg: 'Sinus Tachycardia' },
+      lab: { pH: 7.47, pCO2: 39, pO2: 40, Na: 148, K: 3.1, Cl: 106, iCa: 1.18, Hct: 49, HCT: 49, WBC: 23.4, PLT: 260, ALP: 56, ALT: 74, BUN: 48, Crea: 2.2, Glu: 178, TP: 7.6, ALB: 2.2, SAA: 42, proBNP: 245 },
+      labOmitted: [],
+      labNote: '전 항목 시행 / 위액 소실 대사성 알칼리증·저칼륨·저염소·혈액농축·백혈구↑·신전성 고질소혈증·저알부민·SAA↑·proBNP↑',
+      imaging: {
+        thoracic: { vhs: '8.1v (경도 심비대)', vlas: '1.9v', trachea: '정상', lung: '폐수종 없음', extra: '잠재 HCM으로 수액 과부하 및 빈맥 악화 주의' },
+        abdominal: '복부 X-ray: 소장 중앙부 가스 저류 및 주름잡힘(Bunching)',
+        ultrasound: '복부 초음파: 소장 주름잡힘(Plication) 및 띠 모양 선형 고에코 이물, 장벽 부종·소량 복수 | 심장 초음파: LA:Ao 1.42, LV wall (IVSd 6.3 mm / LVPWd 6.2 mm — HCM Stage B1), E peak 0.84 m/s',
+        echo: 'LA:Ao 1.42 · LV wall IVSd 6.3 / LVPWd 6.2 mm (HCM Stage B1) · E peak 0.84 m/s'
+      },
+      trueAsa: 4,
+      trueEmergency: true,
+      truePrognosis: 'Poor',
+      surgeryScenario: {
+        durationSec: 120,
+        randomEventRange: [2, 3],
+        events: [
+          { sec: 15, type: 'hypotension', label: '개복 및 탈수·혈관확장 저혈압 — HCM 수액 과부하 주의' },
+          { sec: 38, type: 'vagal_brady', label: '장간막 견인 — 심한 미주신경 서맥·저혈압' },
+          { sec: 64, type: 'pain_tachy', label: '다발성 장절개·이물 제거 — 통증성 빈맥 (HCM 심박출량 악화 위험)' },
+          { sec: 90, type: 'hypothermia', label: '장 봉합·복강 세척 저체온' },
+          { sec: 110, type: 'hypercapnia', label: '복벽 봉합 — 저환기 교정' }
+        ]
+      },
+      hospitalization: '3~4일 집중 입원 (전해질·K⁺ 보충, 제한적 수액·진통, 장운동 및 복막염 감시)',
+      aftercare: '퇴원 후 소량 소화기 처방 습식 분할 급여 / 항생제·진통제·위장관 보호제 + 넥카라 2주 / 실·끈 등 이물 환경 완전 차단 / 구토 재발·발열·호흡곤란·복부 팽만 시 초응급 내원'
     },
 
     emerg_cat: {
@@ -453,30 +619,47 @@
       species: 'cat',
       name: '모찌',
       breed: '스코티시 폴드',
-      age: '7세',
+      age: '5Y 8M',
       weight: 4.4,
-      sex: '중성화 수컷 (CM)',
-      chiefComplaint: '갑작스러운 개구호흡, 후지 마비 및 청색증으로 초응급 내원',
+      sex: 'Female spayed (FS)',
+      chiefComplaint: '고층 추락(High-rise syndrome)에 의한 외상성 횡격막 탈장(Diaphragmatic Hernia) 및 비장 열상 혈복강 응급 복원·지혈술',
+      patientTemperament: '불안(쇼크·호흡곤란)',
       ownerPersonality: 'urgent',
-      ownerLevel: 4,
-      ownerGreeting: '선생님 모찌가 갑자기 입 벌리고 숨을 못 쉬면서 뒷다리를 못 움직여요! 심장병(HCM) 진단은 예전에 받았었어요!',
-      ownerClue: '1년 전 HCM 진단 받았으나 최근 3개월 투약 중단. 1시간 전 급성 개구호흡 및 양측 후지 냉감·마비(ATE 동반 의심). 마지막 식사 4시간 전.',
+      ownerLevel: 3,
+      ownerGreeting: '선생님 모찌가 1시간 전에 5층 베란다에서 떨어졌어요!! 입 벌리고 숨을 너무 힘들게 쉬고 일어나질 못해요!',
+      ownerClue: '스코티시 폴드. 비금식(3시간 전 사료 섭취). 1시간 전 5층 추락 후 심한 호흡곤란·개구호흡·기립 불가 초응급 내원. 중성화 이력, 기왕력·알러지 없음. 환자 성향: 불안(쇼크·호흡곤란).',
       history: [
-        { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술', keywords: ['수술', '마취', '이전', '경험', '이력'] },
+        { key: 'hx_surg', label: '수술 이력', text: '어릴 때 중성화 수술 이력', keywords: ['수술', '마취', '이전', '경험', '이력'] },
         { key: 'hx_allergy', label: '알러지', text: '알려진 약물 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-        { key: 'hx_med', label: '기저질환 / 복용약', text: '비대성 심근병증(HCM) 진단 이력, 최근 3개월 Clopidogrel·이뇨제 임의 중단', keywords: ['심장', 'HCM', '약', '복용', '질환', '병력', '이뇨제', '혈전'] },
-        { key: 'hx_fast', label: '급성 증상 / 금식', text: '1시간 전 급성 개구호흡·후지 마비, 4시간 전 습식 급여(미금식)', keywords: ['호흡', '개구', '다리', '마비', '금식', '밥', '먹', '증상', '특이'] }
+        { key: 'hx_fast', label: '외상 경위 / 비금식', text: '비금식(3시간 전 사료 섭취), 1시간 전 5층 베란다 추락 후 심한 호흡곤란·개구호흡·기립 불가 (환자 성향: 불안/쇼크)', keywords: ['추락', '낙상', '호흡', '개구', '금식', '밥', '먹', '증상', '성향'] }
       ],
-      pe: { bt: 35.8, bpSys: 78, bpDia: 46, bpMap: 57, cuff: 2, hr: 228, rr: 68, crt: 3.5, mmc: 'dry - cyanotic / pale', auscHeart: '분마음(Gallop) 및 수축기 심잡음 Grade 3/6', auscLung: '양측 전폐야 습성 수포음(Crackles) 및 호흡음 감약', auscBowel: '복명음 감소 (양측 대퇴동맥 맥박 소실)' },
-      lab: { pH: 7.16, pCO2: 49, pO2: 29, Na: 150, K: 5.9, Cl: 117, iCa: 1.08, Hct: 44, WBC: 18.4, PLT: 142, ALP: 58, ALT: 196, AST: 340, BUN: 52, Crea: 2.9, Glu: 248, TP: 7.1, ALB: 3.2, proBNP: 980, SAA: 24 },
+      pe: { bt: 36.8, bpSys: 74, bpDia: 40, bpMap: 51, cuff: 2, hr: 216, rr: 56, crt: 3.0, mmc: 'dry - pale / cyanotic', auscHeart: '심음 우측 편위 및 감약 (빈맥)', auscLung: '좌측 흉강 폐음 소실 · 장음 청진 (흉복부 역설호흡)', auscBowel: '복부 압통 및 복명음 감소', ecg: 'Sinus Tachycardia + 간헐적 VPC' },
+      lab: { pH: 7.22, pCO2: 48, pO2: 31, Na: 149, K: 4.5, Cl: 118, iCa: 1.15, Hct: 24, HCT: 24, RBC: 4.9, HGB: 7.8, WBC: 16.4, PLT: 135, ALP: 64, ALT: 245, AST: 192, BUN: 29, Crea: 1.5, Glu: 215, TP: 5.0, ALB: 2.1 },
+      labOmitted: ['special'],
+      labNote: '응급 신속 패널 시행 (VBG + 기본 CBC/Chemi · 특수 마커 생략) / 호흡성+대사성 혼합 산증·급성 실혈(HCT 24%, TP/ALB↓)·간 좌상(ALT/AST↑) — 활동성 출혈·쇼크·산증 근거로 수혈 적응증',
       imaging: {
-        thoracic: { vhs: '9.1v (심한 심비대 · Valentine heart)', vlas: '2.5v', trachea: '5.8 mm (심비대로 인한 기관 등쪽 거상)', lung: '미만성 폐포성·간질성 침윤(급성 심인성 폐수종) 및 중등도 흉수', extra: '산소화 극심 저하' },
-        abdominal: '특이 복강 종괴 없음',
-        ultrasound: '응급 TFAST / 심초음파: LA/Ao 2.45 (중증 좌심방 확장), 좌심방 내 자발 에코 대조(Smoke) 및 혈전 관찰, B-lines 다발성'
+        thoracic: { vhs: '측정 불가 (심장 우측 편위)', vlas: '-', trachea: '우측·등쪽 편위', lung: '좌측 횡격막 윤곽 소실, 흉강 내 위·소장 가스 음영 및 간엽 탈출, 좌측 폐엽 압박 무기폐', extra: '개복 즉시 저압 보호적 IPPV 필수 (재팽창 폐수종 주의)' },
+        abdominal: '복부 장기 흉강 내 전위 및 복강 내 액체 음영',
+        ultrasound: '복부 FAST 초음파: 비장 피막 열상 및 중등도 혈복강 (자유 액체, PCV 22%)',
+        echo: null
       },
       trueAsa: 5,
       trueEmergency: true,
-      truePrognosis: 'Grave'
+      truePrognosis: 'Grave',
+      surgeryScenario: {
+        durationSec: 150,
+        randomEventRange: [2, 3],
+        events: [
+          { sec: 14, type: 'hypercapnia', label: '개복·횡격막 결손 개방 시 기흉·자발환기 소실 — 즉시 저압 보호적 IPPV 필수' },
+          { sec: 38, type: 'hypotension', label: '비장 열상 활동성 출혈 — 심한 저혈압 MAP < 50' },
+          { sec: 64, type: 'hypotension', label: '흉강 내 탈출 장기 복강 정복 — 재팽창 저산소·혈압 급변' },
+          { sec: 90, type: 'vpc', label: '횡격막 결손 봉합 — 심근 자극 VPC 출현' },
+          { sec: 116, type: 'hypothermia', label: '흉강 음압 회복(흉관 배기) 및 저체온 악화' },
+          { sec: 138, type: 'pain_tachy', label: '복벽 봉합 — 통증 및 관류 안정화' }
+        ]
+      },
+      hospitalization: '5일 이상 ICU 입원 (산소실, 흉관 관리, 수혈·진통·혈압·폐 재팽창 부종 감시)',
+      aftercare: '퇴원 후 3주간 엄격한 케이지 안정(방묘창 설치·점프 금지) / 진통·항생제 + 넥카라 2주 / 개구호흡·호흡수 35회/분↑·잇몸 창백·무기력 시 초응급 내원'
     }
   };
 

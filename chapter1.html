@@ -535,6 +535,10 @@
             <div class="pe-cell"><span class="pe-k">CRT</span><span class="pe-v ${abnCRT ? 'is-abn' : ''}">${p.crt} s</span></div>
             <div class="pe-cell"><span class="pe-k">MMC</span><span class="pe-v ${abnMMC ? 'is-abn' : ''}">${p.mmc}</span></div>
             <div class="pe-cell span-2">
+              <span class="pe-k">ECG</span>
+              <span class="pe-v ${/VPC|Tachycardia|Brady|AV|Block|Arrest/i.test(p.ecg || '') ? 'is-abn' : ''}">${p.ecg || 'NSR (정상 동리듬)'}</span>
+            </div>
+            <div class="pe-cell span-2">
               <span class="pe-k">청진</span>
               <div class="pe-ausc-lines">
                 <div class="pe-ausc-row"><span class="pe-ausc-k">심잡음:</span><span class="pe-v ${abnHeart ? 'is-abn' : ''}" style="font-size:inherit;">${auscHeart}</span></div>
@@ -612,7 +616,8 @@
           ['Tchol', 'Tchol', ch.Tchol, 'mg/dL'], ['Glu', 'Glu', ch.Glu, 'mg/dL'], ['TP', 'TP', ch.TP, 'g/dL'],
           ['ALB', 'ALB', ch.ALB, 'g/dL'], ['Glob', 'Glob', ch.Glob, 'g/dL'], ['Mg', 'Mg', ch.Mg, 'mg/dL']
         ];
-        const chemSpecial = isCat
+        const omitted = Array.isArray(c.labOmitted) ? c.labOmitted : [];
+        const allSpecial = isCat
           ? [
               ['SAA', 'SAA', ch.SAA, 'µg/mL'], ['fPL', 'fPL', ch.fPL, 'µg/L'],
               ['proBNP', 'proBNP', ch.proBNP, 'pmol/L'], ['T4', 'T4', ch.T4, 'µg/dL'],
@@ -623,6 +628,11 @@
               ['proBNP', 'proBNP', ch.proBNP, 'pmol/L'], ['T4', 'T4', ch.T4, 'µg/dL'],
               ['Cortisol', 'Cortisol', ch.Cortisol, 'µg/dL'], ['SDMA', 'SDMA', ch.SDMA, 'µg/dL']
             ];
+        const omitAllSpecial = omitted.includes('special');
+        const chemSpecial = omitAllSpecial ? [] : allSpecial.filter((row) => !omitted.includes(row[1]));
+        const specialBlock = omitAllSpecial
+          ? `<div class="lab-group-lbl">혈액화학 (특수 마커 생략)</div><div class="mon-empty" style="padding:8px;">${c.labNote || '연령·경중 또는 응급 신속 패널 기준으로 특수 마커 생략'}</div>`
+          : `<div class="lab-group-lbl">혈액화학 (특수 ${chemSpecial.length}종${omitted.length ? ` · ${omitted.join('·')} 생략` : ''})</div>${renderLabTable(chemSpecial, P)}`;
 
         labBodyEl.innerHTML = `
           <div class="lab-group-lbl">정맥혈액가스 (VBG) — 측정 8종</div>
@@ -633,8 +643,7 @@
           ${renderLabTable(cbcRows, P)}
           <div class="lab-group-lbl">혈액화학 (일반 15종)</div>
           ${renderLabTable(chemGeneral, P)}
-          <div class="lab-group-lbl">혈액화학 (특수 6종)</div>
-          ${renderLabTable(chemSpecial, P)}
+          ${specialBlock}
         `;
       }
 

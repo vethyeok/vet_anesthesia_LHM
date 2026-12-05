@@ -1387,62 +1387,77 @@
       function stepSim() {
         if (!sim || sim.paused || evaluated) return;
         sim.sec += 1;
-        // 총 90초 (+1.11111%/초)
-        sim.prog = Math.min(100, sim.prog + (100 / 90));
+        const durSec = sim.durationSec || 90;
+        sim.prog = Math.min(100, (sim.sec / durSec) * 100);
         sim.totalTicks += 1;
         const isCat = currentCase && currentCase.species === 'cat';
 
-        // 1) 체크포인트 이벤트 (케이스 특성에 맞춘 임상 이벤트 + 가짜/진짜 감별)
-        if (sim.prog >= 18 && !sim.ev1) {
-          sim.ev1 = true; sim.events += 1;
-          sim.phys.svr = Math.max(0.62, sim.phys.svr - (currentCase.trueAsa >= 3 ? 0.24 : 0.16));
-          if (currentCase.id === 'severe_dog' || currentCase.id === 'emerg_dog') {
-            sim.phys.preloadVol = Math.max(0.70, sim.phys.preloadVol - 0.18);
-            addLog('돌발 이벤트: 수술 중 출혈·혈관확장 — 저혈압(MAP↓) 및 고탄산혈증 경향 발생');
-          } else {
-            addLog('돌발 이벤트: 마취 심화 — 혈관확장성 저혈압 및 호흡억제 경향 발생');
-          }
-          sim.etco2 += 9;
+        // 1) 케이스별 수술 시나리오 이벤트 (튜토리얼 3개/90초, 무증상·경증 4개/90초, 노령·중증 5개/120초, 응급 6개/150초)
+        if (Array.isArray(sim.scheduledEvents)) {
+          sim.scheduledEvents.forEach((ev) => {
+            if (!ev.fired && sim.sec >= ev.sec) {
+              ev.fired = true;
+              sim.events += 1;
+              if (ev.type === 'pain_tachy') {
+                sim.phys.nociception = Math.max(sim.phys.nociception, 72);
+                sim.hr += isCat ? 28 : 24;
+                sim.map += 10;
+              } else if (ev.type === 'hypotension' || ev.type === 'bleeding') {
+                sim.phys.svr = Math.max(0.60, sim.phys.svr - (currentCase.trueAsa >= 4 ? 0.24 : 0.16));
+                sim.phys.preloadVol = Math.max(0.68, sim.phys.preloadVol - (ev.type === 'bleeding' ? 0.18 : 0.12));
+                sim.map = Math.max(44, sim.map - (currentCase.trueAsa >= 4 ? 18 : 12));
+              } else if (ev.type === 'vagal_brady') {
+                sim.vagalBrady = true;
+                sim.hr = isCat ? 84 : 50;
+                sim.map = Math.max(50, sim.map - 12);
+              } else if (ev.type === 'hypercapnia') {
+                sim.etco2 += 12;
+                if (!sim.ippv) sim.rr = Math.max(4, sim.rr - 5);
+              } else if (ev.type === 'hypothermia') {
+                if (!sim.warm) sim.bt = Math.max(34.8, sim.bt - 0.6);
+              } else if (ev.type === 'vpc') {
+                sim.rhythm = 'VPC';
+                sim.hr = Math.max(sim.hr, isCat ? 195 : 158);
+              } else if (ev.type === 'ett_kink') {
+                sim.artifact = 'ett_kink';
+                sim.phys.paw = 30;
+              } else if (ev.type === 'light_depth') {
+                sim.phys.nociception = Math.max(sim.phys.nociception, 58);
+                sim.hr += 18;
+              } else if (ev.type === 'fluid_caution') {
+                if (sim.bolusCount >= 2 || sim.fluidRate > currentCase.weight * 8) {
+                  sim.phys.lungWater = Math.min(0.6, sim.phys.lungWater + 0.15);
+                }
+              }
+              addLog(`수술 이벤트: ${ev.label}`);
+            }
+          });
         }
-        if (sim.prog >= 42 && !sim.evArt) {
-          sim.evArt = true; sim.events += 1;
-          const pool = ['spo2_probe', 'sodalime', 'ett_kink', 'ecg_cautery', 'circuit_disconnect'];
-          const pickIdx = (currentCase.trueAsa + (isCat ? 1 : 0)) % pool.length;
-          sim.artifact = pool[pickIdx];
-          if (sim.artifact === 'sodalime') {
-            sim.fiCO2 = 9;
-            addLog('모니터 이상: 캡노그램 기저선 상승(FiCO₂↑) — 점검·평가 탭에서 원인을 확인하세요');
-          } else if (sim.artifact === 'spo2_probe') {
-            addLog('모니터 이상: SpO₂ 78% 급락 및 Pleth 파형 흔들림 — 약물 투여 전 점검·평가로 감별하세요');
-          } else if (sim.artifact === 'ett_kink') {
-            sim.phys.paw = 31;
-            addLog('모니터 이상: 상어지느러미 캡노그램 · 기도압(Paw) 상승 — 기관튜브 개통성을 확인하세요');
-          } else if (sim.artifact === 'ecg_cautery') {
-            addLog('모니터 이상: ECG 파형 심한 흔들림 — 신체 평가/센서 점검으로 진짜 부정맥과 감별하세요');
-          } else if (sim.artifact === 'circuit_disconnect') {
-            addLog('모니터 이상: ETCO₂ 0 급락 및 파형 소실 — 기관튜브·호흡회로 연결을 즉시 확인하세요');
-          }
+
+        // 1-B) 별도 랜덤 마취 돌발 이벤트 (1~3개)
+        if (Array.isArray(sim.randomArtEvents)) {
+          sim.randomArtEvents.forEach((rv) => {
+            if (!rv.fired && sim.sec >= rv.sec) {
+              rv.fired = true;
+              sim.events += 1;
+              if (!sim.artifact) sim.artifact = rv.kind;
+              if (rv.kind === 'sodalime') {
+                sim.fiCO2 = 9;
+                addLog('랜덤 돌발 이벤트: 캡노그램 기저선 상승(FiCO₂↑) — 점검·평가 탭에서 소다라임·밸브를 확인하세요');
+              } else if (rv.kind === 'spo2_probe') {
+                addLog('랜덤 돌발 이벤트: SpO₂ 78% 급락 및 Pleth 파형 흔들림 — 약물 투여 전 센서 재부착으로 감별하세요');
+              } else if (rv.kind === 'ett_kink') {
+                sim.phys.paw = 31;
+                addLog('랜덤 돌발 이벤트: 상어지느러미 캡노그램 · 기도압(Paw) 상승 — 기관튜브 개통성을 확인하세요');
+              } else if (rv.kind === 'ecg_cautery') {
+                addLog('랜덤 돌발 이벤트: ECG 파형 심한 흔들림 — 신체 평가/센서 점검으로 진짜 부정맥과 감별하세요');
+              } else if (rv.kind === 'circuit_disconnect') {
+                addLog('랜덤 돌발 이벤트: ETCO₂ 0 급락 및 파형 소실 — 기관튜브·호흡회로 연결을 즉시 확인하세요');
+              }
+            }
+          });
         }
-        if (sim.prog >= 66 && !sim.ev2) {
-          sim.ev2 = true; sim.events += 1;
-          if (currentCase.id === 'emerg_dog' || currentCase.id === 'severe_dog') {
-            sim.rhythm = 'VPC';
-            sim.hr = Math.max(sim.hr, 158);
-            addLog('돌발 이벤트: 재관류·심근허혈성 다발성 VPC 발생 — 심도·신체 평가 후 대응하세요');
-          } else if (currentCase.id === 'geriatric_dog' || currentCase.id === 'severe_cat') {
-            sim.vagalBrady = true;
-            sim.hr = isCat ? 84 : 52;
-            addLog('돌발 이벤트: 내장 견인 미주신경 반사 — 서맥 발생');
-          } else {
-            sim.phys.nociception = 70;
-            sim.hr += 24; sim.map += 10;
-            addLog('돌발 이벤트: 수술적 통증 자극 — 빈맥·혈압 상승 발생');
-          }
-        }
-        if (sim.prog >= 88 && !sim.ev3) {
-          sim.ev3 = true; sim.events += 1;
-          addLog('수술 막바지: 지혈·봉합 진행 중 (100% 도달 후 기화기 OFF 준비)');
-        }
+
         if (sim.prog >= 100 && !sim.evEnd) {
           sim.evEnd = true;
           addLog('수술 종료 (100%) — 기화기 OFF (0%) 후 유지 종료 탭에서 완료하세요');
@@ -2126,6 +2141,27 @@
           events: 0, actions: 0, stableTicks: 0, totalTicks: 0, bonusPts: 0,
           lowMapSec: 0, lowSpo2Sec: 0, highEtco2Sec: 0, criticalSec: 0,
           drugMistakes: [],
+          durationSec: (currentCase.surgeryScenario && currentCase.surgeryScenario.durationSec) || 90,
+          scheduledEvents: (currentCase.surgeryScenario && Array.isArray(currentCase.surgeryScenario.events) && currentCase.surgeryScenario.events.length)
+            ? currentCase.surgeryScenario.events.map((ev) => ({ ...ev, fired: false }))
+            : [
+                { sec: 18, type: 'hypotension', label: '마취 심화 — 혈관확장성 저혈압 및 호흡억제 경향' },
+                { sec: 48, type: 'pain_tachy', label: '수술적 통증 자극 — 빈맥·혈압 상승' },
+                { sec: 74, type: 'hypothermia', label: '수술 후반 체온 하강 및 봉합 진행' }
+              ],
+          randomArtEvents: (() => {
+            const sc = currentCase.surgeryScenario || {};
+            const dur = sc.durationSec || 90;
+            const [lo, hi] = Array.isArray(sc.randomEventRange) ? sc.randomEventRange : [1, 2];
+            const cnt = lo + Math.floor(Math.random() * (hi - lo + 1));
+            const pool = ['spo2_probe', 'sodalime', 'ett_kink', 'ecg_cautery', 'circuit_disconnect'].sort(() => Math.random() - 0.5);
+            const out = [];
+            for (let i = 0; i < cnt; i++) {
+              const slotStart = Math.round(((i + 0.35) / (cnt + 0.5)) * (dur - 18)) + 10;
+              out.push({ sec: cl(slotStart + Math.floor(Math.random() * 9) - 4, 12, dur - 12), kind: pool[i % pool.length], fired: false });
+            }
+            return out;
+          })(),
           ev1: false, evArt: false, ev2: false, ev3: false, evEnd: false
         };
         addLog('마취 유지 시작 — 피부 절개 준비');

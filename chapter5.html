@@ -785,7 +785,7 @@
               species: currentCase.species === 'cat' ? '고양이' : '개',
               caseName: `${currentCase.name} (${currentCase.breed})`,
               asa: `ASA ${currentCase.trueAsa}${currentCase.trueEmergency ? '-E' : ''}`,
-              caseDesc: currentCase.chiefComplaint,
+              caseDesc: `${currentCase.chiefComplaint}${currentCase.hospitalization ? ' | 입원 계획: ' + currentCase.hospitalization : ''}${currentCase.aftercare ? ' | 사후 관리 기준: ' + currentCase.aftercare : ''}`,
               ownerPersonality: currentCase.ownerPersonality || 'neutral',
               knowledgeLevel: currentCase.ownerLevel || 2,
               vitals: rec ? { hr: Math.round(rec.hr), rr: Math.round(rec.rr), spo2: Math.round(rec.spo2), bt: Number(rec.bt.toFixed(1)), etIso: Number(rec.etIso.toFixed(2)), extubated: rec.extubated } : {},
