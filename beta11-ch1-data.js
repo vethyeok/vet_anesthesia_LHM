@@ -757,10 +757,144 @@
     return cloneCase(base);
   }
 
+  const RECENT_AI_KEY = 'b11_recent_ai_cases_v1';
+
+  function loadRecentAiList() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(RECENT_AI_KEY) || '[]');
+      return Array.isArray(arr) ? arr.slice(-12) : [];
+    } catch { return []; }
+  }
+
+  function saveRecentAiEntry(c) {
+    if (!c || !c.name) return;
+    try {
+      const label = `${c.name}(${c.breed || ''}:${String(c.chiefComplaint || '').slice(0, 18)})`;
+      const prev = loadRecentAiList().filter((x) => x !== label);
+      prev.push(label);
+      localStorage.setItem(RECENT_AI_KEY, JSON.stringify(prev.slice(-12)));
+    } catch {}
+  }
+
+  function normalizeAiCase(c, sp, randPers, randLv) {
+    const isCat = sp === 'cat';
+    c.id = isCat ? 'practice_cat' : 'practice_dog';
+    c.species = sp;
+    c.weight = (Number(c.weight) > 0.3 && Number(c.weight) < 120) ? rd(Number(c.weight), 1) : (isCat ? 4.2 : 8.5);
+    c.trueAsa = cl(Math.round(Number(c.trueAsa) || 2), 1, 5);
+    c.trueEmergency = Boolean(c.trueEmergency) || c.trueAsa >= 5;
+    if (!['Good', 'Fair', 'Guarded', 'Poor', 'Grave'].includes(c.truePrognosis)) {
+      c.truePrognosis = c.trueAsa <= 2 ? 'Good' : c.trueAsa === 3 ? 'Fair' : c.trueAsa === 4 ? 'Poor' : 'Grave';
+    }
+    const persLow = String(c.ownerPersonality || '').toLowerCase();
+    c.ownerPersonality = PERSONALITIES.includes(persLow) ? persLow : randPers;
+    c.ownerLevel = (Number(c.ownerLevel) >= 1 && Number(c.ownerLevel) <= 5) ? Math.round(Number(c.ownerLevel)) : randLv;
+    c.patientTemperament = c.patientTemperament || (c.trueAsa >= 4 ? '불안' : '얌전');
+    c.ownerGreeting = (c.ownerGreeting && String(c.ownerGreeting).trim())
+      ? String(c.ownerGreeting).trim()
+      : `안녕하세요 선생님, ${c.name} 진료와 마취 전 검사 받으러 왔습니다.`;
+
+    c.history = Array.isArray(c.history) && c.history.length ? c.history : [
+      { key: 'hx_surg', label: '수술 이력', text: '이전 특이 수술 이력 없음', keywords: ['수술', '마취', '이전', '이력'] },
+      { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
+      { key: 'hx_med', label: '병력 / 금식', text: c.ownerClue || '금식 및 기저질환 문진 확인', keywords: ['약', '복용', '금식', '밥', '증상', '병력'] }
+    ];
+
+    c.pe = c.pe || {};
+    if (!c.pe.ecg) {
+      c.pe.ecg = c.trueAsa >= 5 ? 'Sinus Tachycardia + 간헐적 VPC' : c.trueAsa >= 4 ? 'Sinus Tachycardia' : 'NSR';
+    }
+
+    // 축종별 특수 마커 엄격 구분 + PreopLabEngine ↔ pocSync 100% 일치화
+    c.lab = c.lab && typeof c.lab === 'object' ? c.lab : {};
+    if (isCat) {
+      delete c.lab.CRP; delete c.lab.cPL;
+    } else {
+      delete c.lab.SAA; delete c.lab.fPL;
+    }
+    if (c.pocSync && typeof c.pocSync === 'object') {
+      const ps = c.pocSync;
+      if (ps.pcv != null && c.lab.Hct == null) c.lab.Hct = Number(ps.pcv);
+      if (ps.alb != null && c.lab.ALB == null) c.lab.ALB = Number(ps.alb);
+      if (ps.na != null && c.lab.Na == null) c.lab.Na = Number(ps.na);
+      if (ps.k != null && c.lab.K == null) c.lab.K = Number(ps.k);
+      if (ps.cl != null && c.lab.Cl == null) c.lab.Cl = Number(ps.cl);
+      if (ps.ica != null && c.lab.iCa == null) c.lab.iCa = Number(ps.ica);
+      if (ps.glu != null && c.lab.Glu == null) c.lab.Glu = Number(ps.glu);
+      if (ps.ph != null && c.lab.pH == null) c.lab.pH = Number(ps.ph);
+    }
+    const panel = buildLabPanel(c);
+    c.pocSync = {
+      pcv: rd(panel.vbgM.Hct, 1),
+      alb: rd(panel.chem.ALB, 1),
+      na: rd(panel.vbgM.Na, 0),
+      k: rd(panel.vbgM.K, 1),
+      cl: rd(panel.vbgM.Cl, 0),
+      ica: rd(panel.vbgM.iCa, 2),
+      glu: rd(panel.chem.Glu, 0),
+      ph: rd(panel.vbgM.pH, 2),
+      be: rd(panel.vbgC.BEecf, 1),
+      lactate: (c.pocSync && Number.isFinite(Number(c.pocSync.lactate)))
+        ? rd(Number(c.pocSync.lactate), 1)
+        : rd(c.trueAsa >= 5 ? 5.2 : c.trueAsa === 4 ? 3.1 : 1.2, 1)
+    };
+    if (!Array.isArray(c.labOmitted)) {
+      c.labOmitted = (c.trueAsa === 1 || c.trueAsa >= 5) ? ['special'] : [];
+    }
+
+    // 영상검사: echo 필드가 있으면 ultrasound에도 통합 노출
+    c.imaging = c.imaging || { thoracic: { vhs: isCat ? '7.6v' : '10.0v', vlas: '1.9v', trachea: '정상', lung: '정상 폐야', extra: '' } };
+    if (c.imaging.echo && (!c.imaging.ultrasound || !String(c.imaging.ultrasound).includes('심장 초음파'))) {
+      c.imaging.ultrasound = c.imaging.ultrasound
+        ? `${c.imaging.ultrasound} | 심장 초음파: ${c.imaging.echo}`
+        : `심장 초음파: ${c.imaging.echo}`;
+    }
+
+    // 난이도별 수술 시간 및 이벤트 개수 고정 (무증상/경증: 90s·4개, 노령/중증: 120s·5개, 응급: 150s·6개)
+    const tier = c.difficultyTier || (c.trueAsa >= 5 ? 'emerg' : c.trueAsa >= 3 ? (c.trueEmergency ? 'severe' : 'geriatric') : c.trueAsa === 2 ? 'mild' : 'asymp');
+    const tierCfg = tier === 'emerg'
+      ? { dur: 150, count: 6, rng: [2, 3] }
+      : (tier === 'geriatric' || tier === 'severe')
+        ? { dur: 120, count: 5, rng: tier === 'severe' ? [2, 3] : [1, 3] }
+        : { dur: 90, count: 4, rng: [1, 2] };
+
+    const sc = c.surgeryScenario && typeof c.surgeryScenario === 'object' ? c.surgeryScenario : {};
+    let evs = Array.isArray(sc.events) ? sc.events.filter((e) => e && e.label).slice(0, tierCfg.count) : [];
+    const fallbackEvs = [
+      { type: 'incision', label: '피부 절개 및 수술 부위 접근' },
+      { type: 'hypotension', label: '마취 심화 · 혈관확장성 저혈압 (MAP↓)' },
+      { type: 'pain_tachy', label: '강한 수술적 통증 자극 — 빈맥 · 혈압 상승' },
+      { type: 'hypothermia', label: '체강 노출 · 체온 하강 (가온 필요)' },
+      { type: 'hypercapnia', label: '자발 호흡 억제 — ETCO₂ 상승 (환기 보조 필요)' },
+      { type: 'vpc', label: '심근 스트레스 · 다발성 심실조기수축(VPC) 출현' }
+    ];
+    while (evs.length < tierCfg.count) {
+      evs.push({ ...fallbackEvs[evs.length % fallbackEvs.length] });
+    }
+    evs = evs.map((ev, idx) => ({
+      sec: Number(ev.sec) > 5 && Number(ev.sec) < tierCfg.dur - 5
+        ? Math.round(Number(ev.sec))
+        : Math.round(((idx + 0.7) / (tierCfg.count + 0.4)) * (tierCfg.dur - 14)) + 8,
+      type: ev.type || 'hypotension',
+      label: String(ev.label)
+    })).sort((a, b) => a.sec - b.sec);
+
+    c.surgeryScenario = {
+      durationSec: tierCfg.dur,
+      randomEventRange: Array.isArray(sc.randomEventRange) && sc.randomEventRange.length === 2 ? sc.randomEventRange : tierCfg.rng,
+      events: evs
+    };
+
+    c.hospitalization = c.hospitalization || (c.trueAsa >= 5 ? '5일 이상 ICU 입원' : c.trueAsa >= 4 ? '3~4일 집중 입원' : c.trueAsa === 3 ? '2일 입원 관찰' : '당일 퇴원 또는 1일 입원');
+    c.aftercare = c.aftercare || '퇴원 4~6시간 후 소량 음수·부드러운 식이 / 처방 진통제 복용 및 넥카라 10~14일 / 보온·안정 유지 / 구토·호흡곤란·창상 출혈·무기력 시 즉시 재내원';
+    return c;
+  }
+
   async function generatePracticeCase(species, recentNames = []) {
     const sp = species === 'cat' ? 'cat' : 'dog';
     const randPers = PERSONALITIES[Math.floor(Math.random() * PERSONALITIES.length)];
     const randLv = 1 + Math.floor(Math.random() * 5);
+    const mergedRecent = Array.from(new Set([...loadRecentAiList(), ...(Array.isArray(recentNames) ? recentNames : [])])).slice(-12);
 
     try {
       const resp = await fetch('/api/ai', {
@@ -770,40 +904,23 @@
           task: 'generate_case',
           phase: 'chapter1',
           species: sp,
-          recentCases: recentNames
+          recentCases: mergedRecent
         })
       });
       if (resp.ok) {
         const data = await resp.json();
         const c = data && data.caseData;
         if (c && c.name && c.pe && c.chiefComplaint) {
-          c.id = sp === 'cat' ? 'practice_cat' : 'practice_dog';
-          c.species = sp;
-          c.ownerPersonality = randPers;
-          c.ownerLevel = randLv;
-          c.history = Array.isArray(c.history) && c.history.length ? c.history : [
-            { key: 'hx_surg', label: '수술 이력', text: '이전 특이 수술 이력 없음', keywords: ['수술', '마취', '이전', '이력'] },
-            { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-            { key: 'hx_med', label: '병력 / 금식', text: c.ownerClue || '금식 및 기저질환 문진 확인', keywords: ['약', '복용', '금식', '밥', '증상', '병력'] }
-          ];
-          c.ownerGreeting = `안녕하세요 선생님, ${c.name} 진료와 마취 전 검사 받으러 왔습니다.`;
-          c.trueAsa = cl(Number(c.trueAsa) || 2, 1, 5);
-          c.trueEmergency = Boolean(c.trueEmergency);
-          if (!['Good', 'Fair', 'Guarded', 'Poor', 'Grave'].includes(c.truePrognosis)) {
-            c.truePrognosis = c.trueAsa <= 2 ? 'Good' : c.trueAsa === 3 ? 'Fair' : c.trueAsa === 4 ? 'Poor' : 'Grave';
-          }
-          return c;
+          const norm = normalizeAiCase(c, sp, randPers, randLv);
+          saveRecentAiEntry(norm);
+          return norm;
         }
       }
     } catch {}
 
     const pool = PRACTICE_FALLBACK[sp] || PRACTICE_FALLBACK.dog;
     const pick = cloneCase(pool[Math.floor(Math.random() * pool.length)]);
-    pick.id = sp === 'cat' ? 'practice_cat' : 'practice_dog';
-    pick.ownerPersonality = randPers;
-    pick.ownerLevel = randLv;
-    pick.ownerGreeting = `안녕하세요 선생님, ${pick.name} 마취 전 검사 받으러 왔습니다.`;
-    return pick;
+    return normalizeAiCase(pick, sp, randPers, randLv);
   }
 
   /* Strict Signalment detection: ONLY reflect facts that genuinely appeared in the owner's actual chat reply */

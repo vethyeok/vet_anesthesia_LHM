@@ -28,14 +28,33 @@ function buildGenerateCasePrompt(body) {
     const recentList = Array.isArray(body.recentCases) && body.recentCases.length
       ? body.recentCases.join(' / ')
       : '없음';
-    return `당신은 수의 마취과 전문의입니다. 마취 전 검사 시뮬레이터(Chapter 1) 실전 단계용 ${spKr}(${sp}) 환자 케이스 1건을 JSON 객체로만 출력하세요(마크다운 백틱 금지).
-최근 출제되어 피해야 할 케이스: ${recentList}
-필수 규칙:
-1) species는 반드시 "${sp}"로 고정하고 축종·품종·연령에 맞는 의학적으로 현실적인 질환(무증상~응급 중 랜덤)을 설정하세요.
-2) history 배열에는 보호자 문진으로 확인할 3~4개 항목(수술 이력, 알러지, 복용약/기저질환, 금식/최근 증상 등)을 넣고 각 항목마다 keywords 배열(한국어 검색 키워드 3~5개)을 포함하세요.
-3) trueAsa는 1~5 정수, trueEmergency는 boolean, truePrognosis는 "Good"|"Fair"|"Guarded"|"Poor"|"Grave" 중 하나입니다.
-출력 JSON 스키마:
-{"species":"${sp}","name":"환자이름","breed":"품종","age":"예: 7세","weight":숫자,"sex":"예: 중성화 수컷 (CM)","chiefComplaint":"주호소 한 줄","history":[{"key":"hx_surg","label":"수술 이력","text":"내용","keywords":["수술","마취","이전"]},{"key":"hx_allergy","label":"알러지","text":"내용","keywords":["알러지","과민","부작용"]},{"key":"hx_med","label":"복용약/병력","text":"내용","keywords":["약","복용","질환","병력"]},{"key":"hx_fast","label":"금식/최근 증상","text":"내용","keywords":["금식","밥","구토","식욕","증상"]}],"ownerClue":"보호자가 알고 있는 핵심 단서 요약","pe":{"bt":숫자,"bpSys":숫자,"bpDia":숫자,"bpMap":숫자,"cuff":숫자,"hr":숫자,"rr":숫자,"crt":숫자,"mmc":"예: wet - pink","auscHeart":"예: 심잡음 없음 (정상 심음)","auscLung":"예: 정상 폐포음 (수포음·천명음 없음)","auscBowel":"예: 정상 복명음"},"lab":{"pH":숫자,"pCO2":숫자,"pO2":숫자,"Na":숫자,"K":숫자,"Cl":숫자,"iCa":숫자,"Hct":숫자,"WBC":숫자,"PLT":숫자,"ALP":숫자,"ALT":숫자,"AST":숫자,"GGT":숫자,"BUN":숫자,"Crea":숫자,"Phos":숫자,"Ca":숫자,"TG":숫자,"Tchol":숫자,"Glu":숫자,"TP":숫자,"ALB":숫자,"Mg":숫자,"proBNP":숫자,"T4":숫자,"Cortisol":숫자,"SDMA":숫자,"CRP":숫자,"cPL":숫자,"SAA":숫자,"fPL":숫자},"imaging":{"thoracic":{"vhs":"예: 9.8v","vlas":"예: 2.1v (RLAD 1.6v)","trachea":"예: 6.8 mm (정상 주행 및 내경 유지)","lung":"예: 특이 침윤 없음 (정상 폐야)","extra":"추가 소견 또는 특이사항 없음"},"abdominal":null,"ultrasound":null},"trueAsa":숫자,"trueEmergency":false,"truePrognosis":"Good|Fair|Guarded|Poor|Grave"}`;
+    const spLabRule = sp === 'cat'
+      ? '고양이 특수 마커는 반드시 "SAA", "fPL", "proBNP", "T4", "Cortisol", "SDMA"만 사용하고 개 전용 마커(CRP, cPL)는 절대 포함하지 마세요.'
+      : '개 특수 마커는 반드시 "CRP", "cPL", "proBNP", "T4", "Cortisol", "SDMA"만 사용하고 고양이 전용 마커(SAA, fPL)는 절대 포함하지 마세요.';
+    return `당신은 수의 마취과 전문의입니다. 수의 마취 시뮬레이터 실전(AI) 모드용 ${spKr}(${sp}) 수술 환자 케이스 1건을 아래 JSON 스키마로만 출력하세요(마크다운 백틱·설명 금지).
+최근 출제되어 중복을 피해야 할 케이스: ${recentList}
+
+[필수 임상 정합성 규칙 — 반드시 준수]
+1. 실제 임상 케이스와 유사한 조건을 가져야 하며 품종·연령·체중·성별에 맞는 PE·혈검·영상 결과가 100% 일관되게 연동되어야 합니다(예: 1세 고양이에 MMVD/TPLO 금지, 중성화 개체(CM/FS)에 자궁축농증·거세·난소적출 금지, 개에 고양이 HCM·PU 금지).
+2. 단두종(프렌치 불독·퍼그·시츄·페르시안 등) 또는 Barrel chest 품종은 흉부 X-ray(저형성 기관 TD/TI 감소·barrel chest), 상부기도 협착음(Stertor), 혈액검사(만성 경도 저환기/저산소 보상성 VBG pCO2·cHCO3 상승, HCT 상향), 술중 저환기 및 회복기 기도 폐쇄 위험을 반영하세요.
+3. 일반적으로 초응급 수술이 필요하지 않아 내과적 교정 후 수술해야 하는 케이스(미조절 DKA, 활동성 폐수종 CHF, 중증 탈수/요독증 비응급 수술 등)는 절대 생성하지 마세요. 다만 기저 내과질환(안정기 MMVD B2, 잠재 HCM B1, CKD 2기 등)을 동반한 상태에서 응급으로 다른 수술(자궁축농증, 선형이물 장폐색, 담낭파열, GDV, 외상성 횡격막 탈장 등)이 들어가야 하는 경우는 포함하세요.
+4. 최신 임상 기준(2020 AAHA · 2025 ENOVAT · 2024 AAHA 수액):
+   - 건강한 성견·성묘는 사료 4~6시간 금식 · 물 자유급여 기준을 적용하세요(초응급은 비금식 가능).
+   - 단순 청정 중성화(OHE/거세)는 퇴원 루틴 항생제 생략을 사후관리에 반영하세요.
+   - ACEi/ARB(Telmisartan, Benazepril 등) 복용 환자는 마취 당일 아침 보류 및 퇴원 후 재개를 반영하세요.
+   - 보호자 문진(ownerGreeting/ownerClue)은 일반인 구어체를 유지하세요(LV 5도 수의사보다 지식이 많지 않음).
+5. 혈액검사(60종 기준) 및 pocSync:
+   - ${spLabRule}
+   - 어린 건강 환자(ASA 1)나 초응급 신속 패널(ASA 5-E)은 labOmitted에 ["special"]을 넣어 특수마커를 생략하고, 경증은 ["T4","Cortisol"] 등 적절히 생략, 노령/중증은 []로 전 항목 시행하세요.
+   - lab에는 이 환자의 핵심 이상 수치와 주요 기본 수치를 넣고, pocSync(pcv, alb, na, k, cl, ica, glu, ph, be, lactate)를 lab 수치와 100% 일치시켜 출력하세요.
+6. 수술 시나리오(난이도별 시간·이벤트 개수 엄격 준수):
+   - difficultyTier가 "asymp"|"mild": durationSec=90, events 4개, randomEventRange=[1,2]
+   - difficultyTier가 "geriatric"|"severe": durationSec=120, events 5개, randomEventRange=[1,3]
+   - difficultyTier가 "emerg": durationSec=150, events 6개, randomEventRange=[2,3]
+   - 각 event.type은 "incision"|"pain_tachy"|"hypotension"|"bleeding"|"vagal_brady"|"hypercapnia"|"hypothermia"|"vpc"|"ett_kink"|"light_depth"|"fluid_caution" 중 선택하세요.
+
+[출력 JSON 스키마]
+{"species":"${sp}","difficultyTier":"asymp|mild|geriatric|severe|emerg","name":"환자이름","breed":"하부 품종","age":"예: 6Y 4M","weight":숫자,"sex":"Male (M)|Female (F)|Castrated male (CM)|Female spayed (FS)","chiefComplaint":"수술 예정 항목 한 줄","patientTemperament":"얌전|불안|흥분|공격성","ownerPersonality":"indifferent|optimistic|neutral|anxious|urgent","ownerLevel":1~5정수,"ownerGreeting":"보호자 첫 인사(일반인 말투)","ownerClue":"보호자가 알고 있는 핵심 병력 요약","history":[{"key":"hx_surg","label":"수술 이력","text":"내용","keywords":["수술","마취","이전","이력"]},{"key":"hx_allergy","label":"알러지","text":"내용","keywords":["알러지","과민","아토피","부작용"]},{"key":"hx_med","label":"기왕력 / 복용약","text":"내용(당일 복용·보류 약물 포함)","keywords":["약","복용","질환","병력","심장","신장"]},{"key":"hx_fast","label":"금식 / 증상 / 성향","text":"금식·식욕·활력 및 환자 성향","keywords":["금식","밥","물","증상","식욕","성향"]}],"pe":{"bt":숫자,"bpSys":숫자,"bpDia":숫자,"bpMap":숫자,"cuff":숫자,"hr":숫자,"rr":숫자,"crt":숫자,"mmc":"예: wet - pink","auscHeart":"심음 소견","auscLung":"폐음 소견","auscBowel":"복명음 소견","ecg":"예: NSR / Sinus Tachycardia + 간헐적 VPC"},"lab":{"pH":숫자,"pCO2":숫자,"pO2":숫자,"Na":숫자,"K":숫자,"Cl":숫자,"iCa":숫자,"Hct":숫자,"WBC":숫자,"PLT":숫자,"ALP":숫자,"ALT":숫자,"AST":숫자,"BUN":숫자,"Crea":숫자,"Glu":숫자,"TP":숫자,"ALB":숫자},"labOmitted":["special" 또는 "T4","Cortisol" 또는 빈배열],"labNote":"생략 항목 및 핵심 이상 소견 한 줄 요약","pocSync":{"pcv":숫자,"alb":숫자,"na":숫자,"k":숫자,"cl":숫자,"ica":숫자,"glu":숫자,"ph":숫자,"be":숫자,"lactate":숫자},"imaging":{"thoracic":{"vhs":"예: 9.8v","vlas":"예: 2.0v","trachea":"기관직경 또는 TD/TI 소견","lung":"폐야 소견","extra":"추가 소견"},"abdominal":null,"ultrasound":null,"echo":null},"trueAsa":1~5정수,"trueEmergency":false,"truePrognosis":"Good|Fair|Guarded|Poor|Grave","surgeryScenario":{"durationSec":90,"randomEventRange":[1,2],"events":[{"sec":15,"type":"incision","label":"수술 단계 및 임상 변화"}]},"hospitalization":"당일 퇴원 또는 입원 기간·관리 계획","aftercare":"식이·음수, 내복약, 넥카라·활동 제한, 응급 재내원 징후"}`;
   }
   const customBrief = body.customBrief ? String(body.customBrief).trim() : '';
   if (customBrief) {
@@ -228,6 +247,10 @@ ${realismRule}
     const envModel = env && env.GEMINI_MODEL;
     const models = envModel ? [envModel] : ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
+    const genConfig = expectJson
+      ? { maxOutputTokens: 3072, responseMimeType: 'application/json' }
+      : { maxOutputTokens: 2048 };
+
     let resp = null;
     let errText = '';
     for (const model of models) {
@@ -237,7 +260,7 @@ ${realismRule}
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 2048 }
+          generationConfig: genConfig
         })
       });
       if (resp.ok) break;
@@ -266,6 +289,16 @@ ${realismRule}
         caseData.weight = Number(wtM[1]);
       } else if (!(Number(caseData.weight) > 0.3 && Number(caseData.weight) < 120)) {
         caseData.weight = caseData.species === 'cat' ? 4.2 : 8.5;
+      }
+      // 축종별 특수 마커 엄격 구분 (개: CRP/cPL, 고양이: SAA/fPL)
+      if (caseData.lab && typeof caseData.lab === 'object') {
+        if (caseData.species === 'cat') {
+          delete caseData.lab.CRP;
+          delete caseData.lab.cPL;
+        } else {
+          delete caseData.lab.SAA;
+          delete caseData.lab.fPL;
+        }
       }
       return jsonRes({ caseData }, 200);
     }

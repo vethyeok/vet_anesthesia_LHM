@@ -1798,30 +1798,41 @@
       $('prep-detail-close').addEventListener('click', () => detailModalEl.classList.add('hidden'));
       detailModalEl.addEventListener('click', (e) => { if (e.target === detailModalEl) detailModalEl.classList.add('hidden'); });
 
-      // POC 혈액검사 팝업
+      // POC 혈액검사 팝업 (PreopLabEngine ↔ pocSync 100% 연동 + 술중 변화 반영)
       function openPocModal() {
         if (!sim || !currentCase) return;
-        const pH = cl(7.40 - (sim.etco2 - 40) * 0.008 - Math.max(0, 65 - sim.map) * 0.004, 7.05, 7.56);
-        const lac = cl(1.1 + Math.max(0, 68 - sim.map) * 0.14 + (sim.spo2 < 92 ? 1.5 : 0), 0.7, 9.5);
-        const pcv = cl((currentCase.lab && currentCase.lab.pcv ? currentCase.lab.pcv : 42) - sim.bolusCount * 2.2, 18, 60);
-        const bg = cl(105 + (sim.evPain > 0 ? 35 : 0) - (sim.bt < 36 ? 18 : 0), 55, 240);
-        const kVal = cl(4.2 + (pH < 7.25 ? 0.9 : 0), 3.1, 6.8);
+        const ps = currentCase.pocSync || {};
+        const isCat = currentCase.species === 'cat';
+        const pH = cl((Number(ps.ph) || (isCat ? 7.36 : 7.39)) - (sim.etco2 - 40) * 0.007 - Math.max(0, 65 - sim.map) * 0.004, 7.02, 7.58);
+        const be = cl((Number(ps.be) || 0) - Math.max(0, 65 - sim.map) * 0.12, -18, 12);
+        const lac = cl((Number(ps.lactate) || 1.2) + Math.max(0, 65 - sim.map) * 0.12 + (sim.spo2 < 92 ? 1.2 : 0), 0.6, 12.0);
+        const pcv = cl((Number(ps.pcv) || (isCat ? 38 : 45)) - sim.bolusCount * 2.0, 16, 65);
+        const alb = cl((Number(ps.alb) || 3.2) - sim.bolusCount * 0.12, 1.4, 4.8);
+        const na = Number(ps.na) || (isCat ? 151 : 146);
+        const kVal = cl((Number(ps.k) || 4.2) + (pH < 7.25 ? 0.6 : 0), 2.6, 7.5);
+        const clVal = Number(ps.cl) || (isCat ? 120 : 113);
+        const ica = Number(ps.ica) || (isCat ? 1.24 : 1.26);
+        const bg = cl((Number(ps.glu) || 104) + (sim.evPain > 0 ? 25 : 0) - (sim.bt < 36 ? 15 : 0), 50, 280);
         const items = [
-          { k: 'pH', v: pH.toFixed(2), ref: '7.35–7.45', abn: pH < 7.30 || pH > 7.50 },
-          { k: 'PaCO₂ (추정)', v: `${Math.round(sim.etco2 + 3)} mmHg`, ref: '35–45', abn: sim.etco2 > 50 || sim.etco2 < 30 },
+          { k: 'pH', v: pH.toFixed(2), ref: isCat ? '7.31–7.42' : '7.35–7.45', abn: isCat ? (pH < 7.31 || pH > 7.42) : (pH < 7.35 || pH > 7.45) },
+          { k: 'BE (ecf)', v: `${be >= 0 ? '+' : ''}${be.toFixed(1)}`, ref: isCat ? '-5–2' : '-4–4', abn: be < -5 || be > 4 },
           { k: 'Lactate', v: `${lac.toFixed(1)} mmol/L`, ref: '< 2.0', abn: lac >= 2.5 },
-          { k: 'PCV', v: `${Math.round(pcv)} %`, ref: '35–55', abn: pcv < 28 },
-          { k: 'Glucose', v: `${Math.round(bg)} mg/dL`, ref: '70–140', abn: bg < 65 || bg > 180 },
-          { k: 'K⁺', v: `${kVal.toFixed(1)} mEq/L`, ref: '3.5–5.2', abn: kVal >= 5.5 || kVal < 3.3 }
+          { k: 'PCV', v: `${Math.round(pcv)} %`, ref: isCat ? '30–45' : '37–55', abn: isCat ? (pcv < 30 || pcv > 45) : (pcv < 37 || pcv > 55) },
+          { k: 'ALB', v: `${alb.toFixed(1)} g/dL`, ref: isCat ? '2.3–3.9' : '2.5–4.0', abn: alb < (isCat ? 2.3 : 2.5) },
+          { k: 'Glucose', v: `${Math.round(bg)} mg/dL`, ref: isCat ? '70–150' : '70–125', abn: bg < 70 || bg > (isCat ? 150 : 125) },
+          { k: 'Na⁺', v: `${Math.round(na)} mmol/L`, ref: isCat ? '147–156' : '142–152', abn: isCat ? (na < 147 || na > 156) : (na < 142 || na > 152) },
+          { k: 'K⁺', v: `${kVal.toFixed(1)} mmol/L`, ref: isCat ? '3.6–5.2' : '3.8–5.2', abn: kVal < (isCat ? 3.6 : 3.8) || kVal > 5.2 },
+          { k: 'Cl⁻', v: `${Math.round(clVal)} mmol/L`, ref: isCat ? '115–126' : '108–118', abn: isCat ? (clVal < 115 || clVal > 126) : (clVal < 108 || clVal > 118) },
+          { k: 'iCa', v: `${ica.toFixed(2)} mmol/L`, ref: isCat ? '1.12–1.35' : '1.15–1.38', abn: ica < 1.12 || ica > 1.38 }
         ];
         $('prep-poc-grid').innerHTML = items.map((it) => `
           <div class="poc-box${it.abn ? ' is-abn' : ''}">
             <span style="font-size:10.5px; font-weight:700; opacity:0.8;">${it.k}</span>
-            <strong style="font-family:var(--font-display); font-size:17px;">${it.v}</strong>
+            <strong style="font-family:var(--font-display); font-size:16px;">${it.v}</strong>
             <span style="font-size:10px; opacity:0.7;">참고 ${it.ref}</span>
           </div>
         `).join('');
-        addLog(`현장 혈액검사(POC) 실시 — pH ${pH.toFixed(2)}, Lac ${lac.toFixed(1)}, PCV ${Math.round(pcv)}%`);
+        addLog(`현장 혈액검사(POC) 실시 — pH ${pH.toFixed(2)}, BE ${be.toFixed(1)}, Lac ${lac.toFixed(1)}, PCV ${Math.round(pcv)}%, K⁺ ${kVal.toFixed(1)}`);
         pocModalEl.classList.remove('hidden');
       }
       $('prep-poc-btn').addEventListener('click', openPocModal);
