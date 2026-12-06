@@ -842,8 +842,38 @@
       c.labOmitted = (c.trueAsa === 1 || c.trueAsa >= 5) ? ['special'] : [];
     }
 
-    // 영상검사: echo 필드가 있으면 ultrasound에도 통합 노출
-    c.imaging = c.imaging || { thoracic: { vhs: isCat ? '7.6v' : '10.0v', vlas: '1.9v', trachea: '정상', lung: '정상 폐야', extra: '' } };
+    // 영상검사: 중첩 객체/배열이 오더라도 절대 [object Object]가 뜨지 않도록 문자열로 안전 평탄화
+    const flatImgText = (v) => {
+      if (v == null || v === '') return null;
+      if (typeof v === 'string') return v.trim() || null;
+      if (Array.isArray(v)) {
+        const s = v.map(flatImgText).filter(Boolean).join(', ');
+        return s || null;
+      }
+      if (typeof v === 'object') {
+        const parts = Object.entries(v)
+          .map(([k, val]) => {
+            const txt = flatImgText(val);
+            if (!txt) return '';
+            return /^(findings|summary|result|text|note|description)$/i.test(k) ? txt : `${k}: ${txt}`;
+          })
+          .filter(Boolean);
+        return parts.length ? parts.join(' · ') : null;
+      }
+      return String(v);
+    };
+    c.imaging = c.imaging && typeof c.imaging === 'object' ? c.imaging : {};
+    const thRaw = c.imaging.thoracic && typeof c.imaging.thoracic === 'object' ? c.imaging.thoracic : {};
+    c.imaging.thoracic = {
+      vhs: flatImgText(thRaw.vhs) || (isCat ? '7.6v' : '10.0v'),
+      vlas: flatImgText(thRaw.vlas) || '1.9v',
+      trachea: flatImgText(thRaw.trachea) || '정상',
+      lung: flatImgText(thRaw.lung) || '정상 폐야',
+      extra: flatImgText(thRaw.extra) || ''
+    };
+    c.imaging.abdominal = flatImgText(c.imaging.abdominal);
+    c.imaging.ultrasound = flatImgText(c.imaging.ultrasound);
+    c.imaging.echo = flatImgText(c.imaging.echo);
     if (c.imaging.echo && (!c.imaging.ultrasound || !String(c.imaging.ultrasound).includes('심장 초음파'))) {
       c.imaging.ultrasound = c.imaging.ultrasound
         ? `${c.imaging.ultrasound} | 심장 초음파: ${c.imaging.echo}`
@@ -932,14 +962,22 @@
       .filter((w) => w.length >= 2 && !/^(없음|있음|예정|내원|완료|관련|이상|특이|특이사항|경도|중등도|이전|최근|상태|진단|의심|수술|마취|검사|환자|정상|활력|식욕|치료|관리|복용|약물|이력|경험|증상|병원|오늘|평소|어제|아침|저녁|시간|정도)$/.test(w));
   }
 
-  function detectDiscoveredKeys(caseObj, ownerText = '') {
+  function detectDiscoveredKeys(caseObj, ownerText = '', vetQuestion = '') {
     const reply = String(ownerText || '').toLowerCase();
+    const q = String(vetQuestion || '').toLowerCase();
     if (!reply.trim() || !caseObj) return [];
     const hits = [];
 
-    // 1. Chief complaint: must match specific clinical/procedure tokens from chiefComplaint
+    // 1. Chief complaint: exact tokens OR colloquial symptom/procedure reply when vet asks about chief complaint/symptoms
     const ccTokens = extractSpecificTokens(caseObj.chiefComplaint);
-    if (ccTokens.some((tok) => reply.includes(tok))) {
+    const askedCC = /주호소|어디가|어디\s*불편|어디\s*아파|왜\s*(오셨|내원)|무슨\s*(일|수술|시술|증상)|어떤\s*(일|수술|시술|증상)|내원\s*(이유|목적|하셨)|불편|아픈|아파|어떻게\s*오셨|구토|토하|삼켰|다쳐|떨어/.test(q);
+    const hasColloquialCC = /(삼켰|삼켜|장난감|이물|실|끈|계속\s*토|구토|토하|중성화|거세|발치|스케일링|치아|이빨|슬개골|절뚝|다리.*아파|혹|멍울|종양|자궁|고름|배가\s*(아파|부풀|빵빵)|헛구역|추락|떨어졌|숨.*못|개구호흡|소변.*못|피가|출혈|골절|부러|결석|담낭|황달|수술하러|수술\s*받으러)/.test(reply);
+    const isJustGreeting = /^(네|예)?\s*,?\s*(안녕|반갑|감사|잘\s*부탁)/.test(reply.trim()) && reply.trim().length < 36;
+    if (
+      ccTokens.some((tok) => reply.includes(tok)) ||
+      (hasColloquialCC && !isJustGreeting) ||
+      (askedCC && reply.trim().length >= 12 && !isJustGreeting && !/(모르겠|잘\s*모르|기억\s*안)/.test(reply))
+    ) {
       hits.push('chiefComplaint');
     }
 

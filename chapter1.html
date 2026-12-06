@@ -479,7 +479,7 @@
         }
 
         const cleanReply = reply.replace(/^\[ABORT\]\s*/i, '');
-        const hits = aiAborted ? [] : Data.detectDiscoveredKeys(currentCase, cleanReply);
+        const hits = aiAborted ? [] : Data.detectDiscoveredKeys(currentCase, cleanReply, msg);
         const ownerHtml = formatOwnerChatHtml(cleanReply, currentCase, hits);
         appendBubble('owner', cleanReply, ownerHtml);
         chatHistory.push({ sender: 'owner', text: cleanReply });
