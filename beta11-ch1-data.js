@@ -667,81 +667,144 @@
   const PRACTICE_FALLBACK = {
     dog: [
       {
-        species: 'dog', name: '두부', breed: '포메라니안', age: '10세', weight: 3.1, sex: '중성화 암컷 (SF)',
-        chiefComplaint: '유선종양 절제술 및 중성화 잔존 조직 확인',
-        ownerClue: '6개월 전부터 유선 멍울 커짐. 기관허탈 2기 있어 흥분 시 거위울음 소리 기침. 10시간 금식 완료. 약물 알러지 없음.',
+        species: 'dog', difficultyTier: 'geriatric', name: '두부', breed: '포메라니안', age: '10Y 4M', weight: 3.1, sex: 'Female spayed (FS)',
+        chiefComplaint: '유선종양(MGT) 부분 절제술',
+        patientTemperament: '흥분',
+        ownerClue: '6개월 전부터 유선 멍울 커짐. 기관허탈 2기 있어 흥분 시 거위울음 소리 기침. 사료 6시간 금식 완료 · 물 자유급여. 약물 알러지 없음.',
         history: [
-          { key: 'hx_surg', label: '수술 이력', text: '3세 중성화 수술', keywords: ['수술', '마취', '이전', '이력'] },
+          { key: 'hx_surg', label: '수술 이력', text: '3Y 중성화 수술 이력', keywords: ['수술', '마취', '이전', '이력'] },
           { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-          { key: 'hx_med', label: '병력 / 복용약', text: '기관허탈 2기 (간헐적 기관지확장제 복용), 유선종양 6개월 경과', keywords: ['기침', '기관', '약', '복용', '병력', '질환', '종양'] },
-          { key: 'hx_fast', label: '금식 상태', text: '10시간 금식 완료', keywords: ['금식', '밥', '먹', '특이'] }
+          { key: 'hx_med', label: '기왕력 / 복용약', text: '기관허탈 2기 (간헐적 기관지확장제 복용), 유선종양 6개월 경과', keywords: ['기침', '기관', '약', '복용', '병력', '질환', '종양'] },
+          { key: 'hx_fast', label: '금식 / 증상 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여 (환자 성향: 흥분)', keywords: ['금식', '밥', '물', '먹', '특이', '성향'] }
         ],
-        pe: { bt: 38.3, bpSys: 132, bpDia: 82, bpMap: 99, cuff: 2, hr: 128, rr: 30, crt: 1.8, mmc: 'wet - pink', auscHeart: '좌측 심첨부 수축기 심잡음 Grade 1/6', auscLung: '기관 부위 거친 흡기음 (수포음 없음)', auscBowel: '정상 복명음' },
+        pe: { bt: 38.3, bpSys: 132, bpDia: 82, bpMap: 99, cuff: 2, hr: 128, rr: 30, crt: 1.8, mmc: 'wet - pink', auscHeart: '좌측 심첨부 수축기 심잡음 Grade 1/6', auscLung: '기관 부위 거친 흡기음 (수포음 없음)', auscBowel: '정상 복명음', ecg: 'NSR' },
         lab: { pH: 7.38, pCO2: 41, pO2: 40, Na: 146, K: 4.4, Cl: 113, iCa: 1.24, Hct: 42, WBC: 11.2, PLT: 330, ALP: 175, ALT: 72, BUN: 22, Crea: 1.1, Glu: 99, TP: 6.8, ALB: 3.2, proBNP: 620, CRP: 12 },
+        labOmitted: [],
+        labNote: '전 항목 시행 / ALP 경도↑, CRP 경도↑',
         imaging: {
-          thoracic: { vhs: '10.4v', vlas: '2.1v (RLAD 1.6v)', trachea: '5.4 mm → 협착부 3.0 mm (흉강 입구부 45% 협착 · 기관허탈 2기)', lung: '폐 전이 결절 없음, 경도 기관지 패턴', extra: '삽관 시 기관 자극 최소화 필요' },
-          abdominal: '간·비장 특이 전이 소견 없음', ultrasound: null
+          thoracic: { vhs: '10.4v', vlas: '2.1v (RLAD 1.6v)', trachea: '5.4 mm → 협착부 3.0 mm (흉강 입구부 45% 협착 · 기관허탈 2기)', lung: '폐 전이 결절 없음, 경도 기관지 패턴', extra: '삽관 시 기관 자극 최소화 및 부드러운 각성 필요' },
+          abdominal: '간·비장 특이 전이 소견 없음', ultrasound: null, echo: null
         },
-        trueAsa: 3, trueEmergency: false, truePrognosis: 'Fair'
+        trueAsa: 3, trueEmergency: false, truePrognosis: 'Fair',
+        surgeryScenario: {
+          durationSec: 120, randomEventRange: [1, 3],
+          events: [
+            { sec: 16, type: 'incision', label: '피부·피하 박리 시작' },
+            { sec: 40, type: 'hypotension', label: '유선 혈관 결찰 중 출혈 — MAP 하강' },
+            { sec: 64, type: 'hypothermia', label: '소형 노령견 체온 하강' },
+            { sec: 88, type: 'pain_tachy', label: '심부 조직 봉합 — 통증성 빈맥' },
+            { sec: 110, type: 'ett_kink', label: '피부 봉합 — 기관허탈 기도 저항 주의' }
+          ]
+        },
+        hospitalization: '1~2일 입원 (진통 및 기관허탈 각성기 호흡 모니터링)',
+        aftercare: '퇴원 후 소량 음수·부드러운 식이 / 경구 진통제 5~7일 + 넥카라 2주 / 목줄 대신 하네스 착용, 흥분·기침 유발 환경 피하기 / 호흡곤란·청색증 시 즉시 내원'
       },
       {
-        species: 'dog', name: '해피', breed: '코커 스패니얼', age: '12세', weight: 11.4, sex: '미중성화 암컷 (IF)',
-        chiefComplaint: '3일간 다갈·무기력 및 외음부 농성 분비물(자궁축농증 의심)',
-        ownerClue: '마지막 발정 5주 전. 3일 전부터 물만 많이 마시고 어제부터 사료 거부 및 구토 2회. 수술 이력 없음.',
+        species: 'dog', difficultyTier: 'severe', name: '토리', breed: '코커 스패니얼', age: '11Y 7M', weight: 11.4, sex: 'Female (F)',
+        chiefComplaint: '개방성 자궁축농증 응급 난소자궁적출술 (OHE)',
+        patientTemperament: '얌전(무기력)',
+        ownerClue: '마지막 발정 5주 전. 3일 전부터 다음다뇨·무기력, 어제부터 사료 거부 및 구토 2회. 외음부 농성 분비물. 수술 이력 없음.',
         history: [
-          { key: 'hx_surg', label: '수술 이력', text: '없음 (미중성화)', keywords: ['수술', '마취', '이전', '이력'] },
+          { key: 'hx_surg', label: '수술 이력', text: '없음 (미중성화 암컷)', keywords: ['수술', '마취', '이전', '이력'] },
           { key: 'hx_allergy', label: '알러지', text: '특이 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-          { key: 'hx_med', label: '병력 / 증상', text: '발정 5주 후 농성 질분비물, 다음다뇨, 무기력, 구토 2회', keywords: ['발정', '분비물', '자궁', '구토', '물', '증상', '병력', '약'] },
-          { key: 'hx_fast', label: '금식 상태', text: '24시간 자발적 절식', keywords: ['금식', '밥', '먹', '특이'] }
+          { key: 'hx_med', label: '기왕력 / 증상', text: '발정 5주 후 농성 질분비물, 다음다뇨, 무기력, 구토 2회', keywords: ['발정', '분비물', '자궁', '구토', '물', '증상', '병력', '약'] },
+          { key: 'hx_fast', label: '금식 / 성향', text: '24시간 자발적 절식 (환자 성향: 얌전/무기력)', keywords: ['금식', '밥', '먹', '특이', '성향'] }
         ],
-        pe: { bt: 39.6, bpSys: 96, bpDia: 58, bpMap: 71, cuff: 4, hr: 148, rr: 36, crt: 2.5, mmc: 'dry - dark red (injected)', auscHeart: '빈맥 (심잡음 없음)', auscLung: '빠른 폐포음 (수포음 없음)', auscBowel: '복명음 감소 (중후복부 팽만)' },
-        lab: { pH: 7.28, pCO2: 33, pO2: 39, Na: 140, K: 3.7, Cl: 106, iCa: 1.15, Hct: 35, WBC: 31.4, neuP: 86, lymP: 6, PLT: 192, ALP: 265, ALT: 74, BUN: 38, Crea: 1.9, Glu: 82, TP: 7.6, ALB: 2.4, CRP: 145 },
+        pe: { bt: 39.6, bpSys: 96, bpDia: 58, bpMap: 71, cuff: 4, hr: 148, rr: 36, crt: 2.5, mmc: 'dry - dark red (injected)', auscHeart: '빈맥 (심잡음 없음)', auscLung: '빠른 폐포음 (수포음 없음)', auscBowel: '복명음 감소 (중후복부 팽만)', ecg: 'Sinus Tachycardia' },
+        lab: { pH: 7.28, pCO2: 33, pO2: 39, Na: 140, K: 3.7, Cl: 106, iCa: 1.15, Hct: 35, HCT: 35, WBC: 31.4, neuP: 86, lymP: 6, PLT: 192, ALP: 265, ALT: 74, BUN: 38, Crea: 1.9, Glu: 82, TP: 7.6, ALB: 2.4, CRP: 145 },
+        labOmitted: [],
+        labNote: '전 항목 시행 / 대사성 산증·백혈구 좌방이동·저알부민·고질소혈증·CRP 급상승',
         imaging: {
           thoracic: { vhs: '10.1v', vlas: '2.0v (RLAD 1.5v)', trachea: '10.8 mm (정상 주행 및 내경 유지)', lung: '특이 폐침윤 없음', extra: '특이사항 없음' },
           abdominal: '중후복부 관상 연부조직 음영 현저히 확장(자궁 확장), 장관 등쪽 변위',
-          ultrasound: '복부 초음파: 액체 저류로 팽만된 자궁각(직경 3.4cm), 자궁축농증 확진'
+          ultrasound: '복부 초음파: 액체 저류로 팽만된 자궁각(직경 3.4 cm), 자궁축농증 확진',
+          echo: null
         },
-        trueAsa: 4, trueEmergency: true, truePrognosis: 'Guarded'
+        trueAsa: 4, trueEmergency: true, truePrognosis: 'Poor',
+        surgeryScenario: {
+          durationSec: 120, randomEventRange: [2, 3],
+          events: [
+            { sec: 15, type: 'hypotension', label: '개복 및 패혈성 혈관확장 저혈압 — MAP↓' },
+            { sec: 38, type: 'vagal_brady', label: '팽만 자궁각 견인 — 미주신경 반사 서맥' },
+            { sec: 64, type: 'bleeding', label: '자궁동맥 결찰 — 출혈 및 관류 저하' },
+            { sec: 88, type: 'hypothermia', label: '복강 세척 — 급격한 체온 하강' },
+            { sec: 110, type: 'hypercapnia', label: '복벽 봉합 — 호흡억제·산증 관리' }
+          ]
+        },
+        hospitalization: '3일 입원 (정맥 항생제, 수액·전해질·신수치 회복 관찰)',
+        aftercare: '입원 중 식욕·신수치 회복 확인 후 퇴원 / 경구 항생제·진통제 10~14일 + 넥카라 2주 / 구토·발열·무기력·창상 출혈 시 즉시 재내원'
       }
     ],
     cat: [
       {
-        species: 'cat', name: '호두', breed: '아메리칸 숏헤어', age: '4세', weight: 4.7, sex: '중성화 수컷 (CM)',
-        chiefComplaint: '끈 모양 이물(선형 이물) 섭취 의심 및 반복 구토로 개복술 예정',
+        species: 'cat', difficultyTier: 'severe', name: '호두', breed: '아메리칸 숏헤어', age: '4Y 6M', weight: 4.7, sex: 'Castrated male (CM)',
+        chiefComplaint: '끈 모양 이물(선형 이물) 섭취 의심 소장 폐색 응급 개복술',
+        patientTemperament: '불안',
         ownerClue: '어젯밤 실타래를 씹는 걸 본 뒤 오늘 새벽부터 5회 구토. 물도 마시면 바로 토함. 과거 수술은 중성화만 있음.',
         history: [
-          { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술', keywords: ['수술', '마취', '이전', '이력'] },
+          { key: 'hx_surg', label: '수술 이력', text: '1Y 중성화 수술 이력', keywords: ['수술', '마취', '이전', '이력'] },
           { key: 'hx_allergy', label: '알러지', text: '알려진 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-          { key: 'hx_med', label: '병력 / 증상', text: '실(선형 이물) 섭취 의심, 새벽부터 구토 5회, 복통', keywords: ['이물', '실', '구토', '토', '증상', '병력', '약'] },
-          { key: 'hx_fast', label: '금식 상태', text: '14시간 이상 섭취 불가 (구토 지속)', keywords: ['금식', '밥', '먹', '물', '특이'] }
+          { key: 'hx_med', label: '기왕력 / 증상', text: '실(선형 이물) 섭취 의심, 새벽부터 구토 5회, 복통', keywords: ['이물', '실', '구토', '토', '증상', '병력', '약'] },
+          { key: 'hx_fast', label: '금식 / 성향', text: '14시간 이상 섭취 불가(구토 지속) (환자 성향: 불안)', keywords: ['금식', '밥', '먹', '물', '특이', '성향'] }
         ],
-        pe: { bt: 38.1, bpSys: 104, bpDia: 64, bpMap: 77, cuff: 2, hr: 194, rr: 34, crt: 2.3, mmc: 'dry - pink', auscHeart: '빈맥 (심잡음 없음)', auscLung: '정상 폐포음', auscBowel: '복명음 항진 후 감소 (복부 촉진 시 통증)' },
-        lab: { pH: 7.46, pCO2: 43, pO2: 41, Na: 145, K: 3.1, Cl: 104, iCa: 1.18, Hct: 46, WBC: 15.8, PLT: 280, ALP: 52, ALT: 68, BUN: 42, Crea: 1.9, Glu: 156, TP: 8.1, ALB: 3.7, SAA: 22 },
+        pe: { bt: 38.1, bpSys: 104, bpDia: 64, bpMap: 77, cuff: 2, hr: 194, rr: 34, crt: 2.3, mmc: 'dry - pink', auscHeart: '빈맥 (심잡음 없음)', auscLung: '정상 폐포음', auscBowel: '복명음 항진 후 감소 (복부 촉진 시 통증)', ecg: 'Sinus Tachycardia' },
+        lab: { pH: 7.46, pCO2: 43, pO2: 41, Na: 145, K: 3.1, Cl: 104, iCa: 1.18, Hct: 46, HCT: 46, WBC: 15.8, PLT: 280, ALP: 52, ALT: 68, BUN: 42, Crea: 1.9, Glu: 156, TP: 8.1, ALB: 3.7, SAA: 22 },
+        labOmitted: [],
+        labNote: '전 항목 시행 / 대사성 알칼리증·저칼륨·저염소·혈액농축·신전성 고질소혈증·SAA↑',
         imaging: {
           thoracic: { vhs: '7.5v', vlas: '1.6v (RLAD 1.2v)', trachea: '5.9 mm (정상 주행 및 내경 유지)', lung: '정상 폐야', extra: '특이사항 없음' },
           abdominal: '소장 주름짐(Plication) 및 쉼표 모양 가스 음영(선형 이물 강력 의심)',
-          ultrasound: '복부 초음파: 소장 내 고에코 선형 구조물 및 장관 주름짐, 소량 복수'
+          ultrasound: '복부 초음파: 소장 내 고에코 선형 구조물 및 장관 주름짐, 소량 복수',
+          echo: null
         },
-        trueAsa: 3, trueEmergency: true, truePrognosis: 'Fair'
+        trueAsa: 3, trueEmergency: true, truePrognosis: 'Fair',
+        surgeryScenario: {
+          durationSec: 120, randomEventRange: [2, 3],
+          events: [
+            { sec: 16, type: 'hypotension', label: '개복 및 탈수성 저혈압 — MAP↓' },
+            { sec: 40, type: 'vagal_brady', label: '장간막 견인 — 미주신경 서맥' },
+            { sec: 64, type: 'pain_tachy', label: '장절개 및 이물 제거 — 통증성 빈맥' },
+            { sec: 88, type: 'hypothermia', label: '장 봉합·복강 세척 저체온' },
+            { sec: 110, type: 'hypercapnia', label: '복벽 봉합 — 자발환기 억제 교정' }
+          ]
+        },
+        hospitalization: '3일 입원 (전해질·K⁺ 교정, 진통, 장운동 및 복막염 관찰)',
+        aftercare: '퇴원 후 소화기 처방 습식 소량 분할 급여 / 항생제·진통제·위장관 보호제 + 넥카라 2주 / 실·끈 이물 환경 차단 / 구토 재발·발열·복부 팽만 시 즉시 내원'
       },
       {
-        species: 'cat', name: '보리', breed: '랙돌', age: '8세', weight: 5.1, sex: '중성화 수컷 (CM)',
-        chiefComplaint: '좌측 상악 견치 파절 및 치주염 발치 예정',
-        ownerClue: '무증상 HCM 의심으로 작년 심장검사 권유받았으나 아직 못 받음. 10시간 금식 완료. 평소 활력 양호.',
+        species: 'cat', difficultyTier: 'geriatric', name: '라떼', breed: '랙돌', age: '8Y 3M', weight: 5.1, sex: 'Castrated male (CM)',
+        chiefComplaint: '좌측 상악 견치 파절 및 치주염 발치술',
+        patientTemperament: '얌전',
+        ownerClue: '무증상 HCM 의심으로 작년 심장검사 권유받았으나 아직 못 받음. 사료 6시간 금식 완료 · 물 자유급여. 평소 활력 양호.',
         history: [
-          { key: 'hx_surg', label: '수술 이력', text: '1세 중성화 수술', keywords: ['수술', '마취', '이전', '이력'] },
+          { key: 'hx_surg', label: '수술 이력', text: '1Y 중성화 수술 이력', keywords: ['수술', '마취', '이전', '이력'] },
           { key: 'hx_allergy', label: '알러지', text: '특이 알러지 없음', keywords: ['알러지', '과민', '부작용'] },
-          { key: 'hx_med', label: '병력 / 특이사항', text: '작년 건강검진 시 심잡음 청진 이력(정밀 심초음파 미실시), 복용약 없음', keywords: ['심장', '잡음', '병력', '약', '복용', '질환', '증상'] },
-          { key: 'hx_fast', label: '금식 상태', text: '10시간 금식 완료', keywords: ['금식', '밥', '먹', '특이'] }
+          { key: 'hx_med', label: '기왕력 / 특이사항', text: '작년 건강검진 시 심잡음 청진 이력(정밀 심초음파 미실시), 복용약 없음', keywords: ['심장', '잡음', '병력', '약', '복용', '질환', '증상'] },
+          { key: 'hx_fast', label: '금식 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여 (환자 성향: 얌전)', keywords: ['금식', '밥', '물', '먹', '특이', '성향'] }
         ],
-        pe: { bt: 38.4, bpSys: 142, bpDia: 88, bpMap: 106, cuff: 2, hr: 192, rr: 30, crt: 1.5, mmc: 'wet - pink', auscHeart: '흉골연 수축기 심잡음 Grade 2/6', auscLung: '정상 폐포음', auscBowel: '정상 복명음' },
+        pe: { bt: 38.4, bpSys: 142, bpDia: 88, bpMap: 106, cuff: 2, hr: 192, rr: 30, crt: 1.5, mmc: 'wet - pink', auscHeart: '흉골연 수축기 심잡음 Grade 2/6', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR' },
         lab: { pH: 7.36, pCO2: 36, pO2: 42, Na: 151, K: 4.3, Cl: 120, iCa: 1.23, Hct: 38, WBC: 10.2, PLT: 270, ALP: 44, ALT: 52, BUN: 25, Crea: 1.5, Glu: 142, TP: 7.0, ALB: 3.3, proBNP: 285, SAA: 2.1 },
+        labOmitted: [],
+        labNote: '전 항목 시행 / proBNP 285↑ (무증상 HCM B1 의심)',
         imaging: {
-          thoracic: { vhs: '8.1v (경도 심비대)', vlas: '1.9v (RLAD 1.4v)', trachea: '6.1 mm (정상 주행 및 내경 유지)', lung: '폐수종·흉수 없음', extra: '무증상 HCM B1 의심' },
+          thoracic: { vhs: '8.1v (경도 심비대)', vlas: '1.9v (RLAD 1.4v)', trachea: '6.1 mm (정상 주행 및 내경 유지)', lung: '폐수종·흉수 없음', extra: '무증상 HCM B1 — 수액 과부하 및 빈맥 악화 주의' },
           abdominal: null,
-          ultrasound: '심장 초음파: IVSd 6.3 mm, LVPWd 6.1 mm, LA/Ao 1.38 (무증상 HCM Stage B1 확진)'
+          ultrasound: '심장 초음파: IVSd 6.3 mm, LVPWd 6.1 mm, LA:Ao 1.38, E peak 0.82 m/s (무증상 HCM Stage B1 확진)',
+          echo: 'LA:Ao 1.38 · LV wall IVSd 6.3 / LVPWd 6.1 mm (HCM Stage B1) · E peak 0.82 m/s'
         },
-        trueAsa: 3, trueEmergency: false, truePrognosis: 'Fair'
+        trueAsa: 3, trueEmergency: false, truePrognosis: 'Fair',
+        surgeryScenario: {
+          durationSec: 120, randomEventRange: [1, 3],
+          events: [
+            { sec: 16, type: 'hypothermia', label: '스케일링 세척수 냉각 — 체온 하강' },
+            { sec: 40, type: 'pain_tachy', label: '상악 견치 발치 — 강한 통증성 빈맥 (HCM 심박출량 악화 위험)' },
+            { sec: 64, type: 'hypotension', label: '마취 심화 — 혈압 저하 (수액 과부하 주의)' },
+            { sec: 88, type: 'ett_kink', label: '구강 조작 중 기관튜브 압박' },
+            { sec: 110, type: 'fluid_caution', label: '치은 봉합 — HCM 수액 속도 제한 유지' }
+          ]
+        },
+        hospitalization: '1일 입원 (HCM 심폐 모니터링 및 진통 관리)',
+        aftercare: '1주일간 부드러운 습식 사료 급여 / 항생제·진통제 5~7일 + 넥카라 / 안정 시 호흡수(SRR) 30회/분 초과·개구호흡·24시간 절식 시 즉시 내원'
       }
     ]
   };
