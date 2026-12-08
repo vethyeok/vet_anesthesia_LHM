@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#4A3423" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="마취시뮬" />
@@ -12,7 +13,7 @@
   <title>마취 유지 실전 모니터 (AI) — 테스트</title>
   <link rel="stylesheet" href="beta11.css?v=20261204c" />
   <script src="beta11-settings.js?v=20261203l"></script>
-  <script src="beta11-ch1-data.js"></script>
+  <script src="beta11-ch1-data.js?v=20261208a"></script>
   <style>
     /* chapter_prep.html: 조작창 없는 풀-모니터 확장 레이아웃 */
     .prep-main {
@@ -962,13 +963,54 @@
           }
         ];
 
-        // ASA 및 질환 특성에 따라 우선순위 섞기
+        const mapByType = {
+          hypotension: pool[0],
+          bleeding: pool[0],
+          pain_tachy: pool[1],
+          light_depth: pool[1],
+          hypercapnia: pool[2],
+          vagal_brady: pool[3],
+          vpc: pool[4],
+          sodalime: pool[5],
+          sensor_art: pool[6],
+          ett_kink: pool[7]
+        };
+
+        const sc = c.surgeryScenario && Array.isArray(c.surgeryScenario.events) && c.surgeryScenario.events.length ? c.surgeryScenario : null;
+        if (sc) {
+          const out = sc.events.map((ev) => {
+            const tmpl = mapByType[ev.type] || null;
+            return {
+              id: ev.type || 'stage',
+              title: ev.label,
+              msg: tmpl ? tmpl.msg : '수술 단계 진행에 따른 생체 반응 변화가 관찰됩니다.',
+              triggerSec: Number(ev.sec) || 20,
+              apply: (s) => {
+                if (tmpl) tmpl.apply(s);
+                else if (ev.type === 'hypothermia' && !s.warm) s.bt = Math.max(35.0, s.bt - 0.6);
+              },
+              checkSolved: tmpl ? tmpl.checkSolved : (s) => ev.type === 'hypothermia' ? (s.warm || s.bt >= 36.8) : true,
+              triggered: false,
+              solved: false
+            };
+          });
+          // 별도 랜덤 마취 돌발 이벤트 1~3개 추가
+          const dur = sc.durationSec || 120;
+          const [lo, hi] = Array.isArray(sc.randomEventRange) ? sc.randomEventRange : [1, 2];
+          const rCnt = lo + Math.floor(Math.random() * (hi - lo + 1));
+          const artPool = [pool[5], pool[6], pool[7]].sort(() => Math.random() - 0.5);
+          for (let i = 0; i < rCnt; i++) {
+            const a = artPool[i % artPool.length];
+            const sec = cl(Math.round(((i + 0.45) / (rCnt + 0.4)) * (dur - 20)) + 12, 12, dur - 12);
+            out.push({ ...a, triggerSec: sec, triggered: false, solved: false });
+          }
+          return out.sort((a, b) => a.triggerSec - b.triggerSec);
+        }
+
+        // Fallback
         const shuffled = pool.slice().sort(() => Math.random() - 0.5);
         const picked = [];
-        if (c.trueAsa >= 3) {
-          const hypo = pool.find((e) => e.id === 'hypotension');
-          picked.push(hypo);
-        }
+        if (c.trueAsa >= 3) picked.push(pool[0]);
         for (const ev of shuffled) {
           if (picked.length >= 4) break;
           if (!picked.some((p) => p.id === ev.id)) picked.push(ev);
@@ -989,7 +1031,8 @@
       function stepSim() {
         if (!sim || paused || evaluated) return;
         sim.sec += 1;
-        sim.progress = cl((sim.sec / SURGERY_SEC) * 100, 0, 100);
+        const dur = sim.durationSec || SURGERY_SEC;
+        sim.progress = cl((sim.sec / dur) * 100, 0, 100);
 
         // 예약 이벤트 트리거
         sim.events.forEach((ev) => {
@@ -1128,7 +1171,7 @@
         }
 
         // 수술 100% 도달
-        if (sim.sec >= SURGERY_SEC && !evaluated) {
+        if (sim.sec >= dur && !evaluated) {
           addLog('수술이 100% 완료되었습니다. 상단 [유지 종료]를 눌러 최종 평가와 AI 분석을 확인하세요.', 'ok');
           Settings.playTone(660, 0.09, 0.04);
           paused = true;
@@ -1762,6 +1805,7 @@
             <div class="pe-cell"><span class="pe-k">RR</span><span class="pe-v">${p.rr || 20} /min</span></div>
             <div class="pe-cell"><span class="pe-k">CRT</span><span class="pe-v">${p.crt || 1.5} s</span></div>
             <div class="pe-cell"><span class="pe-k">MMC</span><span class="pe-v">${esc(p.mmc || 'pink')}</span></div>
+            <div class="pe-cell span-2"><span class="pe-k">ECG</span><span class="pe-v ${/VPC|Tachycardia|Brady|AV|Block|Arrest/i.test(p.ecg || '') ? 'is-abn' : ''}">${esc(p.ecg || 'NSR (정상 동리듬)')}</span></div>
             <div class="pe-cell span-2">
               <span class="pe-k">청진</span>
               <div class="pe-ausc-lines">
@@ -1777,10 +1821,16 @@
         const vbgCalc = [['pH(T)','pHT',vc.pHT.toFixed(3),''],['pCO₂(T)','pCO2T',vc.pCO2T,'mmHg'],['pO₂(T)','pO2T',vc.pO2T,'mmHg'],['ctCO₂','ctCO2',vc.ctCO2,'mmol/L'],['cHCO₃⁻','cHCO3',vc.cHCO3,'mmol/L'],['BE(ecf)','BEecf',vc.BEecf,'mmol/L'],['ctHb','ctHb',vc.ctHb,'g/dL'],['AG(K)','AGK',vc.AGK,'mmol/L']];
         const cbcRows = [['RBC','RBC',cb.RBC,'M/µL'],['HGB','HGB',cb.HGB,'g/dL'],['HCT','HCT',cb.HCT,'%'],['MCV','MCV',cb.MCV,'fL'],['WBC','WBC',cb.WBC,'K/µL'],['Neu','Neu',`${cb.Neu} (${cb.neuP}%)`,''],['Lym','Lym',`${cb.Lym} (${cb.lymP}%)`,''],['PLT','PLT',cb.PLT,'K/µL']];
         const chemGeneral = [['ALP','ALP',ch.ALP,'U/L'],['ALT','ALT',ch.ALT,'U/L'],['AST','AST',ch.AST,'U/L'],['BUN','BUN',ch.BUN,'mg/dL'],['Crea','Crea',ch.Crea,'mg/dL'],['Phos','Phos',ch.Phos,'mg/dL'],['Ca','Ca',ch.Ca,'mg/dL'],['Glu','Glu',ch.Glu,'mg/dL'],['TP','TP',ch.TP,'g/dL'],['ALB','ALB',ch.ALB,'g/dL']];
-        const chemSpecial = isCat
-          ? [['SAA','SAA',ch.SAA,'µg/mL'],['fPL','fPL',ch.fPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['SDMA','SDMA',ch.SDMA,'µg/dL']]
-          : [['CRP','CRP',ch.CRP,'mg/L'],['cPL','cPL',ch.cPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['SDMA','SDMA',ch.SDMA,'µg/dL']];
-        $('prep-dt-lab').innerHTML = `<div class="lab-group-lbl">정맥혈액가스 (VBG)</div>${renderLabTable(vbgMeasured, P)}<div class="lab-group-lbl">VBG 계산치</div>${renderLabTable(vbgCalc, P)}<div class="lab-group-lbl">일반혈액검사 (CBC)</div>${renderLabTable(cbcRows, P)}<div class="lab-group-lbl">혈액화학 (일반)</div>${renderLabTable(chemGeneral, P)}<div class="lab-group-lbl">혈액화학 (특수)</div>${renderLabTable(chemSpecial, P)}`;
+        const omitted = Array.isArray(c.labOmitted) ? c.labOmitted : [];
+        const allSpecial = isCat
+          ? [['SAA','SAA',ch.SAA,'µg/mL'],['fPL','fPL',ch.fPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['T4','T4',ch.T4,'µg/dL'],['Cortisol','Cortisol',ch.Cortisol,'µg/dL'],['SDMA','SDMA',ch.SDMA,'µg/dL']]
+          : [['CRP','CRP',ch.CRP,'mg/L'],['cPL','cPL',ch.cPL,'µg/L'],['proBNP','proBNP',ch.proBNP,'pmol/L'],['T4','T4',ch.T4,'µg/dL'],['Cortisol','Cortisol',ch.Cortisol,'µg/dL'],['SDMA','SDMA',ch.SDMA,'µg/dL']];
+        const omitAllSpecial = omitted.includes('special');
+        const chemSpecial = omitAllSpecial ? [] : allSpecial.filter((row) => !omitted.includes(row[1]));
+        const specialHtml = omitAllSpecial
+          ? `<div class="lab-group-lbl">혈액화학 (특수 마커 생략)</div><div class="mon-empty" style="padding:8px;">${esc(c.labNote || '연령·경중 또는 응급 신속 패널 기준으로 특수 마커 생략')}</div>`
+          : `<div class="lab-group-lbl">혈액화학 (특수 ${chemSpecial.length}종${omitted.length ? ` · ${omitted.join('·')} 생략` : ''})</div>${renderLabTable(chemSpecial, P)}`;
+        $('prep-dt-lab').innerHTML = `<div class="lab-group-lbl">정맥혈액가스 (VBG)</div>${renderLabTable(vbgMeasured, P)}<div class="lab-group-lbl">VBG 계산치</div>${renderLabTable(vbgCalc, P)}<div class="lab-group-lbl">일반혈액검사 (CBC)</div>${renderLabTable(cbcRows, P)}<div class="lab-group-lbl">혈액화학 (일반)</div>${renderLabTable(chemGeneral, P)}${specialHtml}`;
 
         const im = c.imaging || {};
         const th = im.thoracic || {};
@@ -1987,6 +2037,7 @@
           const defRate = Math.round(wt * (sp === 'cat' ? 3 : 5));
           sim = {
             species: sp,
+            durationSec: (c.surgeryScenario && c.surgeryScenario.durationSec) || SURGERY_SEC,
             sec: 0,
             progress: 0,
             stableSec: 0,

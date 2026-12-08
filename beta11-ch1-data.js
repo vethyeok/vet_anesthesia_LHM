@@ -492,9 +492,9 @@
         { key: 'hx_fast', label: '금식 / 성향', text: '사료 6시간 금식 완료 · 물 자유급여 (환자 성향: 얌전)', keywords: ['금식', '밥', '물', '먹', '성격', '성향'] }
       ],
       pe: { bt: 38.4, bpSys: 132, bpDia: 80, bpMap: 97, cuff: 2, hr: 168, rr: 30, crt: 1.5, mmc: 'wet - pink', auscHeart: '심음 정상 (잡음·분마음 없음)', auscLung: '정상 폐포음', auscBowel: '정상 복명음', ecg: 'NSR' },
-      lab: { pH: 7.36, pCO2: 37, pO2: 42, Na: 151, K: 4.2, Cl: 120, iCa: 1.24, Hct: 39, WBC: 18.4, PLT: 305, ALP: 44, ALT: 48, BUN: 24, Crea: 1.3, Glu: 126, TP: 7.1, ALB: 3.3, SAA: 9.2, proBNP: 58 },
+      lab: { pH: 7.36, pCO2: 37, pO2: 42, Na: 151, K: 4.2, Cl: 120, iCa: 1.24, Hct: 39, WBC: 20.4, PLT: 305, ALP: 44, ALT: 48, BUN: 24, Crea: 1.3, Glu: 126, TP: 7.1, ALB: 3.3, SAA: 9.2, proBNP: 58 },
       labOmitted: ['T4', 'Cortisol'],
-      labNote: 'T4·Cortisol 생략 / 구강 염증(WBC 18.4, SAA 9.2↑), proBNP 58 정상',
+      labNote: 'T4·Cortisol 생략 / 구강 염증(WBC 20.4↑, SAA 9.2↑), proBNP 58 정상',
       imaging: {
         thoracic: { vhs: '7.8v', vlas: '1.7v', trachea: '4.8 mm (정상)', lung: '정상 폐야', extra: '특이사항 없음' },
         abdominal: null,
