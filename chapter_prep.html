@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="마취시뮬" />
   <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
   <title>마취 유지 실전 모니터 (AI) — 테스트</title>
   <link rel="stylesheet" href="beta11.css?v=20261204c" />
@@ -59,6 +60,7 @@
       border-radius: 999px;
       padding: 2px;
       gap: 2px;
+      flex-shrink: 0;
     }
     .prep-seg button {
       border: none;
@@ -70,11 +72,35 @@
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s, color 0.15s;
     }
     .prep-seg button.active {
       background: var(--brown);
       color: #fff;
+    }
+    @media (max-width: 780px) {
+      .chapter-shell > .top-bar {
+        height: auto;
+        min-height: 0;
+        flex-wrap: wrap;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .chapter-shell > .top-bar .top-left,
+      .chapter-shell > .top-bar .top-actions {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .chapter-shell > .top-bar .top-title {
+        font-size: 14px;
+      }
+      .chapter-shell > .top-bar .b-btn-sm {
+        font-size: 11px;
+        padding: 5px 9px;
+      }
     }
     .prep-status-bar {
       display: flex;
